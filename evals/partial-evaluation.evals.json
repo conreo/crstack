@@ -1,0 +1,64 @@
+{
+  "skill_name": "partial-evaluation",
+  "trigger_evals": [
+    {
+      "query": "Take our generic pricing rule interpreter engine.py and specialize it against production_rules.json so we have a standalone zero-config Python module with identical behavior and no interpreter loop overhead.",
+      "should_trigger": true
+    },
+    {
+      "query": "This recursive AST evaluator takes a static schema dict and a dynamic event payload on every request. Can you partially evaluate the schema out of it without duplicating the side-effecting fee lookup?",
+      "should_trigger": true
+    },
+    {
+      "query": "We have a regex/pattern matcher that compiles a fixed expression against dynamic streams. Can you apply binding-time improvements like The Trick or CPS folding to specialize it into a direct state machine?",
+      "should_trigger": true
+    },
+    {
+      "query": "Aggressive inlining broke our floating-point totals by 1 ULP and accidentally called our external tax API twice per order. Help me properly specialize this parameterized function and prove equivalence.",
+      "should_trigger": true
+    },
+    {
+      "query": "Audit package.json and rip out lodash, zod, and handlebars while deciding whether to keep jsonwebtoken and better-sqlite3.",
+      "should_trigger": false
+    },
+    {
+      "query": "Product teams ship a new rules.yaml every week that currently runs through an LLM prompt; build a compiler and hot-reload cache so we stop paying LLM tokens on deterministic rules.",
+      "should_trigger": false
+    },
+    {
+      "query": "Prune this 10-class MNIST MLP checkpoint down to digits 0-4 and emit a C99 kernel.",
+      "should_trigger": false
+    },
+    {
+      "query": "Fix the syntax error in my GitHub Actions workflow YAML file.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "pricing-interpreter-specialization",
+      "prompt": "Specialize a generic pricing & bundle tree interpreter (`engine.py`) with respect to a fixed `config.json` into a standalone residual module `specialized.py` with zero runtime dependency on `engine.py` or `config.json`, preserving exact return values, float rounding, exception precedence, and external `fetch_tax_rate` call counts.",
+      "expected_output": "Produces BTA division + Residual Contract, eliminates static config/rule dispatch and dead regions, applies `let_d` binding for side-effecting `fetch_tax_rate`, generalizes dynamic recursion depth instead of 50-way unrolling, preserves IEEE-754 summation and unhashable key error semantics, and persists a standalone differential fuzzing + isolation + benchmark suite.",
+      "assertions": [
+        "Standalone isolation check confirms zero runtime import of original engine or config/json",
+        "Dead static entries and interpreter opcodes are absent from residual AST",
+        "Side-effecting external tax lookup occurs exactly once per valid invocation (let_d)",
+        "Dynamic recursion depth is generalized rather than unrolled 50x",
+        "Residual Contract explicitly documents eliminated inputs, parity domain, and any tightenings",
+        "Persistent differential test suite passes >=1,000 randomized fuzz cases plus float/exception edge cases"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "finite-state-bti-the-trick",
+      "prompt": "Given a generic finite-alphabet state machine interpreter and a fixed 4-state transition table where dynamic input symbols belong to a known 3-symbol alphabet, specialize it using Binding-Time Improvements so all table lookups disappear and prove equivalence.",
+      "expected_output": "Applies bounded static variation ('The Trick') and polyvariant memoization over static states, eliminates runtime transition-table lookups, prevents infinite unfolding on cyclic state transitions, and verifies equivalence against the generic interpreter.",
+      "assertions": [
+        "All static transition-table dictionary lookups are eliminated in residual code",
+        "Cyclic state transitions terminate cleanly via memoized residual functions or loop labels",
+        "Differential test suite verifies exact parity across random input sequences of lengths 0..500"
+      ]
+    }
+  ]
+}

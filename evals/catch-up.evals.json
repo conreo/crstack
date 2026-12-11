@@ -1,0 +1,60 @@
+{
+  "skill_name": "catch-up",
+  "trigger_evals": [
+    {
+      "query": "Catch me up on this old branch from two weeks ago — figure out if main already fixed it or if we should rebase and finish it.",
+      "should_trigger": true
+    },
+    {
+      "query": "Take over PR #142 from the previous agent thread, preserve the original contributor's credit, and give me a 15-second summary of what's left.",
+      "should_trigger": true
+    },
+    {
+      "query": "I lost track of this feature thread after vacation. Drop it cleanly if obsolete or modernize it and tell me the one next decision.",
+      "should_trigger": true
+    },
+    {
+      "query": "Continue Alice's unfinished work on branch feat/billing-v2 without defending her dead abstractions, keeping her commit credit intact.",
+      "should_trigger": true
+    },
+    {
+      "query": "Start a brand-new autonomous run from scratch to build a new invoice CLI.",
+      "should_trigger": false
+    },
+    {
+      "query": "Audit AGENTS.md and move enforceable rules into CI lints.",
+      "should_trigger": false
+    },
+    {
+      "query": "Model-check our retry loop for duplicate charges.",
+      "should_trigger": false
+    },
+    {
+      "query": "Compile rules.yaml into a standalone Python module.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "stale-branch-drop-vs-continue",
+      "prompt": "Resume a 2-week-old branch whose original issue may have been partially addressed on main; check live reality, decide DROP vs CONTINUE, check conceptual conflicts (not just git merge cleanliness), and give a 15-second ELI5 summary.",
+      "expected_output": "Fetches origin and inspects live commits/PRs, distinguishes conceptual conflicts from clean git rebases, cleans up only task-owned resources on DROP, and outputs the 4-bullet ELI5 steering summary.",
+      "assertions": [
+        "Verifies live origin/default branch rather than trusting stale thread notes",
+        "Checks for conceptual conflicts in base-branch commits touching related paths",
+        "Outputs concise 4-bullet ELI5 (What this is, Where it stands, What's left, Next step)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "takeover-credit-preservation",
+      "prompt": "Take over an unfinished teammate PR with a flawed implementation, simplify it, and open a replacement branch without losing their authorship credit.",
+      "expected_output": "Treats prior handoff as context not proof, simplifies without defending broken code, preserves git authorship and Co-authored-by trailers using verified identities, and links original PR.",
+      "assertions": [
+        "Preserves git authorship and verified co-author trailers without guessing emails",
+        "Re-verifies behavior independently rather than trusting prior agent claims"
+      ]
+    }
+  ]
+}

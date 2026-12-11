@@ -1,0 +1,205 @@
+<p align="center">
+  <img src="assets/logo.svg" width="80" height="80" alt="crstack logo">
+</p>
+
+<h1 align="center">crstack</h1>
+
+<p align="center">
+  <strong>面向自主编程 Agent 的精简 10 技能栈。</strong><br>
+  形式化验证、极简乃至零依赖、零上下文污染 —— 让 Agent 自主闭环干活，人类只在关键节点掌舵。
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> | <strong>简体中文</strong>
+</p>
+
+<p align="center">
+  兼容 <strong>Claude Code</strong> · <strong>Antigravity</strong> · <strong>Pi (<code>pi-coding-agent</code>)</strong> · <strong>Codex</strong> · 所有遵循 <a href="https://agentskills.io">Agent Skills</a> 标准的客户端
+</p>
+
+---
+
+## 为什么做 `crstack`
+
+目前绝大多数 AI 编程 Skill 组合都会掉进两个坑之一：
+
+1. **上下文污染（Context Pollution）：** 动辄塞进五六十个 Skill 和上千行 `CLAUDE.md`。规则彼此打架，常驻元数据每轮吃掉几千 Token，模型注意力被稀释，最后干脆选择性无视。
+2. **只加速、没刹车：** 让 Agent 无人值守狂写代码却缺乏硬性校验，很快就会变成“垃圾代码发射器”——为 5 行逻辑拉进一整棵庞大的 npm/pip 依赖树、写一堆 Mock 测试自欺欺人、在你不注意时悄悄引入竞态或性能退化。
+
+**`crstack` 选择完全相反的路线：**
+
+- **硬上限 10 个 Skill**（全部 Skill 元数据常驻仅约 **676 tokens** + 一份 35 行的 [`AGENTS.md`](templates/AGENTS.md) 路由表 ≈ **总计 ~1,264 tokens**）。凡是机器能检查的规则，一律写进类型系统、Lint、CI 和证明脚本，绝不堆废话文档。
+- **默认自主推进，随时可放心离开：** 没有任何 `disable-model-invocation` 阻断自动触发。所有可逆操作直接推进，关键决策记入只追加的 `decisions.tsv`，事件驱动盯 CI（禁止 `sleep` 轮询），默认采用 **`stop` 模式**（做到 PR 绿灯待合并为止；只要你提出质疑立刻切回 `WIP:` 草稿）。不可逆操作必须停下来等你确认。
+- **用真代码和证明说话，不靠嘴说：** 针对高风险逻辑跑穷举式形式化验证（直接跑真实代码的 BFS 状态探索、TLA+/TLC、Kani/CBMC/Z3、Lean 4）并画出人话 Mermaid 图；测试只打真实模块接口（垂直切片、拒绝同义反复与假 Mock）；跨厂商对抗审查只保留“能用运行结果证明破坏意图”的真实 Bug。
+- **向“零依赖”演进，但绝不鲁莽：** 吸收了 Erik Meijer 的“软件改装车间（Chop Shop）”理念与 Jones、Gomard、Sestoft 经典教材 [*Partial Evaluation and Automatic Program Generation*](https://www.cs.utexas.edu/~novak/jonesgomardsestoft.pdf)（1993）。把只用到 10% 功能的臃肿库、框架和昂贵 LLM Prompt 特化成精简直连代码 —— 同时**坚决拒绝**手搓加密/鉴权、破坏多进程 ACID 持久化或引入 $O(n^2)$ DoS 隐患。
+
+想用最通俗的语言搞懂部分求值（Partial Evaluation）、三大 Futamura 投影，以及日常实战用法？请阅读 **[中文完整指南（`docs/GUIDE.zh-CN.md`）](docs/GUIDE.zh-CN.md)**（英文版见 **[`docs/GUIDE.md`](docs/GUIDE.md)**）。
+
+---
+
+## 快速安装
+
+克隆仓库并运行 [`scripts/install.sh`](scripts/install.sh)（默认软链接，`git pull` 即可同步更新；传 `--mode copy` 可复制为独立可编辑文件）。
+
+```bash
+git clone https://github.com/conreo/crstack.git
+cd crstack
+
+# 先预览安装动作（不会写入任何文件）
+./scripts/install.sh --target claude --with-router --dry-run
+```
+
+<details>
+<summary><strong>Claude Code</strong>（<code>~/.claude/skills/</code> + <code>~/.claude/CLAUDE.md</code>）</summary>
+
+```bash
+./scripts/install.sh --target claude --with-router
+```
+
+</details>
+
+<details>
+<summary><strong>Antigravity</strong>（<code>~/.gemini/config/skills/</code> + <code>~/.gemini/config/AGENTS.md</code>）</summary>
+
+```bash
+./scripts/install.sh --target antigravity --with-router
+```
+
+</details>
+
+<details>
+<summary><strong>Pi（<code>pi-coding-agent</code>）</strong>（<code>~/.pi/agent/skills/</code> + <code>~/.pi/agent/AGENTS.md</code>）</summary>
+
+```bash
+./scripts/install.sh --target pi --with-router
+```
+
+</details>
+
+<details>
+<summary><strong>Codex / 通用 Agent Skills</strong>（<code>~/.agents/skills/</code> + <code>~/.agents/AGENTS.md</code>）</summary>
+
+```bash
+./scripts/install.sh --target codex --with-router
+```
+
+</details>
+
+<details>
+<summary><strong>单个项目仓库内安装</strong>（<code>&lt;repo&gt;/.agents/skills/</code> + <code>&lt;repo&gt;/AGENTS.md</code>）</summary>
+
+```bash
+./scripts/install.sh --target project --project-dir /path/to/your/repo --with-router
+```
+
+</details>
+
+<details>
+<summary><strong>一次性安装到本机所有全局客户端</strong></summary>
+
+```bash
+./scripts/install.sh --target all --with-router
+```
+
+</details>
+
+> **为什么强烈建议带上 `--with-router`：** 各家 Agent 启动时只会读取 Skill 的名称和简短描述，仅靠描述模型经常会“觉得自己能直接写”而漏掉工作流类 Skill。加上这份仅 35 行的 [`templates/AGENTS.md`](templates/AGENTS.md) 路由表后，模型在第一轮就会看到清晰的触发映射，无需你手动输入 `/skill-name` 也能可靠自主调用。（如果目标位置已有你自己的 `CLAUDE.md` 或 `AGENTS.md`，建议把路由表合并进去，不要盲目用 `--force` 覆盖。）
+
+---
+
+## 10 个核心 Skill 一览
+
+### 1. 自主执行与人类掌舵外环
+
+| Skill | 何时自动触发 | 核心能力 |
+|---|---|---|
+| [`autopilot`](skills/autopilot/SKILL.md) | 无人值守端到端任务、盯 PR/CI、长周期改动 | 从需求直达可合并交付（默认 `stop` 停在合并门禁前；仅当你明确授权时才 `send` 自动合并）。关键决策记入只追加的 `decisions.tsv`，人类提出异议立即转草稿 `WIP:`，事件驱动盯 CI 绝不轮询。 |
+| [`catch-up`](skills/catch-up/SKILL.md) | 恢复陈旧分支/PR/会话，或接手他人/旧 Agent 半成品 | 拉取最新 `origin` 核实真实状态，果断决策 **DROP**（干净关闭并清理）或 **CONTINUE**（变基 + 概念冲突检查，完整保留原作者 Git 署名），输出 15 秒可读完的极简进度摘要。 |
+| [`adversarial-review`](skills/adversarial-review/SKILL.md) | 提交或合入前对非平凡 Diff / PR / 设计做对抗审查 | 拆分为独立双轴（**需求对齐 Spec** vs **真实缺陷/安全/不变量**），优先用不同厂商模型冷启动审查。**有证留、无证弃：** 必须给出运行命令与实测输出或精确反例，3 轮上限 + 台账防需求膨胀。 |
+
+### 2. 形式化证明、行为验证与防污染刹车
+
+| Skill | 何时自动触发 | 核心能力 |
+|---|---|---|
+| [`formal-verify`](skills/formal-verify/SKILL.md) | 并发竞态、租约重试、状态机、解析器、账本、高危不变量 | 选成本最低的穷举工具（直接导真实代码的显式状态 BFS、TLA+/TLC、Kani/CBMC/Z3、Lean 4）；强制做**“能抓出 Bug”变异验证**；画人话 Mermaid 反例图/证明树；落地绑定 `sync_commit` 的项目本地校验 Skill，防止代码改后模型静默漂移。 |
+| [`prove-behavior`](skills/prove-behavior/SKILL.md) | 写测试、评估高危改动的爆炸半径、核验性能提速数据 | 在真实模块接口做自主垂直切片 TDD（杜绝同义反复测试与 Mock 漂移）；爆炸半径证明必须达到第 4/5 级（跑真实代码验证核心安全假设，拒绝口头保证）；发性能数字前先核实瓶颈与可重复性。 |
+| [`harden-repo`](skills/harden-repo/SKILL.md) | Agent 反复犯同类错，或 `AGENTS.md`/规则文档越来越臃肿 | 按严格优先级把错误变成不可能：**架构 → 类型 → Lint/AST/CI（报错必须指明正确替代写法）→ 测试 → 最后才写文档**；在 `AGENTS.md` 保留规则与强制手段对照表，删光死文档，并对残余文档做盲测消融。 |
+
+### 3. 极简依赖与程序特化核心
+
+| Skill | 何时自动触发 | 核心能力 |
+|---|---|---|
+| [`dependency-chop-shop`](skills/dependency-chop-shop/SKILL.md) | 设计深模块窄接口、削减臃肿依赖/框架/ORM、做定制小工具 | 先删死代码再建深模块（小接口包大实现）；对每个依赖做 `CHOP / SHRINK / KEEP` 审计；严守加密/鉴权、多进程 ACID 与 $O(n \log n)$ 防 DoS 底线；**删包之前先跑原版 vs 新版对照差分测试**。 |
+| [`partial-evaluation`](skills/partial-evaluation/SKILL.md) | 针对固定配置/Schema/AST 特化内部解释器、规则引擎或通用函数 | 完整落地 JGS 部分求值流程：`S / D / PS` 绑定时间分析、四大绑定时间改进（The Trick、CPS 上下文下推、部分静态拆分、KMP 阶段分离）、`let_d` 防副作用重复执行、终止与泛化防代码爆炸、残差契约与千级差分模糊测试。 |
+| [`futamura-projections`](skills/futamura-projections/SKILL.md) | 编译静态/周期变更的 DSL/YAML/LLM Prompt、造工具杠杆、裁剪神经网络权重 | 0→3 阶投影决策：单次编译（1 阶）、为每周更新的规则构建确定性编译器 + SHA-256 缓存与 **Fail-Closed 语义兜底**（2 阶 / 造杠杆）、元编译器与基于区间界传播（IBP）的严格无损神经网络权重特化（3 阶）。 |
+
+### 4. 跨会话长期记忆
+
+| Skill | 何时自动触发 | 核心能力 |
+|---|---|---|
+| [`commit-wiki`](skills/commit-wiki/SKILL.md) | 跨多天、多会话的大型自主重构或工程项目 | 维护一份带日期与 Commit SHA 锚定的轻量 Markdown 知识库（`index.md` + 主题页；Query / Ingest / Lint）。**只写历史事实**（如 `截至 crstack@a1b2c3d...`），绝不写会随代码过期的“当前实现是这样”。 |
+
+---
+
+## 日常实战示例（无需手打 `/skill`）
+
+配合 `--with-router` 安装后，像平时一样直接提需求即可：
+
+```text
+"我要离开两小时，修一下 payout_worker.py 里的租约过期并发重复扣款问题，
+ 给出形式化证明、做完代码审查，提一个绿灯待合并的 PR 等我回来点合并。"
+→ 自动串联 autopilot + formal-verify + prove-behavior + adversarial-review
+
+"这个 webhook 服务为了用几个小函数拉进了 lodash、zod、handlebars、jsonwebtoken 和 better-sqlite3。
+ 帮我把臃肿依赖砍干净，但不能降低安全性和事务可靠性。"
+→ 自动触发 dependency-chop-shop（删包前先对原版跑差分测试，干净裁掉 lodash/zod/handlebars，
+  主动顶回并保留经审计的 RS256 JWT 与 SQLite WAL，并补齐覆盖索引消除 TEMP B-TREE）
+
+"产品团队每周一都会改 routing_rules.yaml，现在靠 LLM 读规则路由每天烧 400 美元。
+ 帮我把它编译掉，并且以后每周改 YAML 都能自动生效。"
+→ 自动触发 futamura-projections（构建 2 阶确定性编译器 + SHA-256 热重载缓存 + 缺失语义兜底时 Fail-Closed）
+
+"虽然 AGENTS.md 写死了禁止 eval 和核心目录只用标准库，但 Agent 还是反复破戒。
+ 从机制上彻底封死这些错误，顺便把臃肿的 AGENTS.md 瘦身。"
+→ 自动触发 harden-repo（落地带替代方案提示的 AST/CI 检查 + 抓错实证 + 精简 AGENTS.md 与强制对照表）
+```
+
+---
+
+## `crstack` 刻意**不做**什么
+
+- **绝不为了“零依赖”头衔手搓加密、JWT 鉴权或并发 ACID 存储引擎**（除非具备形式化证明）。
+- **默认绝不擅自自动合入或执行不可逆操作**（默认停在 `stop` 合并门禁）。
+- **绝不把特定厂商模型名或单一 IDE 插件写死在 Skill 里** —— 在本地 `AGENTS.md` / `CLAUDE.md` 配你偏好的跨厂商审查模型即可。
+- **绝不塞进几十个语言/框架专属风格 Skill** —— 仓库级规范应当通过 `harden-repo` 落到真实编译器、Linter 和 CI 里。
+
+详细边界与原理解释见 **[中文完整指南（`docs/GUIDE.zh-CN.md`）](docs/GUIDE.zh-CN.md)**。
+
+---
+
+## 校验与二次定制
+
+欢迎直接 Fork，按你的习惯修改 [`templates/AGENTS.md`](templates/AGENTS.md) 里的模型偏好或自主门禁策略；每次改动 Skill 后运行内置零依赖校验器：
+
+```bash
+python3 scripts/validate_skills.py
+```
+
+校验器会自动检查 Agent Skills 规范合规性、相对链接有效性、脚本可执行权限、10/10 评测集覆盖、路由表完整性、自主触发可用性（禁止出现 `disable-model-invocation`），以及 **≤900 tokens** 的技能元数据防污染红线。
+
+---
+
+## 致谢与灵感来源
+
+`crstack` 汲取并融合了以下优秀开源作品与研究：
+
+- **Erik Meijer** —— “Chop Shop” 极度个性化软件与部分求值演讲
+- **Neil D. Jones, Carsten K. Gomard, Peter Sestoft** —— [*Partial Evaluation and Automatic Program Generation*](https://www.cs.utexas.edu/~novak/jonesgomardsestoft.pdf)（1993）
+- **MIT CSAIL**（Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab）—— *Sparks of Weight-Space Programming*（2026）
+- **[`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack)**（poteto）—— 形式化验证 Skill 生成与 `sync_commit` 防漂移、`statechart`、`blast-radius`、`interrogate`、`correct`、`no-prose`、`show-me-your-work`
+- **[`t3dotgg/tstack`](https://github.com/t3dotgg/tstack)**（Theo）—— `full-send` / `full-stop`、人类质疑即切 `WIP:`、事件驱动盯 PR、限轮次审查台账、`catch-up` / `takeover`
+- **[`mattpocock/skills`](https://github.com/mattpocock/skills)**（Matt Pocock）—— 深模块与接口缝隙（`codebase-design`）、行为垂直切片 TDD、双轴代码审查、`writing-for-agents`、Commit 锚定 Wiki 记忆（`chief-of-staff`）
+
+## 协议
+
+[MIT](LICENSE)

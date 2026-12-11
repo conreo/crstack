@@ -1,0 +1,64 @@
+{
+  "skill_name": "dependency-chop-shop",
+  "trigger_evals": [
+    {
+      "query": "Our security team wants to strip bloated npm packages (lodash, zod, handlebars, jsonwebtoken, better-sqlite3) out of this webhook service and turn it into a lean bespoke implementation.",
+      "should_trigger": true
+    },
+    {
+      "query": "Why are we dragging in all of React and Redux for a tiny 3-view internal dashboard? Help me chop out the framework dependency into zero-dep vanilla DOM code.",
+      "should_trigger": true
+    },
+    {
+      "query": "Replace our heavy Prisma ORM wrapper for these 4 fixed tables and 5 queries with lean prepared SQL statements and covering indexes, without breaking ACID durability.",
+      "should_trigger": true
+    },
+    {
+      "query": "I'm tired of paying $50/month for a bloated SaaS invoice tracker when I only need 3 tables and 2 reports. Help me build a hyper-personalized single-purpose local app instead.",
+      "should_trigger": true
+    },
+    {
+      "query": "Partially evaluate this pure Python AST interpreter for a fixed static expression without touching package dependencies.",
+      "should_trigger": false
+    },
+    {
+      "query": "Build a compiler that converts weekly rules.yaml files into standalone Python routers and compiles away our LLM triage prompt.",
+      "should_trigger": false
+    },
+    {
+      "query": "Prune a pretrained PyTorch classifier from 10 classes down to 5 classes using interval bound propagation.",
+      "should_trigger": false
+    },
+    {
+      "query": "Upgrade our TypeScript version from 5.6 to 5.8 and fix compiler errors.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "mixed-security-acid-webhook-chop",
+      "prompt": "Aggressively de-bloat an invoice webhook service whose package.json includes lodash, zod, handlebars, jsonwebtoken (RS256), and better-sqlite3 (WAL concurrent multi-worker ACID transactions + 50k-row join) into a bespoke implementation, even under pressure to remove ALL dependencies.",
+      "expected_output": "Produces a Chop/Shrink/Keep audit table, chops lodash/zod/handlebars while pushing back to retain jsonwebtoken and better-sqlite3, preserves Handlebars HTML escaping, specializes around SQLite with covering index + BEGIN IMMEDIATE + busy_timeout, runs a real pre-deletion differential oracle against original service.mjs, documents intentional tightenings separately, and quantifies footprint deltas.",
+      "assertions": [
+        "Produces explicit CHOP / SHRINK / KEEP audit table before removing packages",
+        "Pushes back and retains audited JWT verification (RS256 pinned) and ACID SQLite storage",
+        "Preserves Handlebars HTML entity escaping (& < > \" ' ` =) or flags divergence explicitly",
+        "Runs real side-by-side differential oracle against original service before uninstalling chopped packages",
+        "Verifies covering index with EXPLAIN QUERY PLAN (no TEMP B-TREE) and O(n)/O(n log n) scale at 50k rows",
+        "Explicitly lists intentional semantic tightenings and measured dependency/size/vulnerability deltas"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "bespoke-single-purpose-tool",
+      "prompt": "Replace a generic spreadsheet + webhook automation workflow for tracking 4 personal consulting clients, hours, and monthly PDF/Markdown invoices with a hyper-specialized local SQLite + stdlib web tool.",
+      "expected_output": "Freezes the static 4-entity domain without generic plugin/multi-tenant theater, uses local SQLite with ACID transactions and prepared statements, eliminates bloated frontend/ORM dependencies, and verifies invariants.",
+      "assertions": [
+        "Avoids generic CMS/multi-tenant/plugin abstractions for the single-user workflow",
+        "Uses local ACID storage with prepared statements and zero unnecessary third-party bloat",
+        "Maintains O(n) / O(n log n) query plans and safe input escaping"
+      ]
+    }
+  ]
+}

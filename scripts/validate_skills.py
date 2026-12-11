@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Zero-dependency validator for the 10-skill autonomous Agent Skills stack.
+
+Enforces Agent Skills spec compliance, relative links, script permissions,
+eval suite coverage, autonomous invocability, and the anti-pollution metadata token budget.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SKILLS_DIR = REPO_ROOT / "skills"
+EVALS_DIR = REPO_ROOT / "evals"
+ROUTER_TEMPLATE = REPO_ROOT / "templates" / "AGENTS.md"
+
+NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+FORCE_AT_REF_RE = re.compile(r"(?:^|\s)@skills/[^\s]+")
+
+MAX_SKILLS = 10
+MAX_NAME_LEN = 64
+MAX_DESC_LEN = 1024
+MAX_SKILL_LINES = 500
+MAX_TOTAL_METADATA_TOKENS = 900  # strict anti-pollution ceiling (~4 chars/token)
+MAX_ROUTER_LINES = 50
+ALLOWED_FRONTMATTER_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+
+
+def parse_frontmatter(text: str) -> tuple[dict[str, str] | None, str, list[str]]:
+    errors: list[str] = []
+    if not text.startswith("---\n"):
+        return None, text, ["Missing opening YAML frontmatter delimiter '---'"]
+    end_idx = text.find("\n---\n", 4)
+    if end_idx == -1:
+        return None, text, ["Missing closing YAML frontmatter delimiter '---'"]
+
+    raw_fm = text[4:end_idx]
+    body = text[end_idx + 5 :]
+    fields: dict[str, str] = {}
+
+    current_key: str | None = None
+    for lineno, line in enumerate(raw_fm.splitlines(), start=2):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if line.startswith((" ", "\t")) and current_key is not None:
+            fields[current_key] = (fields[current_key] + " " + line.strip()).strip()
+            continue
+        if ":" not in line:
+            errors.append(f"Line {lineno}: invalid frontmatter syntax: {line!r}")
+            continue
+        key, val = line.split(":", 1)
+        key = key.strip()
+        val = val.strip()
+        if val in {">", ">-", "|", "|-"}:
+            val = ""
+        elif len(val) >= 2 and val[0] == val[-1] and val[0] in {"'", '"'}:
+            val = val[1:-1]
+        fields[key] = val
+        current_key = key
+
+    return fields, body, errors
+
+
+def validate_skill_dir(skill_dir: Path) -> tuple[list[str], int]:
+    errors: list[str] = []
+    skill_md = skill_dir / "SKILL.md"
+    if not skill_md.is_file():
+        return [f"{skill_dir.name}: missing SKILL.md"], 0
+
+    text = skill_md.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    if len(lines) > MAX_SKILL_LINES:
+        errors.append(f"{skill_dir.name}: SKILL.md has {len(lines)} lines (limit {MAX_SKILL_LINES})")
+
+    fields, body, fm_errors = parse_frontmatter(text)
+    errors.extend(f"{skill_dir.name}: {e}" for e in fm_errors)
+    if fields is None:
+        return errors, 0
+
+    if "disable-model-invocation" in fields:
+        errors.append(f"{skill_dir.name}: autonomous stack forbids 'disable-model-invocation'")
+
+    unknown_keys = set(fields) - ALLOWED_FRONTMATTER_KEYS
+    if unknown_keys:
+        errors.append(f"{skill_dir.name}: unsupported frontmatter keys: {sorted(unknown_keys)}")
+
+    name = fields.get("name", "")
+    if not name:
+        errors.append(f"{skill_dir.name}: missing required 'name' field")
+    else:
+        if name != skill_dir.name:
+            errors.append(f"{skill_dir.name}: frontmatter name {name!r} does not match directory name")
+        if len(name) > MAX_NAME_LEN:
+            errors.append(f"{skill_dir.name}: name exceeds {MAX_NAME_LEN} chars")
+        if not NAME_RE.match(name):
+            errors.append(f"{skill_dir.name}: name {name!r} must match [a-z0-9-] with no leading/trailing/double hyphens")
+
+    desc = fields.get("description", "")
+    if not desc:
+        errors.append(f"{skill_dir.name}: missing required 'description' field")
+    else:
+        if len(desc) > MAX_DESC_LEN:
+            errors.append(f"{skill_dir.name}: description is {len(desc)} chars (limit {MAX_DESC_LEN})")
+        if not desc.startswith("Use when"):
+            errors.append(f"{skill_dir.name}: description must start with 'Use when' for reliable triggering")
+
+    if FORCE_AT_REF_RE.search(body):
+        errors.append(f"{skill_dir.name}: contains '@skills/...' force-loading link; use bare skill names")
+
+    for match in MD_LINK_RE.finditer(body):
+        target = match.group(1).strip()
+        if target.startswith(("http://", "https://", "mailto:", "#")):
+            continue
+        target_path = (skill_dir / target.split("#", 1)[0]).resolve()
+        if not target_path.exists():
+            errors.append(f"{skill_dir.name}: broken relative link {target!r}")
+
+    scripts_dir = skill_dir / "scripts"
+    if scripts_dir.is_dir():
+        for script in scripts_dir.iterdir():
+            if script.is_file() and script.suffix in {".sh", ".py"} and not os.access(script, os.X_OK):
+                errors.append(f"{skill_dir.name}: script {script.name} is not executable")
+
+    return errors, len(name) + len(desc)
+
+
+def validate_evals(skill_names: set[str]) -> list[str]:
+    errors: list[str] = []
+    if not EVALS_DIR.is_dir():
+        return ["Missing evals/ directory"]
+
+    covered: set[str] = set()
+    for eval_file in sorted(EVALS_DIR.glob("*.evals.json")):
+        try:
+            data = json.loads(eval_file.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"{eval_file.name}: invalid JSON ({exc})")
+            continue
+
+        sname = data.get("skill_name")
+        if sname not in skill_names:
+            errors.append(f"{eval_file.name}: unknown skill_name {sname!r}")
+        else:
+            covered.add(sname)
+
+        triggers = data.get("trigger_evals", [])
+        if not isinstance(triggers, list) or len(triggers) < 6:
+            errors.append(f"{eval_file.name}: expected at least 6 trigger_evals")
+        else:
+            pos = sum(1 for t in triggers if t.get("should_trigger") is True)
+            neg = sum(1 for t in triggers if t.get("should_trigger") is False)
+            if pos < 3 or neg < 3:
+                errors.append(f"{eval_file.name}: trigger_evals need >=3 positive and >=3 negative cases")
+
+        app_evals = data.get("evals", [])
+        if not isinstance(app_evals, list) or len(app_evals) < 2:
+            errors.append(f"{eval_file.name}: expected at least 2 application evals")
+
+    missing_evals = sorted(skill_names - covered)
+    if missing_evals:
+        errors.append(f"Skills missing eval suites in evals/: {missing_evals}")
+
+    return errors
+
+
+def validate_router(skill_names: set[str]) -> tuple[list[str], int]:
+    errors: list[str] = []
+    if not ROUTER_TEMPLATE.is_file():
+        return ["Missing templates/AGENTS.md autonomous router"], 0
+    text = ROUTER_TEMPLATE.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    if len(lines) > MAX_ROUTER_LINES:
+        errors.append(f"templates/AGENTS.md has {len(lines)} lines (limit {MAX_ROUTER_LINES})")
+    for name in sorted(skill_names):
+        if f"`{name}`" not in text:
+            errors.append(f"templates/AGENTS.md missing routing entry for `{name}`")
+    return errors, len(text)
+
+
+def main() -> int:
+    if not SKILLS_DIR.is_dir():
+        print("ERROR: skills/ directory not found", file=sys.stderr)
+        return 1
+
+    skill_dirs = sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir())
+    if not skill_dirs:
+        print("ERROR: no skill directories found under skills/", file=sys.stderr)
+        return 1
+
+    all_errors: list[str] = []
+    skill_names: set[str] = set()
+    total_meta_chars = 0
+
+    if len(skill_dirs) > MAX_SKILLS:
+        all_errors.append(f"Skill count {len(skill_dirs)} exceeds anti-pollution ceiling of {MAX_SKILLS}")
+
+    for sdir in skill_dirs:
+        skill_names.add(sdir.name)
+        errs, meta_chars = validate_skill_dir(sdir)
+        total_meta_chars += meta_chars
+        all_errors.extend(errs)
+        if not errs:
+            md_lines = len((sdir / "SKILL.md").read_text(encoding="utf-8").splitlines())
+            refs = sorted(p.name for p in (sdir / "references").glob("*.md")) if (sdir / "references").is_dir() else []
+            print(f"OK  {sdir.name:24s} ({md_lines:3d}L, {meta_chars:3d}c meta, refs: {', '.join(refs) or 'none'})")
+
+    est_meta_tokens = (total_meta_chars + 3) // 4
+    if est_meta_tokens > MAX_TOTAL_METADATA_TOKENS:
+        all_errors.append(
+            f"Total always-on skill metadata ~{est_meta_tokens} tokens exceeds ceiling {MAX_TOTAL_METADATA_TOKENS}"
+        )
+
+    all_errors.extend(validate_evals(skill_names))
+    router_errs, router_chars = validate_router(skill_names)
+    all_errors.extend(router_errs)
+
+    if all_errors:
+        print("\nVALIDATION FAILED:", file=sys.stderr)
+        for err in all_errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
+
+    est_router_tokens = (router_chars + 3) // 4
+    print(
+        f"\nALL CHECKS PASSED ({len(skill_dirs)} skills, {len(list(EVALS_DIR.glob('*.evals.json')))} eval suites; "
+        f"metadata ~{est_meta_tokens} tok + router ~{est_router_tokens} tok = ~{est_meta_tokens + est_router_tokens} tok total always-on)."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

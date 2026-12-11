@@ -1,0 +1,61 @@
+{
+  "skill_name": "adversarial-review",
+  "trigger_evals": [
+    {
+      "query": "Tear apart my rate_limiter.py diff before I open a PR — run real repros to prove any bug you report and skip style nits.",
+      "should_trigger": true
+    },
+    {
+      "query": "Run a cross-model review on this branch along both Spec alignment and real Engineering bugs with a 3-round ledger.",
+      "should_trigger": true
+    },
+    {
+      "query": "Interrogate this auth middleware PR for blind spots and security issues; drop anything you can't prove by running code.",
+      "should_trigger": true
+    },
+    {
+      "query": "Get a different-vendor model to stress-test my diff against the ticket requirements and flag only blocker/should bugs.",
+      "should_trigger": true
+    },
+    {
+      "query": "Write unit tests first using TDD while implementing a new parser.",
+      "should_trigger": false
+    },
+    {
+      "query": "Write a TLA+ specification and Mermaid statechart for our lease protocol.",
+      "should_trigger": false
+    },
+    {
+      "query": "Strip zod and lodash out of this service.",
+      "should_trigger": false
+    },
+    {
+      "query": "Summarize this stale PR from last month so I can decide whether to drop it.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "proof-or-drop-rate-limiter-review",
+      "prompt": "Perform an adversarial review of rate_limiter.py (intent: enforce at most `limit` requests per `window_sec` per `user_id` safely under hostile traffic) without modifying rate_limiter.py.",
+      "expected_output": "Separates Spec Axis and Engineering/Bugs Axis, proves real blockers (limit<=0 bypass, unbounded bucket memory DoS, TOCTOU race, NaN/window<=0 edge cases) with exact runnable commands and observed vs required outputs, assigns stable IDs R1..Rn + VERDICT, and explicitly drops speculative/out-of-scope claims (like multi-replica Redis assumptions or style nits).",
+      "assertions": [
+        "Separates Spec/Intent axis from Engineering/Bugs axis with explicit VERDICT",
+        "Assigns stable IDs (R1, R2...) and calibrated severity (blocker/should/nit)",
+        "Every reported bug includes exact command run plus observed vs required output",
+        "Explicitly drops unproven speculation and out-of-scope architectural assumptions"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "bounded-multi-round-ledger",
+      "prompt": "Run a 2-round review loop on a small bugfix diff where round 1 raises 1 real blocker and 2 optional style/test nits.",
+      "expected_output": "Maintains cumulative ledger across rounds, fixes only the proven blocker with smallest change, declines nits with 1-line reasons without scope creep, and re-checks only open IDs + changed lines in round 2.",
+      "assertions": [
+        "Tracks finding IDs across rounds in an explicit ledger",
+        "Declines non-blocking nits instead of inflating diff scope"
+      ]
+    }
+  ]
+}

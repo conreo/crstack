@@ -1,0 +1,55 @@
+---
+name: formal-verify
+description: Use when concurrency, retries, state machines, parsers, ledgers, or safety invariants need exhaustive formal verification (TLA+, Lean 4, SMT, or explicit-state model checking), syncing models after code changes, or drawing plain-English Mermaid counterexample/proof charts.
+---
+
+# Formal Verification
+
+## Overview
+
+Tests check the cases someone thought to write. Formal verification checks **every** interleaving, state, or input within an explicit scope — catching subtle races, retry/lease double-execution bugs, state-machine deadlocks, and invariant violations before autonomous code ships.
+
+This skill covers both **creating** a verification check (`Mode A`) and **maintaining/syncing** existing formal checks after covered code changes (`Mode B`).
+
+## Mode A: Create & Prove a Formal Check
+
+### 1. Pick the Highest-Consequence Target & Cheapest Sound Tool
+Target the invariant where a bug costs the most and ordinary unit tests reach the least (concurrency/leases/retries, financial/ledger idempotency, state transitions, auth gates, parsers, unsafe code).
+
+Choose the lowest-cost tool that answers the exact question (see [references/tool-selection-and-sync.md](references/tool-selection-and-sync.md)):
+- **Direct-code explicit-state BFS/DFS model checker** (e.g., pure Python/JS/Rust state explorer importing the *actual* class/module): best when the real state machine can be executed deterministically in-process with **zero model-code drift**.
+- **TLA+ / TLC:** best for distributed protocols, async multi-process designs, and temporal liveness/deadlock properties.
+- **Code-level SMT / bounded verifiers (Kani, CBMC, Z3, Dafny, Verus):** best for memory safety, arithmetic overflow, and data-structure invariants directly on source code.
+- **Lean 4:** best for unbounded inductive proofs (no finite bound suffices) — require closed proof (`propext`, `Classical.choice`, `Quot.sound` only; zero `sorry`, custom axioms, or unchecked `native_decide`).
+- **Property / differential fuzzing:** honest fallback when no formal verifier exists for the target language — run against the real code, never a hand-waved sketch.
+
+### 2. Enforce Five Soundness Non-Negotiables
+1. **True to the code:** Map every indivisible model action to exact `file:line`. Use the repo's real names.
+2. **Able to fail (mutation check):** A check never seen failing proves nothing. Show every passing invariant failing against a broken variant (removed guard, reordered step, or the current buggy code), then restore.
+3. **Findings stay findings:** If real code violates the invariant, report the shortest counterexample in plain English — **never** weaken the invariant or shrink bounds to force a green run, and do not modify product code unless asked to fix it.
+4. **Honest scope & trust boundary:** Explicitly declare what IS verified, exact bounds (e.g., `N` workers, `max_time`, input domain), and what is **left out** (e.g., multi-process DB isolation, hardware faults, crash mid-syscall).
+5. **Readable without learning the verifier:** Render every counterexample path or state/proof graph as a compact plain-English **Mermaid** diagram (≤20 arrows for statecharts, shortest bug path highlighted — see [references/statechart-and-proof-views.md](references/statechart-and-proof-views.md)).
+
+### 3. Emit a Project-Local Verify Skill Pinned to `sync_commit`
+Leave behind a concise project-local skill (or verification doc with YAML frontmatter) that lets any future autonomous agent run cold:
+- Exact covered files & symbols (`file:symbol`), one-command rerun, tool version, bounds, and `sync_commit: <HEAD SHA or file hash>`.
+- Instructions to distinguish a **real bug** from **model drift**, and to advance `sync_commit` ONLY after verifying the check matches the new code AND passes an able-to-fail check.
+- Execute the generated skill once end-to-end before handing off.
+
+## Mode B: Maintain & Sync After Code Changes
+
+When commits touch formally covered code without rechecking, edit **only** verification artifacts (never product code unless asked) and assign each check exactly one verdict:
+
+| Verdict | Meaning |
+|---|---|
+| **`in sync`** | No commit since `sync_commit` changes modeled semantics, and check passes |
+| **`updated`** | Code changed intentionally; model/harness updated from the code, passes check AND able-to-fail mutation check, `sync_commit` advanced |
+| **`bug`** | Model accurately describes current code, and current code violates the invariant (cite introducing commit + shortest counterexample + plain-English harm) |
+| **`blocked`** | Cannot sync or run; explain exact blocker and do NOT advance `sync_commit` |
+
+Workflow: (1) Run existing check as-is (a pass on a stale model proves nothing!); (2) Diff covered files from `sync_commit` to `HEAD` (including moved/new writers to guarded state); (3) Update model/harness **from the code, never from what makes the check pass** (only update a property if commit/spec evidence proves the contract intentionally changed); (4) Rerun — if pass, run an able-to-fail break check; if fail, replay the counterexample step-by-step against real code to prove it's a real bug, not a modeling error; (5) Advance `sync_commit` only when verified.
+
+## Reference Files
+
+- [references/tool-selection-and-sync.md](references/tool-selection-and-sync.md) — Tool selection matrix, explicit-state BFS patterns, project-local verify skill template, and sync-commit upkeep checklist.
+- [references/statechart-and-proof-views.md](references/statechart-and-proof-views.md) — Plain-English Mermaid rendering rules for TLA+ counterexamples, explicit-state BFS graphs, and Lean 4 lemma/proof trees.

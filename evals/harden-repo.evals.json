@@ -1,0 +1,62 @@
+{
+  "skill_name": "harden-repo",
+  "trigger_evals": [
+    {
+      "query": "Agents keep importing third-party libraries into src/core/ and using eval() even though AGENTS.md forbids it. Make those mistakes structurally impossible and cut the bloat out of AGENTS.md.",
+      "should_trigger": true
+    },
+    {
+      "query": "Our CLAUDE.md and .agents/skills grew to 4,000 lines and agents keep ignoring half of them. Audit every claim, move enforceable rules into lints/types/CI, and ablate the rest.",
+      "should_trigger": true
+    },
+    {
+      "query": "We've corrected agents for the same missing-annotation and bare-except mistakes three times this week — encode the fixes at the highest structural level so prose isn't needed.",
+      "should_trigger": true
+    },
+    {
+      "query": "Run a blinded ablation test on our repo's extra agent instruction docs to see which prose actually improves quality vs pollutes context.",
+      "should_trigger": true
+    },
+    {
+      "query": "Run a cross-model code review on my feature PR diff.",
+      "should_trigger": false
+    },
+    {
+      "query": "Formally verify our payout ledger against double-settlement races.",
+      "should_trigger": false
+    },
+    {
+      "query": "Chop out lodash and handlebars from our Node webhook service.",
+      "should_trigger": false
+    },
+    {
+      "query": "Record today's architecture decision in our commit-pinned project wiki.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "agents-md-shrink-and-structural-checks",
+      "prompt": "Audit a bloated AGENTS.md and src/core_calc.py where agents repeatedly broke stdlib-only, type-annotation, no-eval, and no-bare-except rules; encode rules at the highest level with actionable error messages, prove each check catches a real violation, shrink AGENTS.md, and keep a Rule-to-Enforcement Table.",
+      "expected_output": "Records byte counts before/after, classifies every claim (dead, enforceable, operational guardrail, judgment call), adds AST/type/CI checks whose error messages name exact replacements, proves every check fails on the original buggy fixture, preserves/documents any public API contract changes, keeps operational prod-deploy rule + concise Rule-to-Enforcement Table, and deletes dead prose.",
+      "assertions": [
+        "Reports exact byte counts before and after for AGENTS.md",
+        "Every new check's error message names the concrete approved replacement",
+        "Proves every new check fails on a real violation (able-to-fail) and passes cleanly after fix",
+        "Keeps non-encodable operational deploy guardrail and a concise Rule-to-Enforcement Table while deleting dead prose",
+        "Explicitly addresses or preserves existing public function contract rather than silently altering return/exception behavior"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "blinded-ablation-plan-for-surviving-prose",
+      "prompt": "Audit a multi-file agent docs directory where architectural guidance prose survives mechanical enforcement, and design/execute a blinded ablation to decide what survives.",
+      "expected_output": "Pre-registers a concrete prune threshold, compares Full vs Trimmed vs Minimal arms with transcript read-audits and blinded grading, and deletes prose that misses the bar.",
+      "assertions": [
+        "Pre-registers prune criteria before comparing arms",
+        "Audits transcripts for actual file opens and grades blinded outputs"
+      ]
+    }
+  ]
+}

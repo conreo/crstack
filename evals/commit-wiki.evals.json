@@ -1,0 +1,60 @@
+{
+  "skill_name": "commit-wiki",
+  "trigger_evals": [
+    {
+      "query": "We're running a multi-week autonomous refactor across 20 sessions — set up a commit-pinned wiki memory so new sessions know past decisions without reading stale 'currently' claims.",
+      "should_trigger": true
+    },
+    {
+      "query": "Record today's decision to keep SQLite WAL and the friction we hit with cold-start locks in our project wiki, pinned to the current commit SHA.",
+      "should_trigger": true
+    },
+    {
+      "query": "Before spawning subagents for phase 3, query our project wiki index for prior decisions and pass the relevant pages as context pointers.",
+      "should_trigger": true
+    },
+    {
+      "query": "Lint our docs/wiki/ folder for orphan pages, contradictions, and claims superseded by recent commits.",
+      "should_trigger": true
+    },
+    {
+      "query": "Catch me up on PR #42 and tell me if we should rebase or drop it.",
+      "should_trigger": false
+    },
+    {
+      "query": "Keep a TSV decision trail for this single overnight autopilot run.",
+      "should_trigger": false
+    },
+    {
+      "query": "Audit AGENTS.md and move enforceable rules into CI lints.",
+      "should_trigger": false
+    },
+    {
+      "query": "Specialize engine.py against config.json using partial evaluation.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "dated-commit-pinned-wiki-ingest",
+      "prompt": "Initialize and ingest three architectural decisions and one tooling friction entry into a project wiki, then supersede one decision after a newer commit.",
+      "expected_output": "Creates index.md + focused topic pages, dates and commit-pins every code claim (zero bare 'currently'/'now'), cites sources by pointer without copying logs, marks old decision superseded in place without deleting history, and links recurring friction to harden-repo.",
+      "assertions": [
+        "Every code claim carries a date and repo@SHA pin (no unpinned present-tense claims)",
+        "Superseding a decision preserves history with explicit superseded marker",
+        "index.md lists every page with one-line summaries and zero orphan pages"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "wiki-lint-and-pointer-briefing",
+      "prompt": "Lint an existing wiki with an orphan page and contradictory claim, then produce sparse context pointers for a subagent brief.",
+      "expected_output": "Flags orphan page and contradiction with commit evidence, fixes index.md, and outputs file pointers rather than pasting page contents.",
+      "assertions": [
+        "Detects orphan pages and contradictory claims against commits",
+        "Briefs subagents via sparse file pointers rather than duplicating text"
+      ]
+    }
+  ]
+}

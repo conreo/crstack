@@ -1,0 +1,207 @@
+<p align="center">
+  <img src="assets/logo.svg" width="80" height="80" alt="crstack logo">
+</p>
+
+<h1 align="center">crstack</h1>
+
+<p align="center">
+  <strong>A compact, 10-skill stack for autonomous coding agents.</strong><br>
+  Formal verification, minimal-to-zero dependencies, and zero context pollution — built so the agent runs on its own and you steer only when needed.
+</p>
+
+<p align="center">
+  <strong>English</strong> | <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  Works with <strong>Claude Code</strong> · <strong>Antigravity</strong> · <strong>Pi (<code>pi-coding-agent</code>)</strong> · <strong>Codex</strong> · any <a href="https://agentskills.io">Agent Skills</a> harness
+</p>
+
+---
+
+## Why `crstack` Exists
+
+Most AI coding setups fail in one of two ways:
+
+1. **Context pollution:** People install 50–100 skills and 1,000-line `CLAUDE.md` files. Half the rules contradict each other, the always-on metadata burns thousands of tokens every turn, and the model quietly ignores most of it.
+2. **Speed without brakes:** Turning an agent loose without hard verification turns it into a slop generator — dragging in heavy npm/pip dependencies for five lines of logic, shipping mocked tests that pass when real behavior breaks, and silently introducing races or regressions while you aren't watching.
+
+**`crstack` takes the opposite approach:**
+
+- **Hard ceiling of 10 skills** (~676 tokens of always-on skill metadata + one 35-line [`AGENTS.md`](templates/AGENTS.md) router ≈ **~1,264 tokens total**). Everything mechanical belongs in types, lints, CI, and proofs — never in extra markdown prose.
+- **Autonomous by default, safe to walk away from:** No `disable-model-invocation` walls blocking autonomous reach. The agent proceeds on reversible work, logs an auditable `decisions.tsv`, watches CI without polling, and defaults to **`stop` mode** (ready-to-merge PR; auto-marks `WIP:` immediately if you push back). It pauses on irreversible actions.
+- **Proof over vibes:** Exhaustive formal checks (direct-code BFS, TLA+/TLC, Kani/CBMC/Z3, Lean 4) rendered as plain-English Mermaid diagrams, behavioral vertical-slice tests at real seams, and cross-vendor adversarial reviews where a finding only survives if running code proves it.
+- **Zero-dependency bias without recklessness:** Grounded in Erik Meijer's "Chop Shop" software-specialization thesis and Jones, Gomard, and Sestoft's [*Partial Evaluation and Automatic Program Generation*](https://www.cs.utexas.edu/~novak/jonesgomardsestoft.pdf) (1993). Strip 90%-unused libraries, frameworks, and expensive LLM prompts down to lean bespoke code — while **refusing** to hand-roll crypto/auth, break multi-writer ACID durability, or introduce $O(n^2)$ DoS traps.
+
+New to partial evaluation or Futamura projections, or want concrete day-to-day examples? Read the **[Human Guide (`docs/GUIDE.md`)](docs/GUIDE.md)** (also in **[中文指南 (`docs/GUIDE.zh-CN.md`)](docs/GUIDE.zh-CN.md)**).
+
+---
+
+## Quick Install
+
+Clone the repo and run [`scripts/install.sh`](scripts/install.sh) (symlinks by default so `git pull` updates everything automatically; pass `--mode copy` for standalone editable copies).
+
+```bash
+git clone https://github.com/conreo/crstack.git
+cd crstack
+
+# Preview first (no changes written)
+./scripts/install.sh --target claude --with-router --dry-run
+```
+
+<details>
+<summary><strong>Claude Code</strong> (<code>~/.claude/skills/</code> + <code>~/.claude/CLAUDE.md</code>)</summary>
+
+```bash
+./scripts/install.sh --target claude --with-router
+```
+
+</details>
+
+<details>
+<summary><strong>Antigravity</strong> (<code>~/.gemini/config/skills/</code> + <code>~/.gemini/config/AGENTS.md</code>)</summary>
+
+```bash
+./scripts/install.sh --target antigravity --with-router
+```
+
+</details>
+
+<details>
+<summary><strong>Pi (<code>pi-coding-agent</code>)</strong> (<code>~/.pi/agent/skills/</code> + <code>~/.pi/agent/AGENTS.md</code>)</summary>
+
+```bash
+./scripts/install.sh --target pi --with-router
+```
+
+</details>
+
+<details>
+<summary><strong>Codex / Generic Agent Skills</strong> (<code>~/.agents/skills/</code> + <code>~/.agents/AGENTS.md</code>)</summary>
+
+```bash
+./scripts/install.sh --target codex --with-router
+```
+
+</details>
+
+<details>
+<summary><strong>Single Project Repo</strong> (<code>&lt;repo&gt;/.agents/skills/</code> + <code>&lt;repo&gt;/AGENTS.md</code>)</summary>
+
+```bash
+./scripts/install.sh --target project --project-dir /path/to/your/repo --with-router
+```
+
+</details>
+
+<details>
+<summary><strong>All Global Harnesses at Once</strong></summary>
+
+```bash
+./scripts/install.sh --target all --with-router
+```
+
+</details>
+
+> **Why `--with-router` matters:** Harnesses only inject skill names and descriptions at startup, and models often undertrigger workflow skills on descriptions alone. Adding the tiny 35-line [`templates/AGENTS.md`](templates/AGENTS.md) router gives the agent an explicit Turn-1 routing table so it triggers the right skill autonomously without you typing `/skill-name`. (If you already have a `CLAUDE.md` or `AGENTS.md`, merge the short routing table in rather than overwriting with `--force`.)
+
+---
+
+## The 10 Skills
+
+### 1. Outer Autonomous & Human-Steering Loop
+
+| Skill | When It Fires Automatically | What It Does |
+|---|---|---|
+| [`autopilot`](skills/autopilot/SKILL.md) | Unattended / end-to-end tasks, PR & CI watching, long runs | Drives from stated goal to verified delivery (`stop` merge-ready default; `send` only when you explicitly say so). Logs inflection points to append-only `decisions.tsv`, flips PR to draft `WIP:` on human pushback, watches CI event-driven (zero polling). |
+| [`catch-up`](skills/catch-up/SKILL.md) | Resuming stale branches/PRs or taking over unfinished work | Checks live `origin` reality, decides **DROP** (clean close & cleanup) vs **CONTINUE** (rebase + conceptual conflict check, preserving contributor credit), and hands back a 15-second ELI5 summary. |
+| [`adversarial-review`](skills/adversarial-review/SKILL.md) | Reviewing a non-trivial diff, PR, or design before shipping | Runs cross-vendor review along two separate axes (**Spec/Intent** vs **Real Bugs/Security/Invariants**). **Proof-or-drop:** findings only survive if running code or an exact `file:line` counterexample proves them. Bounded 3-round anti-scope-creep ledger. |
+
+### 2. Formal Proof, Verification & Anti-Pollution Brakes
+
+| Skill | When It Fires Automatically | What It Does |
+|---|---|---|
+| [`formal-verify`](skills/formal-verify/SKILL.md) | Concurrency, leases, retries, state machines, parsers, ledgers, unsafe code | Picks the lowest-cost exhaustive tool (direct-code BFS, TLA+/TLC, Kani/CBMC/Z3, Lean 4), proves checks are **able to fail** via mutation, draws plain-English Mermaid counterexamples/proof graphs, and leaves a `sync_commit`-pinned project verify skill to catch drift later. |
+| [`prove-behavior`](skills/prove-behavior/SKILL.md) | Writing tests, checking blast radius of risky edits, measuring speedups | Autonomous vertical-slice behavioral TDD at real module seams (no tautologies or mock drift), Level-4/5 blast-radius safety proofs ("prove the one fact it's safe because of by running real code"), and honest benchmark vetting. |
+| [`harden-repo`](skills/harden-repo/SKILL.md) | Agents keep repeating mistakes, or `AGENTS.md`/docs are bloating | Eliminates mistake classes at the highest level (**Architecture → Types → Lints/CI → Tests → Prose last**), demands error messages naming the exact replacement, maintains a Rule-to-Enforcement Table, deletes dead prose, and validates surviving text via blinded ablation. |
+
+### 3. Zero-Dependency & Specialization Core
+
+| Skill | When It Fires Automatically | What It Does |
+|---|---|---|
+| [`dependency-chop-shop`](skills/dependency-chop-shop/SKILL.md) | Designing module seams, stripping bloated libs/frameworks/ORMs, bespoke apps | Shapes deep modules behind tiny seams (`subtract-before-you-add`), triages every dependency (`CHOP` / `SHRINK` / `KEEP`), enforces crypto/ACID/$O(n \log n)$ anti-DoS guardrails, and runs a real side-by-side differential oracle *before* deleting chopped packages. |
+| [`partial-evaluation`](skills/partial-evaluation/SKILL.md) | Specializing an interpreter, rule engine, parser, or function for fixed static inputs | Full Jones–Gomard–Sestoft workflow: `S`/`D`/`PS` binding-time analysis, Binding-Time Improvements ("The Trick", CPS context pushing, PS splitting, KMP staging), `let_d` side-effect safety, termination/generalization, Residual Contracts, and differential fuzzing. |
+| [`futamura-projections`](skills/futamura-projections/SKILL.md) | Compiling recurring DSLs/configs/LLM prompts, building levers, or pruning ML weights | Climbs 0th→3rd projections: compile static specs once (1st), build reusable compilers + SHA-256 caches with **fail-closed** semantic boundaries (2nd / "build the lever"), and build meta-generators or run sound algebraic/IBP neural weight specialization (3rd). |
+
+### 4. Cross-Session Memory
+
+| Skill | When It Fires Automatically | What It Does |
+|---|---|---|
+| [`commit-wiki`](skills/commit-wiki/SKILL.md) | Long multi-session autonomous projects needing persistent memory | Maintains a tiny dated, commit-pinned markdown wiki (`index.md` + topic pages; Query / Ingest / Lint) that writes **history** (`As of repo@sha...`) instead of stale "currently" claims that rot behind the code. |
+
+---
+
+## Real Examples (No `/skill` Commands Needed)
+
+Once installed with `--with-router`, just talk naturally:
+
+```text
+"I'm stepping away for 2 hours — fix the retry race in payout_worker.py, prove it can't
+ double-charge across lease expirations, review the diff, and leave a ready-to-merge PR."
+→ fires autopilot + formal-verify + prove-behavior + adversarial-review
+
+"Our webhook service pulls in lodash, zod, handlebars, jsonwebtoken, and better-sqlite3.
+ Strip the bloat cleanly without weakening auth or ACID."
+→ fires dependency-chop-shop (chops lodash/zod/handlebars with pre-deletion differential oracle,
+  pushes back to keep audited RS256 JWT + SQLite WAL, adds covering index)
+
+"Product teams update routing_rules.yaml every Monday and our LLM triage prompt costs $400/day.
+ Compile this away while handling weekly updates automatically."
+→ fires futamura-projections (2nd-projection compiler + SHA-256 hot-reload cache + fail-closed
+  residual semantic oracle)
+
+"Agents keep violating our no-eval and stdlib-only rules even though AGENTS.md forbids them.
+ Fix it structurally and cut the fluff out of AGENTS.md."
+→ fires harden-repo (AST/CI checks with actionable error messages, able-to-fail proofs,
+  shrunk AGENTS.md with Rule-to-Enforcement Table)
+```
+
+---
+
+## What `crstack` Intentionally Does NOT Do
+
+- **Never hand-rolls crypto, auth, or multi-writer ACID engines** just to chase a "zero dependencies" badge (unless formally verified).
+- **Never auto-merges or runs irreversible actions** without explicit authorization (`stop` is the default).
+- **Never hardcodes vendor slugs or proprietary IDE plugins** — set your preferred cross-vendor reviewer in your local `AGENTS.md` / `CLAUDE.md`.
+- **Never bundles language-specific linter rules or 50+ micro-skills** — put repo rules in real compilers/linters/CI via `harden-repo`.
+
+See [docs/GUIDE.md](docs/GUIDE.md) for the full breakdown.
+
+---
+
+## Validation & Making It Yours
+
+Fork it, edit [`templates/AGENTS.md`](templates/AGENTS.md) with your preferred reviewer models or autonomy defaults, and run the built-in zero-dependency validator anytime you tweak a skill:
+
+```bash
+python3 scripts/validate_skills.py
+```
+
+The validator enforces Agent Skills spec compliance, relative link integrity, executable script bits, 10/10 eval coverage, router coverage, autonomous invocability (no `disable-model-invocation`), and the strict **≤900-token** skill-metadata ceiling.
+
+---
+
+## Credits & Inspirations
+
+`crstack` stands on the shoulders of great open work:
+
+- **Erik Meijer** — "Chop Shop" / hyper-personalized software & partial evaluation talk
+- **Neil D. Jones, Carsten K. Gomard, Peter Sestoft** — [*Partial Evaluation and Automatic Program Generation*](https://www.cs.utexas.edu/~novak/jonesgomardsestoft.pdf) (1993)
+- **MIT CSAIL** (Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab) — *Sparks of Weight-Space Programming* (2026)
+- **[`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack)** (poteto) — formal verification skill generation & sync-commit drift upkeep, `statechart`, `blast-radius`, `interrogate`, `correct`, `no-prose`, `show-me-your-work`
+- **[`t3dotgg/tstack`](https://github.com/t3dotgg/tstack)** (Theo) — `full-send` / `full-stop`, WIP-on-pushback, event-driven PR watching, bounded review ledgers, `catch-up` / `takeover`
+- **[`mattpocock/skills`](https://github.com/mattpocock/skills)** (Matt Pocock) — deep modules & seams (`codebase-design`), behavioral vertical-slice TDD, two-axis code review, `writing-for-agents`, commit-pinned wiki memory (`chief-of-staff`)
+
+## License
+
+[MIT](LICENSE)

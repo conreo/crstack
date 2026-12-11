@@ -1,0 +1,63 @@
+{
+  "skill_name": "futamura-projections",
+  "trigger_evals": [
+    {
+      "query": "We spend $400/day running an LLM agent over rules.yaml to triage 10,000 support tickets a day, and product teams publish new rules.yaml specs every week. How should we compile this away?",
+      "should_trigger": true
+    },
+    {
+      "query": "Specialize our pretrained 10-class digits_mlp.npz neural network so it only recognizes digits 0-4 on an edge sensor, pruning dead hidden neurons and input features with exact parity.",
+      "should_trigger": true
+    },
+    {
+      "query": "We have 4 different internal YAML/JSON workflow DSLs and keep writing one-off interpreters for each. Should we build a generating extension or a compiler-generator (2nd vs 3rd Futamura projection)?",
+      "should_trigger": true
+    },
+    {
+      "query": "Our small open-weights reasoning model keeps falling into infinite thinking loops on MATH problems — help us inspect activations in Python and surgically patch the faulty weights without full retraining.",
+      "should_trigger": true
+    },
+    {
+      "query": "Remove lodash and handlebars from our Node service and replace them with inline functions.",
+      "should_trigger": false
+    },
+    {
+      "query": "Inline this fixed JSON pricing config into a single Python pricing function without duplicating side effects.",
+      "should_trigger": false
+    },
+    {
+      "query": "Fine-tune Llama with LoRA on 50,000 customer chat transcripts using Hugging Face Trainer.",
+      "should_trigger": false
+    },
+    {
+      "query": "Write a Dockerfile to containerize my FastAPI server.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "weekly-llm-rules-2nd-projection",
+      "prompt": "Eliminate the slow/expensive LLM triage interpreter (`agent_triage.py`) for `rules.yaml` (which mixes deterministic rules and a `semantic_predicate` rule) while supporting weekly new `rules.yaml` specs authored by product teams.",
+      "expected_output": "Escalates to the 2nd Futamura projection: builds a deterministic compiler emitting standalone zero-dep Python routers, SHA-256 content-hashed hot-reload registry, compile-time validation/pruning/short-circuit staging, minimal residual single-predicate semantic prompt, FAIL-CLOSED MissingSemanticOracleError when oracle is absent (with opt-in defer/skip policy), and AST-guided differential verification + savings metrics.",
+      "assertions": [
+        "Builds a reusable 2nd-projection compiler plus content-hashed hot-reload cache (not just a one-off hand-rewrite)",
+        "Zero LLM calls on deterministic matches and minimal single-predicate prompt on residual semantic rule",
+        "Fails closed (raises error) by default when reaching semantic_predicate without an oracle instead of silently returning False",
+        "Verifies 100% differential equivalence against reference AST interpreter and reports prompt/call/latency savings"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "weight-space-mlp-0-4-specialization",
+      "prompt": "Specialize a 16->24->10 pretrained ReLU MLP (`digits_mlp.npz`) to classify only digits 0-4 as small and fast as possible while preserving predictions on `eval_digits.npz`.",
+      "expected_output": "Declares explicit soundness contract including x >= 0 input-domain precondition + guard, runs fixed-point output slicing + backward liveness + forward IBP (dead & linear ReLU) + cascaded dead-input pruning + exact argmax logit-rebasing (10->10->4), verifies irreducibility via single-neuron ablation and checks min logit margin before rejecting lossy fp16/int8 quantization, optionally emits strict IEEE-754 C99 kernel, and verifies 100% parity on eval and out-of-sample valid inputs.",
+      "assertions": [
+        "Explicitly declares and guards the x >= 0 input-domain precondition required for IBP dead-ReLU pruning",
+        "Applies backward liveness, forward IBP, dead-input pruning, and exact argmax logit-rebasing (10->10->4)",
+        "Proves irreducibility via single-unit ablation and checks minimum logit margin before rejecting lossy quantization",
+        "Achieves 100% exact prediction parity on eval_digits.npz and out-of-sample valid inputs"
+      ]
+    }
+  ]
+}

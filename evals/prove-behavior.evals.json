@@ -1,0 +1,60 @@
+{
+  "skill_name": "prove-behavior",
+  "trigger_evals": [
+    {
+      "query": "Build this checkout discount feature using vertical-slice behavioral TDD at the public seam without mocking internals.",
+      "should_trigger": true
+    },
+    {
+      "query": "What is the blast radius of changing this cache-eviction helper? Find the one fact it's safe because of and prove it by running real code.",
+      "should_trigger": true
+    },
+    {
+      "query": "We measured a 4x speedup after refactoring our parser — vet this benchmark before we put the number in our release notes.",
+      "should_trigger": true
+    },
+    {
+      "query": "Our test suite stayed green even when the checkout total was wrong because the tests were tautological and mocked the DB. Rewrite them as real seam proofs.",
+      "should_trigger": true
+    },
+    {
+      "query": "Model-check all concurrent interleavings of our distributed lock protocol in TLA+.",
+      "should_trigger": false
+    },
+    {
+      "query": "Audit package.json and chop out lodash and zod.",
+      "should_trigger": false
+    },
+    {
+      "query": "Drive this PR autonomously through CI and merge it.",
+      "should_trigger": false
+    },
+    {
+      "query": "Shrink AGENTS.md and encode repeated mistakes into linters.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "blast-radius-level-4-proof",
+      "prompt": "Evaluate a subtle refactor to a shared cache helper, identify the single fact safety depends on, prove it at Level 4 by executing a real script against actual code, and separate confirmed risks from cleared items.",
+      "expected_output": "Avoids Level-1 prose hand-waving, checks non-grep boundaries (serialization, teardown, shared state), executes a real script proving or disproving the safety fact, and outputs confirmed risks vs cleared checks.",
+      "assertions": [
+        "States the single core safety fact explicitly",
+        "Proves or disproves it at Level 4+ by running real code with command output",
+        "Separates Confirmed Risks from Checked & Cleared items"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "vertical-slice-anti-tautology-tdd",
+      "prompt": "Implement a small state transition module via autonomous vertical-slice TDD without tautological assertions or mock drift.",
+      "expected_output": "Selects public seam autonomously, writes one failing behavioral test per vertical slice using independent oracle literals, runs red then green, and avoids internal mocks.",
+      "assertions": [
+        "Uses independent expected literals rather than recomputing implementation formulas",
+        "Tests strictly through the public seam without mocking private helpers"
+      ]
+    }
+  ]
+}

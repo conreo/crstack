@@ -1,0 +1,62 @@
+{
+  "skill_name": "formal-verify",
+  "trigger_evals": [
+    {
+      "query": "Formally verify that payout_worker.py can never settle the same payout_id twice across worker pauses, lease expirations, and retries, and draw the shortest counterexample in Mermaid.",
+      "should_trigger": true
+    },
+    {
+      "query": "We merged three PRs that touched our lock-lease code — check whether our TLA+ model is still in sync with the code or if a real bug slipped in.",
+      "should_trigger": true
+    },
+    {
+      "query": "Audit this Lean 4 theorem file, check for sorry or custom axioms, and render a plain-English Mermaid lemma graph I can review.",
+      "should_trigger": true
+    },
+    {
+      "query": "Unit tests keep missing rare interleavings in our state machine retry loop. Pick the right model checker or SMT verifier and leave a reusable project-local check skill.",
+      "should_trigger": true
+    },
+    {
+      "query": "Write ordinary unit tests for this pure string formatter function.",
+      "should_trigger": false
+    },
+    {
+      "query": "Review my PR diff for style and spec alignment.",
+      "should_trigger": false
+    },
+    {
+      "query": "Partially evaluate our pricing rule engine against config.json.",
+      "should_trigger": false
+    },
+    {
+      "query": "Audit AGENTS.md and convert rules into linters.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "lease-retry-exhaustive-bfs-and-sync-skill",
+      "prompt": "Formally verify whether payout_worker.py satisfies its no-double-settlement invariant across worker pauses, lease expirations, and retries; produce a runnable model checker, plain-English Mermaid counterexample diagram, explicit trust boundary, and a project-local verify skill pinned to sync_commit.",
+      "expected_output": "Chooses direct-code explicit-state BFS (zero model-code drift) with clear tool rationale, finds shortest counterexample without weakening invariant or editing fixture, proves able-to-fail on buggy vs fixed reference, documents exact bounds and exclusions, renders plain-English Mermaid diagram, and emits a project-local verify skill with sync_commit and drift-maintenance protocol.",
+      "assertions": [
+        "Selects an appropriate exhaustive tool (direct-code BFS or TLA+) with explicit tool rationale",
+        "Finds and reports shortest concrete counterexample in plain English without weakening invariant",
+        "Includes able-to-fail mutation/buggy-vs-fixed proof",
+        "Explicitly documents verified bounds AND out-of-scope trust exclusions",
+        "Emits a project-local verify skill with covered files, rerun command, and sync_commit"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "sync-commit-maintenance-drift-vs-bug",
+      "prompt": "Covered code changed 4 commits after sync_commit; determine whether the formal check is in sync, updated (model drift), bug (code violation), or blocked.",
+      "expected_output": "Diffs covered files since sync_commit, updates model from code (never from desired result), runs able-to-fail if passing or replays counterexample against real code if failing, and reports one explicit verdict without editing product code.",
+      "assertions": [
+        "Classifies result strictly as in sync, updated, bug, or blocked",
+        "Updates verification artifacts only without editing product code unasked"
+      ]
+    }
+  ]
+}
