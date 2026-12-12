@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency validator for the 14-skill autonomous Agent Skills stack.
+"""Zero-dependency validator for the 17-skill autonomous Agent Skills stack.
 
 Enforces Agent Skills spec compliance, relative links, script permissions,
 eval suite coverage, autonomous invocability, and the anti-pollution metadata token budget.
@@ -22,7 +22,7 @@ NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 FORCE_AT_REF_RE = re.compile(r"(?:^|\s)@skills/[^\s]+")
 
-MAX_SKILLS = 14
+MAX_SKILLS = 17
 MAX_NAME_LEN = 64
 MAX_DESC_LEN = 1024
 MAX_SKILL_LINES = 500

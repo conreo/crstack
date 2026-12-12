@@ -31,6 +31,9 @@ Select the mode from the user's request or root `AGENTS.md` (default: **`stop`**
    - Specializing static configs/interpreters → `partial-evaluation`
    - Recurring specs/DSLs/prompts or neural weights → `futamura-projections`
    - Concurrency/state-machine/safety-critical invariants → `formal-verify`
+   - Modular product-line SAT, import layering, or SHA-256 provenance → `compose-verify`
+   - Kubernetes/IaC/serverless isolation, N-1 failover, or cost caps → `infra-verify`
+   - ML/quant causality, multiple-testing bounds, CUSUM drift, or LLM fact grounding → `ml-eval-verify`
 3. **Prove:** Run direct behavioral proofs and blast-radius checks (`prove-behavior`). Never hand back "it compiles" or mocked-only passes.
 4. **Adversarial Review:** Run `adversarial-review` with a different-vendor model when available; resolve all verified `blocker`/`should` findings without scope creep.
 5. **Log Decisions (Long / Unattended Runs):** Append one row per meaningful decision, pivot, or gate to `decisions.tsv` using [scripts/log-decision.sh](scripts/log-decision.sh) — see [references/decision-log.md](references/decision-log.md).

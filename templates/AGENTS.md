@@ -26,6 +26,9 @@ Copy or symlink this file as `AGENTS.md` (Antigravity, Pi, Codex) or `CLAUDE.md`
 | Specializing an interpreter, rule engine, or function for fixed static inputs | `partial-evaluation` |
 | Compiling recurring DSLs/configs/LLM prompts, building levers, or pruning ML weights | `futamura-projections` |
 | Concurrency, retries, leases, state machines, parsers, or safety-critical invariants | `formal-verify` |
+| Modular templates/flags (SAT/pairwise), 100k+ LOC import layering, or SHA-256 provenance | `compose-verify` |
+| Kubernetes/k3s/IaC/serverless NetworkPolicy/RBAC/IAM isolation, N-1 failover, or spend caps | `infra-verify` |
+| ML/quant causality (look-ahead), DSR multiple-testing, CUSUM drift, or LLM fact grounding | `ml-eval-verify` |
 | Writing behavioral TDD tests, blast-radius safety proofs, or vetting benchmarks | `prove-behavior` |
 | Reviewing a non-trivial diff/PR or evaluating incoming review feedback (verify-first) | `adversarial-review` |
 | Repeated agent mistakes or bloated/drifting `AGENTS.md` / docs / skills | `harden-repo` |

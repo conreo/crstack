@@ -5,7 +5,7 @@
 <h1 align="center">crstack</h1>
 
 <p align="center">
-  <strong>面向自主编程 Agent 的精简 14 技能栈。</strong><br>
+  <strong>面向自主编程 Agent 的精简 17 技能栈。</strong><br>
   形式化验证、极简乃至零依赖、零上下文污染 —— 让 Agent 自主闭环干活，人类只在关键节点掌舵。
 </p>
 
@@ -28,7 +28,7 @@
 
 **`crstack` 选择完全相反的路线：**
 
-- **硬上限 14 个正交 Skill**（全部 Skill 元数据常驻仅约 **919 tokens** + 一份 35 行的 [`AGENTS.md`](templates/AGENTS.md) 路由表 ≈ **总计 ~1,614 tokens**）。凡是机器能检查的规则，一律写进类型系统、Lint、CI 和证明脚本，绝不堆废话文档。
+- **硬上限 17 个正交 Skill**（全部 Skill 元数据常驻仅约 **1,120 tokens** + 一份 38 行的 [`AGENTS.md`](templates/AGENTS.md) 路由表 ≈ **总计 ~1,900 tokens**）。凡是机器能检查的规则，一律写进类型系统、Lint、CI 和证明脚本，绝不堆废话文档。
 - **默认自主推进，随时可放心离开：** 没有任何 `disable-model-invocation` 阻断自动触发。所有可逆操作直接推进，关键决策记入只追加的 `decisions.tsv`，事件驱动盯 CI（禁止 `sleep` 轮询），默认采用 **`stop` 模式**（做到 PR 绿灯待合并为止；只要你提出质疑立刻切回 `WIP:` 草稿）。不可逆操作必须停下来等你确认。
 - **用真代码和证明说话，不靠嘴说：** 针对高风险逻辑跑穷举式形式化验证（直接跑真实代码的 BFS 状态探索、TLA+/TLC、Kani/CBMC/Z3、Lean 4）并画出人话 Mermaid 图；测试只打真实模块接口（垂直切片、拒绝同义反复与假 Mock）；跨厂商对抗审查只保留“能用运行结果证明破坏意图”的真实 Bug。
 - **向“零依赖”演进，但绝不鲁莽：** 吸收了 Erik Meijer 的“软件改装车间（Chop Shop）”理念与 Jones、Gomard、Sestoft 经典教材 [*Partial Evaluation and Automatic Program Generation*](https://www.cs.utexas.edu/~novak/jonesgomardsestoft.pdf)（1993）。把只用到 10% 功能的臃肿库、框架和昂贵 LLM Prompt 特化成精简直连代码 —— 同时**坚决拒绝**手搓加密/鉴权、破坏多进程 ACID 持久化或引入 $O(n^2)$ DoS 隐患。
@@ -103,11 +103,11 @@ cd crstack
 
 </details>
 
-> **为什么强烈建议带上 `--with-router`：** 各家 Agent 启动时只会读取 Skill 的名称和简短描述，仅靠描述模型经常会“觉得自己能直接写”而漏掉工作流类 Skill。加上这份仅 35 行的 [`templates/AGENTS.md`](templates/AGENTS.md) 路由表后，模型在第一轮就会看到清晰的触发映射，无需你手动输入 `/skill-name` 也能可靠自主调用。（如果目标位置已有你自己的 `CLAUDE.md` 或 `AGENTS.md`，建议把路由表合并进去，不要盲目用 `--force` 覆盖。）
+> **为什么强烈建议带上 `--with-router`：** 各家 Agent 启动时只会读取 Skill 的名称和简短描述，仅靠描述模型经常会“觉得自己能直接写”而漏掉工作流类 Skill。加上这份仅 38 行的 [`templates/AGENTS.md`](templates/AGENTS.md) 路由表后，模型在第一轮就会看到清晰的触发映射，无需你手动输入 `/skill-name` 也能可靠自主调用。（如果目标位置已有你自己的 `CLAUDE.md` 或 `AGENTS.md`，建议把路由表合并进去，不要盲目用 `--force` 覆盖。）
 
 ---
 
-## 14 个核心 Skill 一览
+## 17 个核心 Skill 一览
 
 ### 1. 自主执行与人类掌舵外环
 
@@ -126,6 +126,9 @@ cd crstack
 | [`security-audit`](skills/security-audit/SKILL.md) | 审计代码/API 安全性、鉴权越权、不可信输入或可利用漏洞 | 基于污点格无干扰模型（$\top \xrightarrow{\delta_S} \bot$）、服务端默认拒绝（Fail-Closed）鉴权谓词、加密与资源边界不变量，要求每条漏洞都附可运行 PoC 实证（有证留、无证弃）。 |
 | [`perf-profile`](skills/perf-profile/SKILL.md) | 排查慢接口、长尾延迟（`p95`/`p99`）、内存暴涨、慢 SQL 或规模退化 | 优化前先用阿姆达尔定律（$S_{\max} = \frac{1}{1-f}$）测热点占比，几何尺度拟合经验复杂度指数 $\hat{\alpha} = \log_2 \frac{T(2N)}{T(N)}$ 抓隐藏 $O(n^2)$/N+1，定位 CPU/内存/SQL 执行计划瓶颈并汇报预热后的中位数与 `p95`/`p99`。 |
 | [`formal-verify`](skills/formal-verify/SKILL.md) | 并发竞态、租约重试、状态机、解析器、账本、高危不变量 | 选成本最低的穷举工具（直接导真实代码的显式状态 BFS、TLA+/TLC、Kani/CBMC/Z3、Lean 4）；强制做**“能抓出 Bug”变异验证**；画人话 Mermaid 反例图/证明树；落地绑定 `sync_commit` 的项目本地校验 Skill，防止代码改后模型静默漂移。 |
+| [`compose-verify`](skills/compose-verify/SKILL.md) | 模块化模板/开关组合、十万行级代码分层约束或加密血缘溯源 | 用 SAT/伪布尔约束验证模块依赖/冲突与预算、检测死特性并保证 100% 两两组合覆盖（$t=2$）；用 Tarjan 强连通分量封死循环与越界导入；校验 SHA-256 构建/决策溯源清单。 |
+| [`infra-verify`](skills/infra-verify/SKILL.md) | Kubernetes（k3s/k8s）、Terraform/IaC 或多租户无服务器基础设施 | 基于有向图割证明 NetworkPolicy/RBAC/IAM 隔离（捕捉隐式默认放行）、精确整数 N-1 容灾向量装箱、调谐器幂等不动点，以及硬并发/费用上限。 |
+| [`ml-eval-verify`](skills/ml-eval-verify/SKILL.md) | ML/量化模型、回测防泄漏、线上漂移熔断或 LLM 生成内容事实核验 | 强制时序因果性（$\text{available\_at} \le \text{decision\_at}$）与清除式前向交叉验证、Deflated Sharpe / Holm–Bonferroni 多重检验校正、CUSUM 线上漂移触发器，以及 LLM 事实子集封闭核验。 |
 | [`prove-behavior`](skills/prove-behavior/SKILL.md) | 写测试、评估高危改动的爆炸半径、核验性能提速数据 | 在真实模块接口做自主垂直切片 TDD（杜绝同义反复测试与 Mock 漂移）；第 4/5 级爆炸半径实跑证明；最终编辑后必重跑验证律（$t_{\text{verify}} > t_{\text{edit}}$）；发性能数字前先核实瓶颈与可重复性。 |
 | [`harden-repo`](skills/harden-repo/SKILL.md) | Agent 反复犯同类错，或 `AGENTS.md`/规则文档越来越臃肿 | 按严格优先级把错误变成不可能：**架构 → 类型 → Lint/AST/CI（报错必须指明正确替代写法）→ 测试 → 最后才写文档**；在 `AGENTS.md` 保留规则与强制手段对照表，删光死文档，并对残余文档做盲测消融。 |
 
@@ -189,7 +192,7 @@ cd crstack
 python3 scripts/validate_skills.py
 ```
 
-校验器会自动检查 Agent Skills 规范合规性、相对链接有效性、脚本可执行权限、14/14 评测集覆盖、路由表完整性、自主触发可用性（禁止出现 `disable-model-invocation`），以及 **≤1,300 tokens** 的技能元数据防污染红线。
+校验器会自动检查 Agent Skills 规范合规性、相对链接有效性、脚本可执行权限、17/17 评测集覆盖、路由表完整性、自主触发可用性（禁止出现 `disable-model-invocation`），以及 **≤1,300 tokens** 的技能元数据防污染红线。
 
 ---
 

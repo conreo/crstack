@@ -5,7 +5,7 @@
 <h1 align="center">crstack</h1>
 
 <p align="center">
-  <strong>A compact, 14-skill stack for autonomous coding agents.</strong><br>
+  <strong>A compact, 17-skill stack for autonomous coding agents.</strong><br>
   Formal verification, minimal-to-zero dependencies, and zero context pollution — built so the agent runs on its own and you steer only when needed.
 </p>
 
@@ -28,7 +28,7 @@ Most AI coding setups fail in one of two ways:
 
 **`crstack` takes the opposite approach:**
 
-- **Hard ceiling of 14 orthogonal skills** (~919 tokens of always-on skill metadata + one 35-line [`AGENTS.md`](templates/AGENTS.md) router ≈ **~1,614 tokens total**). Everything mechanical belongs in types, lints, CI, and proofs — never in extra markdown prose.
+- **Hard ceiling of 17 orthogonal skills** (~1,120 tokens of always-on skill metadata + one 38-line [`AGENTS.md`](templates/AGENTS.md) router ≈ **~1,900 tokens total**). Everything mechanical belongs in types, lints, CI, and proofs — never in extra markdown prose.
 - **Autonomous by default, safe to walk away from:** No `disable-model-invocation` walls blocking autonomous reach. The agent proceeds on reversible work, logs an auditable `decisions.tsv`, watches CI without polling, and defaults to **`stop` mode** (ready-to-merge PR; auto-marks `WIP:` immediately if you push back). It pauses on irreversible actions.
 - **Proof over vibes:** Exhaustive formal checks (direct-code BFS, TLA+/TLC, Kani/CBMC/Z3, Lean 4) rendered as plain-English Mermaid diagrams, behavioral vertical-slice tests at real seams, and cross-vendor adversarial reviews where a finding only survives if running code proves it.
 - **Zero-dependency bias without recklessness:** Grounded in Erik Meijer's "Chop Shop" software-specialization thesis and Jones, Gomard, and Sestoft's [*Partial Evaluation and Automatic Program Generation*](https://www.cs.utexas.edu/~novak/jonesgomardsestoft.pdf) (1993). Strip 90%-unused libraries, frameworks, and expensive LLM prompts down to lean bespoke code — while **refusing** to hand-roll crypto/auth, break multi-writer ACID durability, or introduce $O(n^2)$ DoS traps.
@@ -103,11 +103,11 @@ cd crstack
 
 </details>
 
-> **Why `--with-router` matters:** Harnesses only inject skill names and descriptions at startup, and models often undertrigger workflow skills on descriptions alone. Adding the tiny 35-line [`templates/AGENTS.md`](templates/AGENTS.md) router gives the agent an explicit Turn-1 routing table so it triggers the right skill autonomously without you typing `/skill-name`. (If you already have a `CLAUDE.md` or `AGENTS.md`, merge the short routing table in rather than overwriting with `--force`.)
+> **Why `--with-router` matters:** Harnesses only inject skill names and descriptions at startup, and models often undertrigger workflow skills on descriptions alone. Adding the tiny 38-line [`templates/AGENTS.md`](templates/AGENTS.md) router gives the agent an explicit Turn-1 routing table so it triggers the right skill autonomously without you typing `/skill-name`. (If you already have a `CLAUDE.md` or `AGENTS.md`, merge the short routing table in rather than overwriting with `--force`.)
 
 ---
 
-## The 14 Skills
+## The 17 Skills
 
 ### 1. Outer Autonomous & Human-Steering Loop
 
@@ -126,6 +126,9 @@ cd crstack
 | [`security-audit`](skills/security-audit/SKILL.md) | Auditing security, auth boundaries, untrusted inputs, parsers, or exploitability | Applies taint-lattice non-interference ($\top \xrightarrow{\delta_S} \bot$), server-side fail-closed authorization predicates, crypto/resource-bound invariants, and runnable PoC exploit proofs (proof-or-drop). |
 | [`perf-profile`](skills/perf-profile/SKILL.md) | Diagnosing slow code, tail latency (`p95`/`p99`), memory bloat, SQL scans, or scaling traps | Enforces Amdahl's law ($S_{\max} = \frac{1}{1-f}$) before editing, estimates empirical scaling exponent $\hat{\alpha} = \log_2 \frac{T(2N)}{T(N)}$ to catch hidden $O(n^2)$ / N+1 traps, profiles CPU/allocations/`EXPLAIN QUERY PLAN`, and reports warmed order statistics (`median`, `p95`, `p99`). |
 | [`formal-verify`](skills/formal-verify/SKILL.md) | Concurrency, leases, retries, state machines, parsers, ledgers, unsafe code | Picks the lowest-cost exhaustive tool (direct-code BFS, TLA+/TLC, Kani/CBMC/Z3, Lean 4), proves checks are **able to fail** via mutation, draws plain-English Mermaid counterexamples/proof graphs, and leaves a `sync_commit`-pinned project verify skill to catch drift later. |
+| [`compose-verify`](skills/compose-verify/SKILL.md) | Modular templates/flags, 100k+ LOC import layering, or cryptographic lineage | Encodes module requires/conflicts/budgets as SAT/pseudo-Boolean constraints, proves zero dead features & 100% pairwise ($t=2$) coverage, detects circular/forbidden imports via Tarjan SCC, and verifies SHA-256 provenance manifests. |
+| [`infra-verify`](skills/infra-verify/SKILL.md) | Kubernetes (k3s/k8s), Terraform/IaC, or multi-tenant serverless infrastructure | Proves NetworkPolicy/RBAC/IAM isolation via directed graph cuts (catching implicit default-allow), exact integer N-1 failover vector bin-packing, reconciler fixed-point idempotency, and hard serverless spend upper bounds. |
+| [`ml-eval-verify`](skills/ml-eval-verify/SKILL.md) | ML/quant pipelines, backtests, live model drift, or LLM-generated client artifacts | Enforces strict point-in-time causality ($\text{available\_at} \le \text{decision\_at}$) + purged walk-forward embargo, Deflated Sharpe / Holm–Bonferroni multiple-testing bounds, CUSUM online drift triggers, and fail-closed grounded-fact set inclusion. |
 | [`prove-behavior`](skills/prove-behavior/SKILL.md) | Writing tests, checking blast radius of risky edits, measuring speedups | Autonomous vertical-slice behavioral TDD at real module seams (no tautologies or mock drift), Level-4/5 blast-radius safety proofs, post-edit verification law ($t_{\text{verify}} > t_{\text{edit}}$), and honest benchmark vetting. |
 | [`harden-repo`](skills/harden-repo/SKILL.md) | Agents keep repeating mistakes, or `AGENTS.md`/docs are bloating | Eliminates mistake classes at the highest level (**Architecture → Types → Lints/CI → Tests → Prose last**), demands error messages naming the exact replacement, maintains a Rule-to-Enforcement Table, deletes dead prose, and validates surviving text via blinded ablation. |
 
@@ -191,7 +194,7 @@ Fork it, edit [`templates/AGENTS.md`](templates/AGENTS.md) with your preferred r
 python3 scripts/validate_skills.py
 ```
 
-The validator enforces Agent Skills spec compliance, relative link integrity, executable script bits, 14/14 eval coverage, router coverage, autonomous invocability (no `disable-model-invocation`), and the strict **≤1,300-token** skill-metadata ceiling.
+The validator enforces Agent Skills spec compliance, relative link integrity, executable script bits, 17/17 eval coverage, router coverage, autonomous invocability (no `disable-model-invocation`), and the strict **≤1,300-token** skill-metadata ceiling.
 
 ---
 

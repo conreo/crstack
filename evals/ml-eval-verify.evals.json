@@ -1,0 +1,59 @@
+{
+  "skill_name": "ml-eval-verify",
+  "trigger_evals": [
+    {
+      "query": "Audit our quant trading feature pipeline and walk-forward backtest for look-ahead data leakage and multiple-testing overfitting across 80 parameter trials.",
+      "should_trigger": true
+    },
+    {
+      "query": "Set up a live CUSUM drift detector to trigger our automated trading kill switch if live execution slippage or alpha residuals shift.",
+      "should_trigger": true
+    },
+    {
+      "query": "Build a grounded-fact gate so our AI small-business website generator can never publish a hallucinated phone number, email, or price not in the client's record.",
+      "should_trigger": true
+    },
+    {
+      "query": "Check whether our observed backtest Sharpe ratio passes Deflated Sharpe Ratio and Holm-Bonferroni correction.",
+      "should_trigger": true
+    },
+    {
+      "query": "Prove our order executor state machine never bypasses the risk gate using TLA+ or Lean 4.",
+      "should_trigger": false
+    },
+    {
+      "query": "Check our k3s cluster NetworkPolicies and N-1 failover bin-packing.",
+      "should_trigger": false
+    },
+    {
+      "query": "Validate our 20 template modules with SAT constraints and generate a pairwise covering array.",
+      "should_trigger": false
+    },
+    {
+      "query": "Debug why our async WebSocket client deadlocks on reconnect.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "causality-leakage-and-deflated-sharpe",
+      "prompt": "Audit a trading feature dataset with timestamped features and an 80-trial backtest result; detect look-ahead leakage and evaluate multiple-testing significance.",
+      "expected_output": "Checks available_at <= decision_at per row and purged walk-forward embargo, computes Deflated Sharpe Ratio (DSR) penalizing N=80 trials with skewness/kurtosis adjustment, and fails closed if leakage exists or DSR is below threshold.",
+      "assertions": [
+        "Enforces available_at <= decision_at and purged walk-forward embargo",
+        "Applies Deflated Sharpe Ratio or Holm-Bonferroni multiple-testing penalty across all N trials"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "cusum-drift-and-grounded-facts",
+      "prompt": "Design an online CUSUM drift circuit breaker for live residuals and a grounded-fact gate for AI-generated small-business websites.",
+      "expected_output": "Specifies two-sided CUSUM recursion with calibrated (k, h) trigger thresholds and deterministic entity extraction verifying emitted phones/emails/prices are a subset of VerifiedClientRecord.",
+      "assertions": [
+        "Specifies two-sided CUSUM drift trigger with explicit (k, h) parameters",
+        "Enforces fail-closed set inclusion of extracted factual entities against verified client inputs"
+      ]
+    }
+  ]
+}

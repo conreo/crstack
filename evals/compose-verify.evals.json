@@ -1,0 +1,60 @@
+{
+  "skill_name": "compose-verify",
+  "trigger_evals": [
+    {
+      "query": "We have 18 optional client website modules with requires/conflicts and a 150KB bundle budget — prove no modules are dead, validate client configs with SAT, and generate a pairwise test matrix.",
+      "should_trigger": true
+    },
+    {
+      "query": "Our 500k-line trading repo has circular imports and a strategy accidentally imported the exchange adapter bypassing the risk gate — add a Tarjan SCC and forbidden-import layering check.",
+      "should_trigger": true
+    },
+    {
+      "query": "Emit and verify a SHA-256 provenance manifest linking template commit, selected module versions, client data hash, and proof output for every generated site.",
+      "should_trigger": true
+    },
+    {
+      "query": "Verify our feature-flag combinations across dev/paper/prod cannot produce an invalid trading configuration.",
+      "should_trigger": true
+    },
+    {
+      "query": "Audit our REST API for SQL injection and IDOR authorization bypasses.",
+      "should_trigger": false
+    },
+    {
+      "query": "Verify our k3s NetworkPolicy and N-1 node failover capacity.",
+      "should_trigger": false
+    },
+    {
+      "query": "Check our ML backtest pipeline for look-ahead data leakage.",
+      "should_trigger": false
+    },
+    {
+      "query": "Profile why our checkout endpoint p99 latency jumped to 800ms.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "feature-model-sat-and-pairwise",
+      "prompt": "Formalize a modular template product line with requires, conflicts, and a bundle-size budget, detect any dead module, reject an invalid AI-generated config, and produce a 100% pairwise covering array.",
+      "expected_output": "Encodes constraints as a SAT/pseudo-Boolean model, identifies dead features, rejects invalid configs with exact violated constraint/budget, and verifies 100% coverage of all satisfiable feature pairs.",
+      "assertions": [
+        "Encodes requires, conflicts, and numeric budgets declaratively",
+        "Fails closed on invalid config citing the violated clause or budget",
+        "Verifies 100% coverage of satisfiable pairs in the covering array"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "tarjan-layering-and-merkle-provenance",
+      "prompt": "Audit a multi-module repo for circular dependencies and forbidden imports bypassing a safety gate, and design a verifiable SHA-256 provenance manifest for generated artifacts.",
+      "expected_output": "Runs Tarjan SCC to list exact cycles, enforces forbidden-import edge predicates, and specifies canonical SHA-256 leaf-to-root provenance hashing that fails closed on tampering.",
+      "assertions": [
+        "Uses Tarjan SCC / cycle detection plus explicit forbidden-edge rules",
+        "Hashes canonicalized input leaves into a verifiable root provenance digest"
+      ]
+    }
+  ]
+}

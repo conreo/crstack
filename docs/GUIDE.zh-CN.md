@@ -14,8 +14,8 @@ Claude Code、Antigravity、Pi、Codex 在启动时只会把每个 Skill 的 `na
 
 `crstack` 用三层极轻机制解决这个问题，而不是堆一大坨提示词：
 
-1. **绝不加 `disable-model-invocation: true`：** 所有 14 个 Skill 都允许模型自主调用。
-2. **一份仅 35 行的常驻路由表（[`templates/AGENTS.md`](../templates/AGENTS.md)）：** 在第 1 轮把具体场景（如“不可逆需求澄清”“排查崩溃/回退”“安全审计”“性能剖析”“增删第三方依赖”“并发/租约竞态”“发 PR 前对抗审查”）直接映射到精确 Skill 名，全部 14 个 Skill 元数据 + 路由表加起来仅占约 **~1,614 tokens**。
+1. **绝不加 `disable-model-invocation: true`：** 所有 17 个 Skill 都允许模型自主调用。
+2. **一份仅 38 行的常驻路由表（[`templates/AGENTS.md`](../templates/AGENTS.md)）：** 在第 1 轮把具体场景（如“不可逆需求澄清”“排查崩溃/回退”“安全审计”“性能剖析”“模块化 SAT/分层/溯源”“k3s/无服务器拓扑与容灾”“ML/LLM 因果与漂移”“增删第三方依赖”“并发/租约竞态”“发 PR 前对抗审查”）直接映射到精确 Skill 名，全部 17 个 Skill 元数据 + 路由表加起来仅占约 **~1,900 tokens**。
 3. **能用机器卡死，绝不用文字劝说（`harden-repo`）：** 凡是绝对不能破的规矩（核心目录只用标准库、禁用 `eval()`、类型覆盖、形式化校验命令），一律落进 AST 检查、类型系统或 CI，不靠自然语言赌运气。
 
 ---
@@ -57,6 +57,9 @@ Claude Code、Antigravity、Pi、Codex 在启动时只会把每个 Skill 的 `na
 - 遇到崩溃、偶发竞态或回退时，用 `causal-debug` 先做边界因果二分、`ddmin` 最小化复现或 `git bisect` 定位源头 $i^*$（线上故障先止血），杜绝盲打补丁（连续 3 次失败强制停手审视架构）。
 - 需要安全审查或渗透核验时，用 `security-audit` 按污点格无干扰与服务端默认拒绝模型逐条构造可运行 PoC 实证。
 - 遇到性能瓶颈或长尾延迟时，用 `perf-profile` 先用阿姆达尔定律与经验复杂度指数 $\hat{\alpha}$ 定位真正瓶颈再动手优化。
+- 构建模块化产品线、十万行级代码分层或构建溯源时，用 `compose-verify` 跑特征模型 SAT/预算校验、两两覆盖矩阵、Tarjan 循环/越界导入封堵与 SHA-256 血缘清单校验。
+- 审计 k3s/IaC/无服务器基础设施时，用 `infra-verify` 跑 NetworkPolicy/RBAC/IAM 有向图割隔离证明、精确整数 N-1 容灾装箱与硬费用上限检查。
+- 审计量化/ML/LLM 管线时，用 `ml-eval-verify` 强制时序因果无前视泄漏、Deflated Sharpe / Holm–Bonferroni 多重检验校正、CUSUM 线上漂移熔断与 LLM 事实子集封闭核验。
 - 从需求到可合并 PR 全程自主闭环（`autopilot` 默认 `stop` 模式），输出只追加的 `decisions.tsv` 决策轨迹和 30 秒人类掌舵摘要。
 - 用穷举状态探索或正式证明工具抓隐蔽并发/租约/重试/状态机 Bug（`formal-verify`），把最短反例画成人话 Mermaid 图，并绑定 `sync_commit` 防止日后漂移。
 - 把臃肿第三方库重塑为深模块窄接口的定制实现（`dependency-chop-shop`），删包前跑真实对照差分测试，并验证 $O(n)$ / $O(n \log n)$ 规模复杂度。

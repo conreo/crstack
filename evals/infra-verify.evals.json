@@ -1,0 +1,59 @@
+{
+  "skill_name": "infra-verify",
+  "trigger_evals": [
+    {
+      "query": "Verify our k3s NetworkPolicies and RBAC manifests prove that AI research pods have zero network or secret access to the order-execution namespace.",
+      "should_trigger": true
+    },
+    {
+      "query": "Check whether our 3-node k3s trading cluster survives losing any single node (N-1 failover) without OOMKilling critical execution pods or deadlocking PDBs.",
+      "should_trigger": true
+    },
+    {
+      "query": "Audit our multi-tenant serverless SMB website hosting for cross-tenant IAM isolation and prove a hard upper bound on worst-case per-tenant monthly billing.",
+      "should_trigger": true
+    },
+    {
+      "query": "Verify our Terraform and Helm reconciler is idempotent on repeated applies and pinned to immutable image digests.",
+      "should_trigger": true
+    },
+    {
+      "query": "Find SQL injection or XSS vulnerabilities in our Express route handlers.",
+      "should_trigger": false
+    },
+    {
+      "query": "Model check our distributed lease lock state machine in TLA+.",
+      "should_trigger": false
+    },
+    {
+      "query": "Profile why our Python parser allocates 4GB of RAM on large files.",
+      "should_trigger": false
+    },
+    {
+      "query": "Check our ML trading features for look-ahead data leakage.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "k3s-network-isolation-and-n1-failover",
+      "prompt": "Audit a k3s trading cluster topology where an AI pod namespace has no egress policy and 3 nodes run critical execution pods; prove isolation gaps and N-1 failover feasibility.",
+      "expected_output": "Accounts for Kubernetes default-allow when no policy selects a pod, emits exact shortest forbidden reachability path, and checks exact integer vector bin-packing across every N-1 node failure scenario plus PDB drain safety.",
+      "assertions": [
+        "Catches implicit default-allow and outputs exact shortest forbidden reachability path",
+        "Verifies per-node N-1 failover packing (not just aggregate cluster sums) and PDB drainability"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "multi-tenant-serverless-bounds",
+      "prompt": "Verify multi-tenant serverless isolation and worst-case billing caps for a small-business website hosting platform.",
+      "expected_output": "Proves zero cross-tenant IAM/storage paths and computes exact worst-case spend from hard concurrency, timeout, and unit-cost caps rather than soft billing alerts.",
+      "assertions": [
+        "Proves cross-tenant isolation via directed access graph",
+        "Computes exact hard spend upper bound from enforced concurrency and timeout caps"
+      ]
+    }
+  ]
+}
