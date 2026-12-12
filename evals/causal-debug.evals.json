@@ -1,0 +1,60 @@
+{
+  "skill_name": "causal-debug",
+  "trigger_evals": [
+    {
+      "query": "Production worker is throwing KeyError on stage 4 after two failed quick patches — isolate the real root cause before touching code again.",
+      "should_trigger": true
+    },
+    {
+      "query": "CI started failing intermittently with a race/timeout in test_sync_queue.py; find out why without slapping sleep() on it.",
+      "should_trigger": true
+    },
+    {
+      "query": "This export script worked last week and now emits corrupted CSVs — bisect which commit broke it and trace where the bad field enters.",
+      "should_trigger": true
+    },
+    {
+      "query": "Our API returns 500 on one 2MB customer payload; shrink the repro to the minimal failing input and fix the origin bug.",
+      "should_trigger": true
+    },
+    {
+      "query": "Build a brand-new checkout discount calculator using vertical-slice TDD.",
+      "should_trigger": false
+    },
+    {
+      "query": "Audit package.json and strip out lodash and handlebars.",
+      "should_trigger": false
+    },
+    {
+      "query": "Requirements for the new multi-tenant billing schema are vague — grill me on the irreversible choices before writing code.",
+      "should_trigger": false
+    },
+    {
+      "query": "Run a cross-model adversarial review on my ready PR diff.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "boundary-bisection-and-origin-repair",
+      "prompt": "A 4-stage ingestion pipeline crashes in stage 4 on missing user_id; two downstream null-checks already failed to stop bad records. Debug it cleanly.",
+      "expected_output": "Constructs deterministic failing predicate T(x), instruments stage boundaries once to locate earliest failing index i*, repairs at origin with ingress+sink validation rather than masking at stage 4, writes a seam regression test, and verifies strictly after the final edit.",
+      "assertions": [
+        "Locates earliest failing boundary i* before proposing a fix",
+        "Repairs origin rather than adding another downstream null-mask",
+        "Verifies fix with post-edit test output (t_verify > t_edit)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "three-attempt-convergence-escalation",
+      "prompt": "Three successive local patches failed to fix a flaky state desync in an event consumer. Decide what to do next.",
+      "expected_output": "Triggers the 3-attempt convergence stop gate instead of attempting patch #4, states the violated architectural/concurrency assumption concisely, and switches to structural analysis or predicate/formal verification.",
+      "assertions": [
+        "Halts local patching after 3 failed hypotheses",
+        "Identifies the structural or architectural assumption being violated"
+      ]
+    }
+  ]
+}

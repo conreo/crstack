@@ -13,7 +13,7 @@ If you only drop `SKILL.md` files into `~/.claude/skills/` or `~/.agents/skills/
 `crstack` solves this with three light layers instead of bloated prompts:
 
 1. **No `disable-model-invocation` gates:** Every skill in `crstack` stays model-invocable so the agent can pull it in whenever a task matches.
-2. **One tiny Turn-1 router ([`templates/AGENTS.md`](../templates/AGENTS.md)):** ~35 lines mapping concrete situations (`adding/stripping dependencies`, `concurrency/lease races`, `reviewing a diff before shipping`) directly to exact skill names. In zero-hint routing tests with no skill names mentioned, this hits **12/12 accuracy** while keeping total always-on context around **~1,264 tokens**.
+2. **One tiny Turn-1 router ([`templates/AGENTS.md`](../templates/AGENTS.md)):** ~33 lines mapping concrete situations (`ambiguous one-way doors`, `debugging crashes/regressions`, `adding/stripping dependencies`, `concurrency/lease races`, `reviewing a diff before shipping`) directly to exact skill names, keeping all 12 skills + router around **~1,442 tokens** total always-on context.
 3. **Mechanical gates over prose (`harden-repo`):** Any rule that must *never* be broken (stdlib-only core folders, forbidden `eval()`, type coverage, formal check reruns) gets compiled into AST checks, types, or CI — not another paragraph of prompt text.
 
 ---
@@ -51,6 +51,8 @@ Think of an interpreter (or an LLM with a long system prompt) as a chef re-readi
 ## 3. Capability Boundaries: What `crstack` Will and Won't Do
 
 ### Built to Do Autonomously
+- **Interactive one-way-door scoping (`spec-grill`)** when irreversible choices (DB schemas, API contracts, auth boundaries) are genuinely ambiguous — while skipping ceremony on reversible edits.
+- **Causal fault localization (`causal-debug`)** via boundary bisection, `ddmin` input shrinking, `git bisect`, origin + sink guards, and a 3-attempt convergence stop gate.
 - Drive a feature, refactor, or bugfix end-to-end (`autopilot` `stop` mode) with an append-only `decisions.tsv` trail and a 30-second human steering summary.
 - Catch real concurrency/retry/state-machine bugs via exhaustive model checking (`formal-verify`), render the shortest counterexample in plain-English Mermaid, and keep verification synced to `sync_commit`.
 - Strip bloated third-party libraries into deep minimal-seam modules (`dependency-chop-shop`) with a pre-deletion differential oracle and $O(n)$ / $O(n \log n)$ scale verification.
@@ -65,7 +67,7 @@ Think of an interpreter (or an LLM with a long system prompt) as a chef re-readi
 - **No irreversible actions without permission** (auto-merging in `stop` mode, force-pushing shared branches, prod deploys, deleting data, `--admin` bypasses).
 
 ### Intentionally Out of Scope (Kept Out to Prevent Pollution)
-- Interactive product-discovery interviews or issue-tracker ceremony (Linear/Jira ticket factories).
+- Heavyweight issue-tracker ceremony (Linear/Jira ticket factories) or mandatory brainstorming on obvious reversible edits.
 - Slack/webhook bot automations or IDE-specific plugins.
 - Full GPU pretraining or LoRA fine-tuning pipelines.
 - Language- or framework-specific style guides (put those in each repo's own linters and CI via `harden-repo`).
@@ -78,7 +80,7 @@ Think of an interpreter (or an LLM with a long system prompt) as a chef re-readi
 > *"Fix the memory leak in `worker.py`, prove it with a reproduction, get a cross-model review, open a PR, watch CI, and leave it ready for me to merge."*
 
 1. `autopilot` sets a checkable exit predicate and creates a feature branch.
-2. `prove-behavior` reproduces the leak first (red), fixes it cleanly, and proves the fix (green) at Level 4/5.
+2. `causal-debug` isolates the earliest failing boundary $i^*$ and root cause, then `prove-behavior` pins it with a seam regression test (red → green) and proves blast radius at Level 4/5 ($t_{\text{verify}} > t_{\text{edit}}$).
 3. `adversarial-review` spawns cold-context Spec + Bugs reviewers (different vendor when available) and fixes only proven findings.
 4. `autopilot` opens the PR, watches CI event-driven, logs inflection points to `decisions.tsv`, un-watches once green, and hands back a 30-second summary.
 

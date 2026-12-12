@@ -5,7 +5,7 @@
 <h1 align="center">crstack</h1>
 
 <p align="center">
-  <strong>面向自主编程 Agent 的精简 10 技能栈。</strong><br>
+  <strong>面向自主编程 Agent 的精简 12 技能栈。</strong><br>
   形式化验证、极简乃至零依赖、零上下文污染 —— 让 Agent 自主闭环干活，人类只在关键节点掌舵。
 </p>
 
@@ -28,7 +28,7 @@
 
 **`crstack` 选择完全相反的路线：**
 
-- **硬上限 10 个 Skill**（全部 Skill 元数据常驻仅约 **676 tokens** + 一份 35 行的 [`AGENTS.md`](templates/AGENTS.md) 路由表 ≈ **总计 ~1,264 tokens**）。凡是机器能检查的规则，一律写进类型系统、Lint、CI 和证明脚本，绝不堆废话文档。
+- **硬上限 12 个正交 Skill**（全部 Skill 元数据常驻仅约 **798 tokens** + 一份 33 行的 [`AGENTS.md`](templates/AGENTS.md) 路由表 ≈ **总计 ~1,442 tokens**）。凡是机器能检查的规则，一律写进类型系统、Lint、CI 和证明脚本，绝不堆废话文档。
 - **默认自主推进，随时可放心离开：** 没有任何 `disable-model-invocation` 阻断自动触发。所有可逆操作直接推进，关键决策记入只追加的 `decisions.tsv`，事件驱动盯 CI（禁止 `sleep` 轮询），默认采用 **`stop` 模式**（做到 PR 绿灯待合并为止；只要你提出质疑立刻切回 `WIP:` 草稿）。不可逆操作必须停下来等你确认。
 - **用真代码和证明说话，不靠嘴说：** 针对高风险逻辑跑穷举式形式化验证（直接跑真实代码的 BFS 状态探索、TLA+/TLC、Kani/CBMC/Z3、Lean 4）并画出人话 Mermaid 图；测试只打真实模块接口（垂直切片、拒绝同义反复与假 Mock）；跨厂商对抗审查只保留“能用运行结果证明破坏意图”的真实 Bug。
 - **向“零依赖”演进，但绝不鲁莽：** 吸收了 Erik Meijer 的“软件改装车间（Chop Shop）”理念与 Jones、Gomard、Sestoft 经典教材 [*Partial Evaluation and Automatic Program Generation*](https://www.cs.utexas.edu/~novak/jonesgomardsestoft.pdf)（1993）。把只用到 10% 功能的臃肿库、框架和昂贵 LLM Prompt 特化成精简直连代码 —— 同时**坚决拒绝**手搓加密/鉴权、破坏多进程 ACID 持久化或引入 $O(n^2)$ DoS 隐患。
@@ -107,22 +107,24 @@ cd crstack
 
 ---
 
-## 10 个核心 Skill 一览
+## 12 个核心 Skill 一览
 
 ### 1. 自主执行与人类掌舵外环
 
 | Skill | 何时自动触发 | 核心能力 |
 |---|---|---|
-| [`autopilot`](skills/autopilot/SKILL.md) | 无人值守端到端任务、盯 PR/CI、长周期改动 | 从需求直达可合并交付（默认 `stop` 停在合并门禁前；仅当你明确授权时才 `send` 自动合并）。关键决策记入只追加的 `decisions.tsv`，人类提出异议立即转草稿 `WIP:`，事件驱动盯 CI 绝不轮询。 |
+| [`spec-grill`](skills/spec-grill/SKILL.md) | 需求模糊或涉及不可逆决策（表结构、API/协议、鉴权边界、数据迁移） | 区分不可逆**单向门**与可逆双向门，仅针对最高信息熵的 1–3 个单向门给出权衡与默认推荐，输出紧凑可执行规格（不变量、非目标、垂直切片、退出谓词）；纯可逆任务直接跳过盘问。 |
+| [`autopilot`](skills/autopilot/SKILL.md) | 无人值守端到端任务、盯 PR/CI、长周期改动 | 从需求直达可合并交付（默认 `stop` 停在合并门禁前；仅当你明确授权时才 `send` 自动合并）。模糊单向门自动路由至 `spec-grill`、故障自动路由至 `causal-debug`；关键决策记入只追加的 `decisions.tsv`，人类提出异议立即转草稿 `WIP:`，事件驱动盯 CI 绝不轮询。 |
 | [`catch-up`](skills/catch-up/SKILL.md) | 恢复陈旧分支/PR/会话，或接手他人/旧 Agent 半成品 | 拉取最新 `origin` 核实真实状态，果断决策 **DROP**（干净关闭并清理）或 **CONTINUE**（变基 + 概念冲突检查，完整保留原作者 Git 署名），输出 15 秒可读完的极简进度摘要。 |
-| [`adversarial-review`](skills/adversarial-review/SKILL.md) | 提交或合入前对非平凡 Diff / PR / 设计做对抗审查 | 拆分为独立双轴（**需求对齐 Spec** vs **真实缺陷/安全/不变量**），优先用不同厂商模型冷启动审查。**有证留、无证弃：** 必须给出运行命令与实测输出或精确反例，3 轮上限 + 台账防需求膨胀。 |
+| [`adversarial-review`](skills/adversarial-review/SKILL.md) | 对非平凡 Diff/PR 做对抗审查，或评估/回应外部审查意见 | 拆分为独立双轴（**需求对齐 Spec** vs **真实缺陷/安全/不变量**），优先用不同厂商模型冷启动审查。**有证留、无证弃：** 必须给出运行命令与实测输出或精确反例，3 轮上限 + 台账防需求膨胀；回应外部评审按“验证优先于迎合（$\text{Verify} \succ \text{Agree}$）”逐条核实与过滤死代码。 |
 
-### 2. 形式化证明、行为验证与防污染刹车
+### 2. 形式化证明、因果排障与防污染刹车
 
 | Skill | 何时自动触发 | 核心能力 |
 |---|---|---|
+| [`causal-debug`](skills/causal-debug/SKILL.md) | 排查 Bug、崩溃、测试失败、异步偶发竞态或版本回退 | 将故障建模为管线边界因果二分搜索，先定位最早失效边界 $i^*$（$\text{pre}_i \land \neg\text{post}_i$）再提修复；支持 `ddmin` 最小化复现输入与 `git bisect` $O(\log n)$ 定位回退；源头修复 + 入口/汇点双重守卫、条件等待替代 `sleep`、连续 3 次假设失败即停手审视架构。 |
 | [`formal-verify`](skills/formal-verify/SKILL.md) | 并发竞态、租约重试、状态机、解析器、账本、高危不变量 | 选成本最低的穷举工具（直接导真实代码的显式状态 BFS、TLA+/TLC、Kani/CBMC/Z3、Lean 4）；强制做**“能抓出 Bug”变异验证**；画人话 Mermaid 反例图/证明树；落地绑定 `sync_commit` 的项目本地校验 Skill，防止代码改后模型静默漂移。 |
-| [`prove-behavior`](skills/prove-behavior/SKILL.md) | 写测试、评估高危改动的爆炸半径、核验性能提速数据 | 在真实模块接口做自主垂直切片 TDD（杜绝同义反复测试与 Mock 漂移）；爆炸半径证明必须达到第 4/5 级（跑真实代码验证核心安全假设，拒绝口头保证）；发性能数字前先核实瓶颈与可重复性。 |
+| [`prove-behavior`](skills/prove-behavior/SKILL.md) | 写测试、评估高危改动的爆炸半径、核验性能提速数据 | 在真实模块接口做自主垂直切片 TDD（杜绝同义反复测试与 Mock 漂移）；第 4/5 级爆炸半径实跑证明；最终编辑后必重跑验证律（$t_{\text{verify}} > t_{\text{edit}}$）；发性能数字前先核实瓶颈与可重复性。 |
 | [`harden-repo`](skills/harden-repo/SKILL.md) | Agent 反复犯同类错，或 `AGENTS.md`/规则文档越来越臃肿 | 按严格优先级把错误变成不可能：**架构 → 类型 → Lint/AST/CI（报错必须指明正确替代写法）→ 测试 → 最后才写文档**；在 `AGENTS.md` 保留规则与强制手段对照表，删光死文档，并对残余文档做盲测消融。 |
 
 ### 3. 极简依赖与程序特化核心
@@ -185,7 +187,7 @@ cd crstack
 python3 scripts/validate_skills.py
 ```
 
-校验器会自动检查 Agent Skills 规范合规性、相对链接有效性、脚本可执行权限、10/10 评测集覆盖、路由表完整性、自主触发可用性（禁止出现 `disable-model-invocation`），以及 **≤900 tokens** 的技能元数据防污染红线。
+校验器会自动检查 Agent Skills 规范合规性、相对链接有效性、脚本可执行权限、12/12 评测集覆盖、路由表完整性、自主触发可用性（禁止出现 `disable-model-invocation`），以及 **≤1,100 tokens** 的技能元数据防污染红线。
 
 ---
 

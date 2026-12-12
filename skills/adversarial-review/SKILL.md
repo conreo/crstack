@@ -1,6 +1,6 @@
 ---
 name: adversarial-review
-description: Use when performing adversarial or cross-model review on a diff, PR, or design along independent Spec and Engineering/Bug axes, where every finding must be proven by running real code or a concrete counterexample with a bounded anti-scope-creep ledger.
+description: Use when performing adversarial or cross-model review on a diff, PR, or design along independent Spec and Engineering/Bug axes (proof-or-drop with a bounded anti-scope-creep ledger), or when evaluating and responding to incoming code review feedback without performative agreement.
 ---
 
 # Adversarial Review
@@ -44,6 +44,14 @@ Every reported finding MUST include: `ID [severity] [axis] file:line`, exact com
 - **Stop conditions:**
   - `APPROVE` on the current behavior diff with zero open `blocker`/`should` findings.
   - Budget exhausted or an item remains disputed after 2 replies → stop and present both sides in 2–3 lines each for human decision. Budget end is NOT approval.
+
+## Receiving Feedback ($\text{Verify} \succ \text{Agree}$)
+
+Treat every incoming review comment as an **unverified hypothesis $H$**, never an imperative:
+1. **Falsify or confirm first:** Check $H$ against exact `file:line`, callers, and running code before responding. Skip performative praise; answer with verified action or a concrete technical counterexample.
+2. **Resolve coupled ambiguity before editing:** If any item in a multi-item batch is underspecified or coupled, clarify before partial edits.
+3. **Dead-code filter:** If $H$ asks to harden an unused path ($\text{callers}(s) = \emptyset$), propose deleting $s$ instead of expanding it.
+4. **Atomic re-verification:** Apply verified fixes by severity (`blocker` → `should`), confirming $t_{\text{verify}} > t_{\text{edit}}$ after each.
 
 ## Output Format
 

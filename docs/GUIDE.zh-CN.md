@@ -14,8 +14,8 @@ Claude Code、Antigravity、Pi、Codex 在启动时只会把每个 Skill 的 `na
 
 `crstack` 用三层极轻机制解决这个问题，而不是堆一大坨提示词：
 
-1. **绝不加 `disable-model-invocation: true`：** 所有 10 个 Skill 都允许模型自主调用。
-2. **一份仅 35 行的常驻路由表（[`templates/AGENTS.md`](../templates/AGENTS.md)）：** 在第 1 轮把具体场景（如“增删第三方依赖”“并发/租约竞态”“发 PR 前对抗审查”）直接映射到精确 Skill 名。在零提示词测试（12 个真实提问里完全不提任何 Skill 名）中，轻量模型也能达到 **12/12（100%）精准路由**，而全部 10 个 Skill 元数据 + 路由表加起来只占约 **~1,264 tokens**。
+1. **绝不加 `disable-model-invocation: true`：** 所有 12 个 Skill 都允许模型自主调用。
+2. **一份仅 33 行的常驻路由表（[`templates/AGENTS.md`](../templates/AGENTS.md)）：** 在第 1 轮把具体场景（如“不可逆需求澄清”“排查崩溃/回退”“增删第三方依赖”“并发/租约竞态”“发 PR 前对抗审查”）直接映射到精确 Skill 名，全部 12 个 Skill 元数据 + 路由表加起来仅占约 **~1,442 tokens**。
 3. **能用机器卡死，绝不用文字劝说（`harden-repo`）：** 凡是绝对不能破的规矩（核心目录只用标准库、禁用 `eval()`、类型覆盖、形式化校验命令），一律落进 AST 检查、类型系统或 CI，不靠自然语言赌运气。
 
 ---
@@ -53,6 +53,8 @@ Claude Code、Antigravity、Pi、Codex 在启动时只会把每个 Skill 的 `na
 ## 3. 能力边界：这套栈能干什么，坚决不干什么
 
 ### 应该放手让它自主干的事
+- 遇到不可逆架构/契约模糊项时，用 `spec-grill` 区分单向门与双向门并只提 1–3 个高信息熵问题收敛出可执行规格（纯可逆改动直接跳过繁文缛节）。
+- 遇到崩溃、偶发竞态或回退时，用 `causal-debug` 先做边界因果二分、`ddmin` 最小化复现或 `git bisect` 定位源头 $i^*$，杜绝盲打补丁（连续 3 次失败强制停手审视架构）。
 - 从需求到可合并 PR 全程自主闭环（`autopilot` 默认 `stop` 模式），输出只追加的 `decisions.tsv` 决策轨迹和 30 秒人类掌舵摘要。
 - 用穷举状态探索或正式证明工具抓隐蔽并发/租约/重试/状态机 Bug（`formal-verify`），把最短反例画成人话 Mermaid 图，并绑定 `sync_commit` 防止日后漂移。
 - 把臃肿第三方库重塑为深模块窄接口的定制实现（`dependency-chop-shop`），删包前跑真实对照差分测试，并验证 $O(n)$ / $O(n \log n)$ 规模复杂度。
@@ -67,7 +69,7 @@ Claude Code、Antigravity、Pi、Codex 在启动时只会把每个 Skill 的 `na
 - **绝不未经授权执行不可逆操作**（`stop` 模式下自动合入、强推共享分支、发生产、删数据、使用 `--admin` 绕过分支保护）。
 
 ### 刻意不包含的范围（避免上下文污染）
-- 冗长的人机产品需求盘问会与外部工单系统重流程（如 Linear/Jira 多步拆票流水线）。
+- 外部工单系统重流程（如 Linear/Jira 多步拆票流水线）或对显而易见的可逆改动强加冗余头脑风暴仪式。
 - Slack / Webhook 机器人自动化或某一家 IDE 专属插件。
 - 多卡 GPU 预训练、RLHF 或 LoRA 微调训练流水线。
 - 特定语言/框架的风格手册（请用 `harden-repo` 落到目标仓库自己的编译器、Linter 和 CI 里）。
@@ -80,7 +82,7 @@ Claude Code、Antigravity、Pi、Codex 在启动时只会把每个 Skill 的 `na
 > “把 `worker.py` 的内存泄漏修好，先复现再验证，做一轮跨模型审查，提 PR 并盯完 CI，绿灯了留给我回来合入。”
 
 1. `autopilot` 定好可检验的完成谓词并切出特性分支。
-2. `prove-behavior` 先跑出真实复现（红），最小改动修复（绿），并做第 4/5 级实证。
+2. `causal-debug` 先二分定位最早失效边界 $i^*$ 与根因，再由 `prove-behavior` 在真实接口落地回归测试（红 → 绿）并做第 4/5 级实证（$t_{\text{verify}} > t_{\text{edit}}$）。
 3. `adversarial-review` 派冷启动双轴审查员（优先不同厂商模型），只修有运行证据的真实问题。
 4. `autopilot` 提 PR、事件驱动盯 CI、把关键拐点写入 `decisions.tsv`，门禁全绿后停止监听并交回 30 秒掌舵报告。
 

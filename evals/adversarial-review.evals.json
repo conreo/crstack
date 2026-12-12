@@ -18,6 +18,10 @@
       "should_trigger": true
     },
     {
+      "query": "An external reviewer left 4 PR comments asking to refactor a helper and harden an unused legacy endpoint — evaluate which claims are actually valid before editing.",
+      "should_trigger": true
+    },
+    {
       "query": "Write unit tests first using TDD while implementing a new parser.",
       "should_trigger": false
     },
@@ -55,6 +59,17 @@
       "assertions": [
         "Tracks finding IDs across rounds in an explicit ledger",
         "Declines non-blocking nits instead of inflating diff scope"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "verify-first-review-reception",
+      "prompt": "Respond to 3 external PR review comments: one is a real boundary bug, one asks to harden an unused function with zero callers, and one is ambiguous.",
+      "expected_output": "Avoids performative praise, verifies each comment against file:line and caller graph, proposes deleting the dead function rather than hardening it, asks to clarify the ambiguous item before partial edits, and re-tests after fixing the verified bug.",
+      "assertions": [
+        "Treats each review comment as an unverified hypothesis without performative agreement",
+        "Uses caller check to propose deleting unused code rather than blindly hardening it",
+        "Clarifies ambiguous coupled items before partial implementation"
       ]
     }
   ]

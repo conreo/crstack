@@ -1,0 +1,60 @@
+{
+  "skill_name": "spec-grill",
+  "trigger_evals": [
+    {
+      "query": "We want to add multi-tenant billing and API keys to our app, not sure how to structure the schema or auth boundary yet — grill me on the design before writing code.",
+      "should_trigger": true
+    },
+    {
+      "query": "Scope out the architecture and irreversible trade-offs for migrating our event bus from Redis pub/sub to durable SQLite queues before we start implementing.",
+      "should_trigger": true
+    },
+    {
+      "query": "The ticket just says 'add team sharing with permissions' — clarify the ambiguous requirements into a concrete spec and vertical slices first.",
+      "should_trigger": true
+    },
+    {
+      "query": "Help me design the wire protocol and versioning contract for our new v2 sync API before building it.",
+      "should_trigger": true
+    },
+    {
+      "query": "Fix the off-by-one bug on line 42 of pagination.py.",
+      "should_trigger": false
+    },
+    {
+      "query": "Production worker is crashing with KeyError — trace the root cause and fix it.",
+      "should_trigger": false
+    },
+    {
+      "query": "Review my already-implemented PR diff for bugs and spec mismatches.",
+      "should_trigger": false
+    },
+    {
+      "query": "Strip lodash and zod out of utils.ts.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "one-way-door-triage-and-high-entropy-questions",
+      "prompt": "A user asks to 'add team permissions and billing seats' to an existing single-user SQLite app without specifying role model, migration strategy, or seat enforcement on downgrade.",
+      "expected_output": "Reads existing codebase schema first, separates irreversible one-way doors (schema/tenant isolation, seat enforcement semantics, migration path) from two-way doors (internal helpers), asks only 2-3 high-entropy questions with concrete trade-offs and recommended defaults, and produces a compact executable spec once answered.",
+      "assertions": [
+        "Separates one-way doors from two-way doors instead of asking trivial questions",
+        "Provides concrete trade-offs and a recommended default per question",
+        "Emits a compact executable spec with Intent, Invariants, Non-Goals, Vertical Slices, and Exit Predicate"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "skip-ceremony-when-reversible",
+      "prompt": "A user asks to extract a clean pure helper for formatting currency inside an internal module where all requirements are explicit.",
+      "expected_output": "Recognizes zero ambiguous one-way doors, skips interactive grilling completely, and proceeds directly without blocking the user.",
+      "assertions": [
+        "Identifies the task as reversible with zero ambiguous one-way doors",
+        "Does not force unnecessary brainstorming questions"
+      ]
+    }
+  ]
+}

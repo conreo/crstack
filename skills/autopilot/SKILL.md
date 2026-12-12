@@ -22,8 +22,9 @@ Select the mode from the user's request or root `AGENTS.md` (default: **`stop`**
 
 ## Execution Loop
 
-1. **Frame & Predicate:** Restate the goal and define a checkable exit predicate (e.g., failing repro passes, invariant holds, CI green, diff minimal). If on the default branch, create a feature branch first.
+1. **Frame & Predicate:** Restate the goal and define a checkable exit predicate (e.g., failing repro passes, invariant holds, CI green, diff minimal). If irreversible one-way doors are ambiguous, run `spec-grill` first; if on the default branch, isolate work on a feature branch/worktree and verify baseline checks.
 2. **Design & Implement:** Sequence into small verifiable units. Route specialized steps automatically:
+   - Bugs, crashes, test failures, or regressions → `causal-debug`
    - Adding/removing dependencies or shaping module interfaces → `dependency-chop-shop`
    - Specializing static configs/interpreters → `partial-evaluation`
    - Recurring specs/DSLs/prompts or neural weights → `futamura-projections`

@@ -5,7 +5,7 @@
 <h1 align="center">crstack</h1>
 
 <p align="center">
-  <strong>A compact, 10-skill stack for autonomous coding agents.</strong><br>
+  <strong>A compact, 12-skill stack for autonomous coding agents.</strong><br>
   Formal verification, minimal-to-zero dependencies, and zero context pollution — built so the agent runs on its own and you steer only when needed.
 </p>
 
@@ -28,7 +28,7 @@ Most AI coding setups fail in one of two ways:
 
 **`crstack` takes the opposite approach:**
 
-- **Hard ceiling of 10 skills** (~676 tokens of always-on skill metadata + one 35-line [`AGENTS.md`](templates/AGENTS.md) router ≈ **~1,264 tokens total**). Everything mechanical belongs in types, lints, CI, and proofs — never in extra markdown prose.
+- **Hard ceiling of 12 orthogonal skills** (~798 tokens of always-on skill metadata + one 33-line [`AGENTS.md`](templates/AGENTS.md) router ≈ **~1,442 tokens total**). Everything mechanical belongs in types, lints, CI, and proofs — never in extra markdown prose.
 - **Autonomous by default, safe to walk away from:** No `disable-model-invocation` walls blocking autonomous reach. The agent proceeds on reversible work, logs an auditable `decisions.tsv`, watches CI without polling, and defaults to **`stop` mode** (ready-to-merge PR; auto-marks `WIP:` immediately if you push back). It pauses on irreversible actions.
 - **Proof over vibes:** Exhaustive formal checks (direct-code BFS, TLA+/TLC, Kani/CBMC/Z3, Lean 4) rendered as plain-English Mermaid diagrams, behavioral vertical-slice tests at real seams, and cross-vendor adversarial reviews where a finding only survives if running code proves it.
 - **Zero-dependency bias without recklessness:** Grounded in Erik Meijer's "Chop Shop" software-specialization thesis and Jones, Gomard, and Sestoft's [*Partial Evaluation and Automatic Program Generation*](https://www.cs.utexas.edu/~novak/jonesgomardsestoft.pdf) (1993). Strip 90%-unused libraries, frameworks, and expensive LLM prompts down to lean bespoke code — while **refusing** to hand-roll crypto/auth, break multi-writer ACID durability, or introduce $O(n^2)$ DoS traps.
@@ -107,22 +107,24 @@ cd crstack
 
 ---
 
-## The 10 Skills
+## The 12 Skills
 
 ### 1. Outer Autonomous & Human-Steering Loop
 
 | Skill | When It Fires Automatically | What It Does |
 |---|---|---|
-| [`autopilot`](skills/autopilot/SKILL.md) | Unattended / end-to-end tasks, PR & CI watching, long runs | Drives from stated goal to verified delivery (`stop` merge-ready default; `send` only when you explicitly say so). Logs inflection points to append-only `decisions.tsv`, flips PR to draft `WIP:` on human pushback, watches CI event-driven (zero polling). |
+| [`spec-grill`](skills/spec-grill/SKILL.md) | Ambiguous requirements or irreversible one-way doors (schema, API, auth, migrations) | Separates irreversible **one-way doors** from reversible two-way doors, asks 1–3 highest-entropy questions with trade-offs + recommended defaults, and outputs a compact executable spec (`invariants`, `non-goals`, `vertical slices`, `exit predicate`). Skips ceremony when reversible. |
+| [`autopilot`](skills/autopilot/SKILL.md) | Unattended / end-to-end tasks, PR & CI watching, long runs | Drives from stated goal to verified delivery (`stop` merge-ready default; `send` only when you explicitly say so). Routes ambiguous one-way doors to `spec-grill` and bugs to `causal-debug`, logs inflection points to append-only `decisions.tsv`, flips PR to draft `WIP:` on human pushback, watches CI event-driven (zero polling). |
 | [`catch-up`](skills/catch-up/SKILL.md) | Resuming stale branches/PRs or taking over unfinished work | Checks live `origin` reality, decides **DROP** (clean close & cleanup) vs **CONTINUE** (rebase + conceptual conflict check, preserving contributor credit), and hands back a 15-second ELI5 summary. |
-| [`adversarial-review`](skills/adversarial-review/SKILL.md) | Reviewing a non-trivial diff, PR, or design before shipping | Runs cross-vendor review along two separate axes (**Spec/Intent** vs **Real Bugs/Security/Invariants**). **Proof-or-drop:** findings only survive if running code or an exact `file:line` counterexample proves them. Bounded 3-round anti-scope-creep ledger. |
+| [`adversarial-review`](skills/adversarial-review/SKILL.md) | Reviewing a non-trivial diff/PR or evaluating incoming review feedback | Runs cross-vendor review along two separate axes (**Spec/Intent** vs **Real Bugs/Security/Invariants**). **Proof-or-drop:** findings only survive if running code or an exact `file:line` counterexample proves them; bounded 3-round ledger; verifies incoming feedback as hypotheses ($\text{Verify} \succ \text{Agree}$) without performative compliance. |
 
-### 2. Formal Proof, Verification & Anti-Pollution Brakes
+### 2. Formal Proof, Fault Isolation & Anti-Pollution Brakes
 
 | Skill | When It Fires Automatically | What It Does |
 |---|---|---|
+| [`causal-debug`](skills/causal-debug/SKILL.md) | Debugging any bug, crash, test failure, flaky async race, or regression | Models failures as causal search over pipeline boundaries to isolate earliest failing seam $i^*$ ($\text{pre}_i \land \neg\text{post}_i$), shrinks inputs via `ddmin` / history via `git bisect`, repairs at origin + dual-layer guard, uses predicate waits over `sleep`, and halts local patching at a 3-attempt structural convergence bound. |
 | [`formal-verify`](skills/formal-verify/SKILL.md) | Concurrency, leases, retries, state machines, parsers, ledgers, unsafe code | Picks the lowest-cost exhaustive tool (direct-code BFS, TLA+/TLC, Kani/CBMC/Z3, Lean 4), proves checks are **able to fail** via mutation, draws plain-English Mermaid counterexamples/proof graphs, and leaves a `sync_commit`-pinned project verify skill to catch drift later. |
-| [`prove-behavior`](skills/prove-behavior/SKILL.md) | Writing tests, checking blast radius of risky edits, measuring speedups | Autonomous vertical-slice behavioral TDD at real module seams (no tautologies or mock drift), Level-4/5 blast-radius safety proofs ("prove the one fact it's safe because of by running real code"), and honest benchmark vetting. |
+| [`prove-behavior`](skills/prove-behavior/SKILL.md) | Writing tests, checking blast radius of risky edits, measuring speedups | Autonomous vertical-slice behavioral TDD at real module seams (no tautologies or mock drift), Level-4/5 blast-radius safety proofs, post-edit verification law ($t_{\text{verify}} > t_{\text{edit}}$), and honest benchmark vetting. |
 | [`harden-repo`](skills/harden-repo/SKILL.md) | Agents keep repeating mistakes, or `AGENTS.md`/docs are bloating | Eliminates mistake classes at the highest level (**Architecture → Types → Lints/CI → Tests → Prose last**), demands error messages naming the exact replacement, maintains a Rule-to-Enforcement Table, deletes dead prose, and validates surviving text via blinded ablation. |
 
 ### 3. Zero-Dependency & Specialization Core
@@ -187,7 +189,7 @@ Fork it, edit [`templates/AGENTS.md`](templates/AGENTS.md) with your preferred r
 python3 scripts/validate_skills.py
 ```
 
-The validator enforces Agent Skills spec compliance, relative link integrity, executable script bits, 10/10 eval coverage, router coverage, autonomous invocability (no `disable-model-invocation`), and the strict **≤900-token** skill-metadata ceiling.
+The validator enforces Agent Skills spec compliance, relative link integrity, executable script bits, 12/12 eval coverage, router coverage, autonomous invocability (no `disable-model-invocation`), and the strict **≤1,100-token** skill-metadata ceiling.
 
 ---
 

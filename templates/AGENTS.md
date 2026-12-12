@@ -16,14 +16,16 @@ Copy or symlink this file as `AGENTS.md` (Antigravity, Pi, Codex) or `CLAUDE.md`
 ## Autonomous Skill Routing (Load Before Acting)
 | Situation | Load Skill |
 |---|---|
+| Ambiguous requirements or irreversible choices (schema, API, auth, migrations) before coding | `spec-grill` |
 | End-to-end unattended task, PR/CI watching, or decision trail | `autopilot` |
 | Resuming stale branch/PR/thread or taking over unfinished work | `catch-up` |
+| Debugging any bug, crash, test failure, flaky async behavior, or regression | `causal-debug` |
 | Adding, auditing, or stripping third-party dependencies / SaaS bloat / module seams | `dependency-chop-shop` |
 | Specializing an interpreter, rule engine, or function for fixed static inputs | `partial-evaluation` |
 | Compiling recurring DSLs/configs/LLM prompts, building levers, or pruning ML weights | `futamura-projections` |
 | Concurrency, retries, leases, state machines, parsers, or safety-critical invariants | `formal-verify` |
 | Writing behavioral TDD tests, blast-radius safety proofs, or vetting benchmarks | `prove-behavior` |
-| Reviewing a non-trivial diff/PR before shipping (cross-vendor proof-only) | `adversarial-review` |
+| Reviewing a non-trivial diff/PR or evaluating incoming review feedback (verify-first) | `adversarial-review` |
 | Repeated agent mistakes or bloated/drifting `AGENTS.md` / docs / skills | `harden-repo` |
 | Multi-session autonomous project needing durable cross-session memory | `commit-wiki` |
 

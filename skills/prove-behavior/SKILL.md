@@ -34,6 +34,8 @@ Listing callers via `grep` is not a blast-radius analysis. Find what breaks *bey
 
 Identify **the one core fact the change is safe because of**, run a Level 4/5 check to prove it (or explicitly label it `UNPROVEN`), and separate **Confirmed Risks** from **Checked & Cleared**.
 
+**Post-Edit Verification Law ($t_{\text{verify}} > t_{\text{edit}}$):** A claim of `FIXED` or `PASS` is valid only when the exact verification command ran *after* the final edit, exited `0` with no hidden skips, and its observed output satisfies the predicate.
+
 ## 3. Honest Benchmarks ("Explain the Number")
 
 Before reporting or acting on any speedup, latency, memory, or throughput measurement:
