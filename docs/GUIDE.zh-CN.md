@@ -14,8 +14,8 @@ Claude Code、Antigravity、Pi、Codex 在启动时只会把每个 Skill 的 `na
 
 `crstack` 用三层极轻机制解决这个问题，而不是堆一大坨提示词：
 
-1. **绝不加 `disable-model-invocation: true`：** 所有 12 个 Skill 都允许模型自主调用。
-2. **一份仅 33 行的常驻路由表（[`templates/AGENTS.md`](../templates/AGENTS.md)）：** 在第 1 轮把具体场景（如“不可逆需求澄清”“排查崩溃/回退”“增删第三方依赖”“并发/租约竞态”“发 PR 前对抗审查”）直接映射到精确 Skill 名，全部 12 个 Skill 元数据 + 路由表加起来仅占约 **~1,442 tokens**。
+1. **绝不加 `disable-model-invocation: true`：** 所有 14 个 Skill 都允许模型自主调用。
+2. **一份仅 35 行的常驻路由表（[`templates/AGENTS.md`](../templates/AGENTS.md)）：** 在第 1 轮把具体场景（如“不可逆需求澄清”“排查崩溃/回退”“安全审计”“性能剖析”“增删第三方依赖”“并发/租约竞态”“发 PR 前对抗审查”）直接映射到精确 Skill 名，全部 14 个 Skill 元数据 + 路由表加起来仅占约 **~1,614 tokens**。
 3. **能用机器卡死，绝不用文字劝说（`harden-repo`）：** 凡是绝对不能破的规矩（核心目录只用标准库、禁用 `eval()`、类型覆盖、形式化校验命令），一律落进 AST 检查、类型系统或 CI，不靠自然语言赌运气。
 
 ---
@@ -54,7 +54,9 @@ Claude Code、Antigravity、Pi、Codex 在启动时只会把每个 Skill 的 `na
 
 ### 应该放手让它自主干的事
 - 遇到不可逆架构/契约模糊项时，用 `spec-grill` 区分单向门与双向门并只提 1–3 个高信息熵问题收敛出可执行规格（纯可逆改动直接跳过繁文缛节）。
-- 遇到崩溃、偶发竞态或回退时，用 `causal-debug` 先做边界因果二分、`ddmin` 最小化复现或 `git bisect` 定位源头 $i^*$，杜绝盲打补丁（连续 3 次失败强制停手审视架构）。
+- 遇到崩溃、偶发竞态或回退时，用 `causal-debug` 先做边界因果二分、`ddmin` 最小化复现或 `git bisect` 定位源头 $i^*$（线上故障先止血），杜绝盲打补丁（连续 3 次失败强制停手审视架构）。
+- 需要安全审查或渗透核验时，用 `security-audit` 按污点格无干扰与服务端默认拒绝模型逐条构造可运行 PoC 实证。
+- 遇到性能瓶颈或长尾延迟时，用 `perf-profile` 先用阿姆达尔定律与经验复杂度指数 $\hat{\alpha}$ 定位真正瓶颈再动手优化。
 - 从需求到可合并 PR 全程自主闭环（`autopilot` 默认 `stop` 模式），输出只追加的 `decisions.tsv` 决策轨迹和 30 秒人类掌舵摘要。
 - 用穷举状态探索或正式证明工具抓隐蔽并发/租约/重试/状态机 Bug（`formal-verify`），把最短反例画成人话 Mermaid 图，并绑定 `sync_commit` 防止日后漂移。
 - 把臃肿第三方库重塑为深模块窄接口的定制实现（`dependency-chop-shop`），删包前跑真实对照差分测试，并验证 $O(n)$ / $O(n \log n)$ 规模复杂度。

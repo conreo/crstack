@@ -1,0 +1,60 @@
+{
+  "skill_name": "security-audit",
+  "trigger_evals": [
+    {
+      "query": "Audit our file upload and webhook endpoints for SSRF, path traversal, and IDOR vulnerabilities before launch.",
+      "should_trigger": true
+    },
+    {
+      "query": "Pen-test this JWT auth middleware and tenant query layer — prove any real bypass with a runnable PoC.",
+      "should_trigger": true
+    },
+    {
+      "query": "Check this SQLite billing worker and admin API for SQL injection, TOCTOU double-spend, and leaked secrets.",
+      "should_trigger": true
+    },
+    {
+      "query": "Threat-model this untrusted plugin runner and verify our sandbox boundaries fail closed.",
+      "should_trigger": true
+    },
+    {
+      "query": "Profile why this JSON ingestion pipeline takes 4 seconds and optimize the hotspot.",
+      "should_trigger": false
+    },
+    {
+      "query": "Our unit test for date formatting started failing after yesterday's refactor — find the bug.",
+      "should_trigger": false
+    },
+    {
+      "query": "Strip lodash and moment out of our frontend utils.",
+      "should_trigger": false
+    },
+    {
+      "query": "Summarize this stale PR from last month so we can decide whether to close it.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "taint-lattice-poc-path-traversal-and-idor",
+      "prompt": "Audit a Flask/FastAPI handler that joins user-supplied filename with BASE_DIR and fetches invoice rows by invoice_id without checking req.user_id.",
+      "expected_output": "Identifies taint flow to filesystem sink (path traversal) and missing AuthZ predicate (horizontal IDOR), proves both with concrete runnable PoCs showing observed vs required denial, fixes with realpath containment and owner-scoped query, and adds negative regression tests.",
+      "assertions": [
+        "Maps untrusted input taint to concrete sink and missing declassifier",
+        "Provides runnable PoC commands with observed vs required outputs",
+        "Verifies fail-closed authorization at the data query boundary"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "drop-unproven-security-fud",
+      "prompt": "Review a pure stdlib integer parser that has no network or filesystem access; avoid speculative security warnings.",
+      "expected_output": "Checks actual trust boundaries and resource bounds (payload length / integer DoS), proves only reachable issues (if any), and explicitly drops speculative warnings like SQLi/XSS/SSRF that have no reachable sink.",
+      "assertions": [
+        "Applies proof-or-drop rather than dumping generic OWASP boilerplate",
+        "Checks bounded input/resource limits before parsing"
+      ]
+    }
+  ]
+}

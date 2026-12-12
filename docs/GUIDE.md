@@ -13,7 +13,7 @@ If you only drop `SKILL.md` files into `~/.claude/skills/` or `~/.agents/skills/
 `crstack` solves this with three light layers instead of bloated prompts:
 
 1. **No `disable-model-invocation` gates:** Every skill in `crstack` stays model-invocable so the agent can pull it in whenever a task matches.
-2. **One tiny Turn-1 router ([`templates/AGENTS.md`](../templates/AGENTS.md)):** ~33 lines mapping concrete situations (`ambiguous one-way doors`, `debugging crashes/regressions`, `adding/stripping dependencies`, `concurrency/lease races`, `reviewing a diff before shipping`) directly to exact skill names, keeping all 12 skills + router around **~1,442 tokens** total always-on context.
+2. **One tiny Turn-1 router ([`templates/AGENTS.md`](../templates/AGENTS.md)):** ~35 lines mapping concrete situations (`ambiguous one-way doors`, `debugging crashes/regressions`, `security audits`, `performance profiling`, `adding/stripping dependencies`, `concurrency/lease races`, `reviewing a diff before shipping`) directly to exact skill names, keeping all 14 skills + router around **~1,614 tokens** total always-on context.
 3. **Mechanical gates over prose (`harden-repo`):** Any rule that must *never* be broken (stdlib-only core folders, forbidden `eval()`, type coverage, formal check reruns) gets compiled into AST checks, types, or CI — not another paragraph of prompt text.
 
 ---
@@ -52,7 +52,9 @@ Think of an interpreter (or an LLM with a long system prompt) as a chef re-readi
 
 ### Built to Do Autonomously
 - **Interactive one-way-door scoping (`spec-grill`)** when irreversible choices (DB schemas, API contracts, auth boundaries) are genuinely ambiguous — while skipping ceremony on reversible edits.
-- **Causal fault localization (`causal-debug`)** via boundary bisection, `ddmin` input shrinking, `git bisect`, origin + sink guards, and a 3-attempt convergence stop gate.
+- **Causal fault localization (`causal-debug`)** via boundary bisection, `ddmin` input shrinking, `git bisect`, origin + sink guards, live-outage mitigation, and a 3-attempt convergence stop gate.
+- **Proof-by-exploit security audits (`security-audit`)** via taint-lattice non-interference, fail-closed AuthZ predicates, and runnable PoC exploits.
+- **Measure-first performance profiling (`perf-profile`)** via Amdahl's law, empirical scaling exponents ($\hat{\alpha}$), flamegraphs/`EXPLAIN QUERY PLAN`, and `p95`/`p99` order statistics.
 - Drive a feature, refactor, or bugfix end-to-end (`autopilot` `stop` mode) with an append-only `decisions.tsv` trail and a 30-second human steering summary.
 - Catch real concurrency/retry/state-machine bugs via exhaustive model checking (`formal-verify`), render the shortest counterexample in plain-English Mermaid, and keep verification synced to `sync_commit`.
 - Strip bloated third-party libraries into deep minimal-seam modules (`dependency-chop-shop`) with a pre-deletion differential oracle and $O(n)$ / $O(n \log n)$ scale verification.

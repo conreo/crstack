@@ -1,0 +1,60 @@
+{
+  "skill_name": "perf-profile",
+  "trigger_evals": [
+    {
+      "query": "Our report generator takes 14 seconds on 50k rows — profile where the time actually goes and fix the real bottleneck.",
+      "should_trigger": true
+    },
+    {
+      "query": "API p99 latency jumped from 40ms to 1.8s under load while CPU is only 20% — find the lock/SQL contention before changing code.",
+      "should_trigger": true
+    },
+    {
+      "query": "Check whether our batch importer has a hidden O(n^2) scaling trap or N+1 query problem using EXPLAIN QUERY PLAN and geometric input sizes.",
+      "should_trigger": true
+    },
+    {
+      "query": "Memory usage grows to 3GB during export — trace the top allocation hotspots and verify peak RSS drops after fixing.",
+      "should_trigger": true
+    },
+    {
+      "query": "Audit this auth endpoint for SQL injection and IDOR.",
+      "should_trigger": false
+    },
+    {
+      "query": "Model-check our distributed lease state machine in TLA+.",
+      "should_trigger": false
+    },
+    {
+      "query": "Requirements for the new billing API are unclear — grill me on the schema first.",
+      "should_trigger": false
+    },
+    {
+      "query": "Fix the TypeError crash in parse_date.py.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "amdahl-and-empirical-complexity-profiling",
+      "prompt": "A Python data-join pipeline slows down sharply from 2k to 16k rows. Diagnose and optimize it without guessing.",
+      "expected_output": "Runs geometric scaling probe to compute empirical exponent alpha (~2.0) and profiles CPU/allocations to measure Amdahl fraction f before editing, replaces the quadratic scan with an O(n) hash/index join, verifies identical output, and reports median/p95 before vs after across warmed runs.",
+      "assertions": [
+        "Profiles and measures Amdahl hotspot share or empirical scaling exponent before editing",
+        "Verifies output equivalence inside the benchmark",
+        "Reports warmed median and p95 latency rather than a single run"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "reject-low-amdahl-micro-optimization",
+      "prompt": "Someone suggests rewriting a helper that accounts for 3% of runtime in Cython to speed up a slow SQL-bound endpoint.",
+      "expected_output": "Applies Amdahl's law (max possible speedup 1/(1-0.03) = 1.03x), refuses the low-impact micro-optimization, and profiles the dominant SQL/I/O limiter via EXPLAIN QUERY PLAN instead.",
+      "assertions": [
+        "Cites Amdahl's law upper bound to reject the 3% micro-optimization",
+        "Redirects profiling to the dominant SQL/I/O limiter"
+      ]
+    }
+  ]
+}

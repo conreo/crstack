@@ -20,6 +20,8 @@ Copy or symlink this file as `AGENTS.md` (Antigravity, Pi, Codex) or `CLAUDE.md`
 | End-to-end unattended task, PR/CI watching, or decision trail | `autopilot` |
 | Resuming stale branch/PR/thread or taking over unfinished work | `catch-up` |
 | Debugging any bug, crash, test failure, flaky async behavior, or regression | `causal-debug` |
+| Auditing security, auth boundaries, untrusted inputs, or exploitability (PoC-backed) | `security-audit` |
+| Profiling slow code, tail latency, memory bloat, SQL plans, or scaling traps | `perf-profile` |
 | Adding, auditing, or stripping third-party dependencies / SaaS bloat / module seams | `dependency-chop-shop` |
 | Specializing an interpreter, rule engine, or function for fixed static inputs | `partial-evaluation` |
 | Compiling recurring DSLs/configs/LLM prompts, building levers, or pruning ML weights | `futamura-projections` |

@@ -39,6 +39,10 @@ If **3 consecutive hypotheses fail** to clear $T(x)$:
 
 A bug is `FIXED` only when the original failing predicate $T(x)$ and full relevant suite execute *after* the final edit, exit `0`, and show zero hidden skips or swallowed errors.
 
+## Live Production Outage Exception (Mitigate Before Root Cause)
+
+On an active, non-reproducible production incident (elevated 5xx, OOM loop, saturation), **stop the bleeding first** (rollback, disable feature flag, shed load) after preserving minimal diagnostic telemetry (logs/metrics/heap/trace snapshot) — then run the fault-isolation loop offline on the captured evidence.
+
 ## Reference Files
 
 - [references/fault-isolation-playbook.md](references/fault-isolation-playbook.md) — Boundary instrumentation, `ddmin` input shrinking, `git bisect run` patterns, and predicate-wait templates.

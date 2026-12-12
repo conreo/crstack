@@ -28,3 +28,11 @@
   3. Bounded 30-day TTL pruning on insert batch + concurrent stress test.
 - **Exit Predicate:** `pytest tests/test_webhook_idempotency.py` passes (including 2-process concurrency test) and `adversarial-review` approves with 0 open blockers.
 ```
+
+## 3. Expand-and-Contract Zero-Downtime Migration Pattern (One-Way Door)
+
+When a spec requires breaking schema or wire evolution on a live system, split into 3 backward-compatible phases so rollback stays safe at every step:
+1. **Expand:** Add new nullable column/table/field (with lock timeout + concurrent index); deploy dual-write code reading old, writing both.
+2. **Backfill & Verify:** Backfill historical rows in bounded idempotent batches; verify differential parity between old and new columns; switch reads to new.
+3. **Contract:** Only after a clean soak window with zero rollback needed, stop writing old column and drop it in a separate release.
+
