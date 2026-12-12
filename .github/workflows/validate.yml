@@ -24,7 +24,8 @@ jobs:
           tmpdir="$(mktemp -d)"
           ./scripts/install.sh --target project --project-dir "$tmpdir" --with-router --mode symlink
           test -f "$tmpdir/AGENTS.md"
-          test "$(ls "$tmpdir/.agents/skills" | wc -l)" -eq 10
+          expected="$(find skills -mindepth 1 -maxdepth 1 -type d | wc -l)"
+          test "$(ls "$tmpdir/.agents/skills" | wc -l)" -eq "$expected"
           ./scripts/install.sh --target project --project-dir "$tmpdir" --with-router --uninstall
           test ! -e "$tmpdir/AGENTS.md"
           test "$(ls "$tmpdir/.agents/skills" | wc -l)" -eq 0

@@ -48,6 +48,7 @@ LLMs may style prose creatively, but **must never invent factual business invari
 If `crstack-gates` is installed locally, run its zero-dependency mathematical gates:
 ```bash
 python3 -m crstack_gates ml causality <events.json>
+python3 -m crstack_gates ml purged-splits <folds.json>
 python3 -m crstack_gates ml dsr --sharpe 0.15 --trials 50 --obs 500 --skew -0.2 --kurtosis 4.0
 python3 -m crstack_gates ml cusum <series.json> --mean 0.0 --std 1.0 --k 0.5 --h 4.5
 python3 -m crstack_gates ml ground-facts <page.html> --record <client.json>

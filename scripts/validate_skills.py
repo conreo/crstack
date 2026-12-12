@@ -112,6 +112,9 @@ def validate_skill_dir(skill_dir: Path) -> tuple[list[str], int]:
     if FORCE_AT_REF_RE.search(body):
         errors.append(f"{skill_dir.name}: contains '@skills/...' force-loading link; use bare skill names")
 
+    if "## Overview" not in body:
+        errors.append(f"{skill_dir.name}: missing '## Overview' section")
+
     for match in MD_LINK_RE.finditer(body):
         target = match.group(1).strip()
         if target.startswith(("http://", "https://", "mailto:", "#")):

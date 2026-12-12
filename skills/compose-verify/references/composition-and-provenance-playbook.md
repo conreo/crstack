@@ -47,6 +47,6 @@ If `crstack-gates` is installed locally, run its zero-dependency exact verifier 
 python3 -m crstack_gates compose feature-check <model.json> --config <selection.json>
 python3 -m crstack_gates compose pairwise <model.json>
 python3 -m crstack_gates compose layers <root_or_graph> --rules <rules.json>
-python3 -m crstack_gates compose provenance <manifest.json> --verify
+python3 -m crstack_gates compose provenance <manifest.json> --output <artifact> --inputs <inputs.json> [--file name=path]
 ```
 Otherwise encode the same checks with Z3, `import-linter` / `dependency-cruiser`, or a small CI script in the target repo.
