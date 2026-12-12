@@ -14,6 +14,10 @@
       "should_trigger": true
     },
     {
+      "query": "How do we prevent our architecture docs and subsystem wiki from drifting out of sync with our code as PRs land?",
+      "should_trigger": true
+    },
+    {
       "query": "Lint our docs/wiki/ folder for orphan pages, contradictions, and claims superseded by recent commits.",
       "should_trigger": true
     },
@@ -48,10 +52,11 @@
     },
     {
       "id": 2,
-      "name": "wiki-lint-and-pointer-briefing",
-      "prompt": "Lint an existing wiki with an orphan page and contradictory claim, then produce sparse context pointers for a subagent brief.",
-      "expected_output": "Flags orphan page and contradiction with commit evidence, fixes index.md, and outputs file pointers rather than pasting page contents.",
+      "name": "anti-drift-ci-gates-and-wiki-lint",
+      "prompt": "Design a format-agnostic anti-drift setup for a repo's docs and wiki, lint an existing wiki with an orphan page, and produce sparse context pointers for a subagent brief.",
+      "expected_output": "Applies the 4-level anti-drift hierarchy (generated diff gate, executable claims/link checks, git-diff provenance pin checker instead of calendar TTLs, append-only commit-pinned history), fixes orphan pages in index.md, and briefs subagents via sparse file pointers.",
       "assertions": [
+        "Uses deterministic git-diff provenance and generated/executable CI gates rather than prose reminders or calendar-only expiry",
         "Detects orphan pages and contradictory claims against commits",
         "Briefs subagents via sparse file pointers rather than duplicating text"
       ]

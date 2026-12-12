@@ -1,34 +1,38 @@
 ---
 name: commit-wiki
-description: Use when maintaining durable cross-session memory for multi-session autonomous projects using a dated, commit-pinned markdown wiki that records historical decisions, friction, and subsystem facts without stale "current state" claims.
+description: Use when maintaining durable cross-session memory with a dated, commit-pinned markdown wiki, or preventing documentation from drifting from code via deterministic generation, link/test checks, and git-diff provenance gates.
 ---
 
-# Commit-Pinned Wiki Memory
+# Commit-Pinned Wiki & Anti-Drift Documentation
 
 ## Overview
 
-Chat context vanishes at compaction and session boundaries. A **commit-pinned wiki** is a small folder of interlinked markdown pages that carries durable decisions, subsystem lessons, and friction across autonomous sessions **without ever lying about current code**.
+Chat context vanishes at compaction and session boundaries, and hand-maintained "current state" docs silently rot as code moves. A **commit-pinned wiki** keeps cross-session decisions, subsystem lessons, and friction accurate **without locking into a brittle external spec or lying about current code**.
 
-## Core Principle: Write History, Never the Present
+## Anti-Drift Hierarchy (Push Every Doc as High as Possible)
 
-Code moves faster than prose. A doc saying "X currently works this way" silently rots into a trap.
-- **Date every claim:** `"On 2026-12-11, decided to retain SQLite WAL for concurrent invoice writes."`
-- **Pin every code claim to a commit SHA and repo:** `"As of crstack@a1b2c3d, validate_skills.py enforces <=1024-char descriptions."`
-- **Never edit history away:** When a decision or implementation changes, append a new dated/pinned claim and mark the old one `[superseded by YYYY-MM-DD / <sha>]`.
-- **Cite, never copy:** Link issues, PRs, commits, transcripts, or subagent reports by pointer; do not paste raw logs into wiki pages.
+Never rely on prose reminders ("remember to update docs") or calendar expiry dates (`stale_after`) — code rots on **git diffs**, not clock time. Place every doc at the highest enforceable level:
 
-## Structure
+0. **Generated (0% drift by construction):** Derive APIs, schemas, CLI `--help`, config tables, and proof/test counts from code; CI re-runs the generator and fails on `git diff --exit-code`.
+1. **Executable Claims (0% silent breakage):** Run doc code fences in CI (`doctest`/scripts) and verify every relative file link and cited symbol still exists.
+2. **Git-Pinned Provenance (100% drift detection):** For high-level subsystem docs that cannot be generated, pin the page to a commit SHA and its watched source paths so CI runs `git diff <sha>..HEAD -- <paths>` and flags stale pages mechanically.
+3. **Immutable History (cannot drift):** Record decisions, trade-offs, and friction in the past tense with `YYYY-MM-DD` and `repo@SHA`. When things change, append a new entry and mark the old one `[superseded by YYYY-MM-DD / <sha>]` — never erase history.
 
-Look for an existing project wiki first (e.g., `docs/wiki/` or `.wiki/`). If none exists, create one in the agreed location with:
+See [anti-drift-gates.md](references/anti-drift-gates.md) for deterministic CI gate patterns and a zero-dependency git-provenance checker template.
+
+## Format-Agnostic Structure
+
+Work with any existing repo docs/wiki folder (e.g., `docs/wiki/`, `.wiki/`, `docs/adr/`) using plain Markdown — no pre-1.0 schema lock-in:
 - **`index.md`:** One-line link + summary for every page, grouped by category (`Decisions`, `Subsystems`, `Friction`, `Preferences`).
-- **Focused topic pages:** One page per decision area, subsystem, or recurring failure class, cross-linked to related pages.
+- **`log.md` (optional):** Newest-first `YYYY-MM-DD` append-only changelog so agents check recent shifts cheaply instead of scanning every page.
+- **Focused topic pages:** One page per decision area, subsystem, or failure class; **cite, never copy** (link commits, PRs, issues, or transcripts by pointer rather than pasting logs).
 
 ## Three Operations
 
-1. **Query (Before Deciding or Briefing Subagents):** Read `index.md` and only the relevant topic pages. Pass page paths as sparse **context pointers** to subagents rather than retyping history.
-2. **Ingest (After Durable Findings):** Whenever a run yields a non-trivial design choice, user correction, formal proof boundary, or recurring workaround, update the touched topic page(s) AND `index.md` with date + commit SHA.
-3. **Lint (Periodic Hygiene):** Scan for contradictions, orphan pages missing from `index.md`, broken links, and claims superseded by newer commits — mark superseded claims cleanly and remove stale friction once fixed mechanically via `harden-repo`.
+1. **Query (Before Deciding or Briefing Subagents):** Read `index.md` (and `log.md` if present), then only the relevant topic pages. Pass page paths as sparse **context pointers** to subagents rather than retyping history.
+2. **Ingest (After Durable Findings):** Record non-trivial design choices, user corrections, proof boundaries, or recurring workarounds with date + `repo@SHA`; update `index.md` (and `log.md`).
+3. **Lint (Deterministic + Periodic Hygiene):** Run the repo's doc-drift gates (generated diff, broken links, `git diff <sha>..HEAD -- <paths>` staleness), fix orphan pages missing from `index.md`, mark superseded claims, and delete resolved friction once eliminated mechanically via `harden-repo`.
 
 ## Friction-to-Structure Loop
 
-When an autonomous run hits friction (retries, awkward workarounds, missing verification tools), log the friction in the wiki AND check whether the underlying gap can be eliminated structurally via `harden-repo` (better types, lint, script, or narrow seam) instead of adding more prose.
+When an autonomous run hits friction (retries, awkward workarounds, missing checks), log it in the wiki **and** check whether the root gap can be removed structurally via `harden-repo` (types, lint, generator, or narrower seam) instead of adding more prose.
