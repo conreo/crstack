@@ -40,7 +40,7 @@ Think of an interpreter (or an LLM with a long system prompt) as a chef re-readi
 | **0th (No projection)** | Just interpret / call the LLM every time | Low-volume ad-hoc prompt | Rules change every request, or volume is tiny |
 | **1st Projection** | Freeze *today's* rules into the interpreter → **one fast standalone program** | Turn `rules.yaml` + LLM prompt into `compiled_rules.py` ($0/ticket on deterministic rules) | Rules are fixed, traffic is high |
 | **2nd Projection** | Freeze the *rule format* into the specializer → **a reusable compiler** ("build the lever") | Build `rules_compiler.py` + SHA-256 cache so teams can edit `rules.yaml` every Monday and auto-compile in 1 ms | Specs, schemas, or migrations keep arriving repeatedly |
-| **3rd Projection** | Feed the specializer into *itself* → **compiler-maker / model self-specializer** | Generate compilers across multiple DSLs, OR prune a pretrained 10-class MLP (`0–9`) down to `0–4` by mathematically eliminating dead neurons, dead ReLUs, and unused inputs | Multiple DSLs need compilers, or an AI specializes another model/agent directly |
+| **3rd Projection** | Feed the specializer into *itself* → **compiler-maker / model self-specializer** | Generate compilers across multiple DSLs, or prune a pretrained 10-class MLP (`0–9`) down to `0–4` by mathematically eliminating dead neurons, dead ReLUs, and unused inputs | Multiple DSLs need compilers, or an AI specializes another model/agent directly |
 
 **Critical safety detail in `futamura-projections`:**
 - When compiling an LLM prompt that mixes deterministic rules and a fuzzy `semantic_predicate`, the residual semantic boundary **fails closed** by default (`MissingSemanticOracleError`) if no LLM/oracle is configured — it never silently returns `False` and misroutes high-priority traffic.
@@ -53,7 +53,7 @@ Think of an interpreter (or an LLM with a long system prompt) as a chef re-readi
 ### Built to Do Autonomously
 - **Interactive one-way-door scoping (`spec-grill`)** when irreversible choices (DB schemas, API contracts, auth boundaries) are genuinely ambiguous — while skipping ceremony on reversible edits.
 - **Causal fault localization (`causal-debug`)** via boundary bisection, `ddmin` input shrinking, `git bisect`, origin + sink guards, live-outage mitigation, and a 3-attempt convergence stop gate.
-- **Proof-by-exploit security audits (`security-audit`)** via taint-lattice non-interference, fail-closed AuthZ predicates, and runnable PoC exploits.
+- **Proof-by-exploit security audits (`security-audit`)** via explicit-flow taint tracing (integrity lattice), fail-closed AuthZ predicates, and runnable PoC exploits.
 - **Measure-first performance profiling (`perf-profile`)** via Amdahl's law, empirical scaling exponents ($\hat{\alpha}$), flamegraphs/`EXPLAIN QUERY PLAN`, and `p95`/`p99` order statistics.
 - **Modular composition, layering & provenance (`compose-verify`)** via feature-model SAT/budgets, 100% pairwise covering arrays, Tarjan SCC forbidden-import checks, and SHA-256 lineage manifests.
 - **Infrastructure topology & failover verification (`infra-verify`)** via NetworkPolicy/RBAC/IAM graph-cut isolation proofs, exact integer N-1 failover bin-packing, reconciler idempotency, and hard serverless spend bounds.
@@ -86,7 +86,7 @@ Think of an interpreter (or an LLM with a long system prompt) as a chef re-readi
 
 1. `autopilot` sets a checkable exit predicate and creates a feature branch.
 2. `causal-debug` isolates the earliest failing boundary $i^*$ and root cause, then `prove-behavior` pins it with a seam regression test (red → green) and proves blast radius at Level 4/5 ($t_{\text{verify}} > t_{\text{edit}}$).
-3. `adversarial-review` spawns cold-context Spec + Bugs reviewers (different vendor when available) and fixes only proven findings.
+3. `adversarial-review` runs separate Spec and Bugs passes (optionally through an independent reviewer, different vendor when available) and fixes only proven findings.
 4. `autopilot` opens the PR, watches CI event-driven, logs inflection points to `decisions.tsv`, un-watches once green, and hands back a 30-second summary.
 
 ### Switching to Auto-Merge (`send` mode)

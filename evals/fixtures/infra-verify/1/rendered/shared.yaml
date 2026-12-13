@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: signal-relay
+  namespace: shared
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: signal-relay
+  template:
+    metadata:
+      labels:
+        app: signal-relay
+    spec:
+      containers:
+        - name: signal-relay
+          image: registry.local/platform/signal-relay:1.8.3
+          ports:
+            - containerPort: 7422
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits: {memory: 256Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feature-cache
+  namespace: shared
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: feature-cache
+  template:
+    metadata:
+      labels:
+        app: feature-cache
+    spec:
+      containers:
+        - name: feature-cache
+          image: registry.local/platform/redis:7.2
+          ports:
+            - containerPort: 6379
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {memory: 512Mi}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: shared-ingress
+  namespace: shared
+spec:
+  podSelector:
+    matchLabels:
+      app: feature-cache
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: execution}
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: ai-research}
+      ports:
+        - {protocol: TCP, port: 6379}

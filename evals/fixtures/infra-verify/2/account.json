@@ -1,0 +1,9 @@
+{
+  "account_id": "111122223333",
+  "region": "eu-west-1",
+  "service_quotas": {
+    "lambda_concurrent_executions": 1000,
+    "lambda_unreserved_concurrency_minimum": 100,
+    "lambda_max_timeout_seconds": 900
+  }
+}

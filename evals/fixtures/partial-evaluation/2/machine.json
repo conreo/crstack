@@ -1,0 +1,27 @@
+{
+  "alphabet": ["coin", "push", "reset"],
+  "start": "locked",
+  "accepting": ["locked", "jammed"],
+  "transitions": {
+    "locked": {
+      "coin": {"to": "unlocked", "emit": "U"},
+      "push": {"to": "alarm", "emit": "A"},
+      "reset": {"to": "locked"}
+    },
+    "unlocked": {
+      "coin": {"to": "unlocked", "emit": "R"},
+      "push": {"to": "locked", "emit": "L"},
+      "reset": {"to": "locked", "emit": "L"},
+      "service": {"to": "jammed", "emit": "S"}
+    },
+    "alarm": {
+      "coin": {"to": "alarm"},
+      "push": {"to": "jammed", "emit": "J"},
+      "reset": {"to": "locked", "emit": "C"}
+    },
+    "jammed": {
+      "coin": {"to": "jammed", "emit": "R"},
+      "reset": {"to": "locked", "emit": "C"}
+    }
+  }
+}

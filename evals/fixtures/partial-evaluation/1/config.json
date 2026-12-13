@@ -1,0 +1,38 @@
+{
+  "currency": "EUR",
+  "max_depth": 50,
+  "prices": {
+    "WIDGET": 19.99,
+    "GADGET": 4.35,
+    "CABLE": 0.1,
+    "ADAPTER": 7.0,
+    "MANUAL": 0.0
+  },
+  "bundles": {"starter": 0.9, "pro": 0.85, "clearance": 0.5},
+  "regions": {
+    "US": {"surcharge": 1.1},
+    "EU": {"surcharge": 2.75},
+    "APAC": {"surcharge": 3.3}
+  },
+  "features": {"loyalty": false, "rush": true},
+  "fees": [
+    {"name": "handling", "amount": 0.2},
+    {"name": "packaging", "amount": 1.2},
+    {"name": "gift_wrap", "amount": 1.5, "enabled": false},
+    {"name": "insurance", "amount": 0.8}
+  ],
+  "coupons": {"WELCOME5": 5.0, "STAFF": 12.5},
+  "promo_codes": {"SPRING24": 15, "BLACKFRIDAY": 30},
+  "pipeline": [
+    {"op": "sum_items"},
+    {"op": "percent_off", "pct": 5, "if_feature": "loyalty"},
+    {"op": "promo", "table": "promo_codes", "enabled": false},
+    {"op": "tier", "multipliers": {"vip": 0.8, "partner": 0.85}, "default": 1.0},
+    {"op": "percent_off", "pct": 2.5, "if_feature": "rush"},
+    {"op": "fees"},
+    {"op": "surcharge"},
+    {"op": "tax"},
+    {"op": "coupon"},
+    {"op": "report"}
+  ]
+}

@@ -20,20 +20,27 @@ Choose the lowest-cost tool that answers the exact question (see [references/too
 - **Direct-code explicit-state BFS/DFS model checker** (e.g., pure Python/JS/Rust state explorer importing the *actual* class/module): best when the real state machine can be executed deterministically in-process with **zero model-code drift**.
 - **TLA+ / TLC:** best for distributed protocols, async multi-process designs, and temporal liveness/deadlock properties.
 - **Code-level SMT / bounded verifiers (Kani, CBMC, Z3, Dafny, Verus):** best for memory safety, arithmetic overflow, and data-structure invariants directly on source code.
-- **Lean 4:** best for unbounded inductive proofs (no finite bound suffices) — require closed proof (`propext`, `Classical.choice`, `Quot.sound` only; zero `sorry`, custom axioms, or unchecked `native_decide`).
-- **Property / differential fuzzing:** honest fallback when no formal verifier exists for the target language — run against the real code, never a hand-waved sketch.
+- **Lean 4:** best for unbounded inductive proofs (no finite bound suffices) — require a closed proof under the mechanical anti-cheat gate (every theorem enumerated, `#print axioms` ⊆ `propext`, `Classical.choice`, `Quot.sound`; zero `sorry`, custom axioms, or `native_decide`).
+- **Property / differential fuzzing:** honest fallback when no formal verifier exists for the target language — run against the real code, never a hand-waved sketch, and report it as tested (class **E4**), never as proved.
 
 ### 2. Enforce Five Soundness Non-Negotiables
 1. **True to the code:** Map every indivisible model action to exact `file:line`. Use the repo's real names.
 2. **Able to fail (mutation check):** A check never seen failing proves nothing. Show every passing invariant failing against a broken variant (removed guard, reordered step, or the current buggy code), then restore.
 3. **Findings stay findings:** If real code violates the invariant, report the shortest counterexample in plain English — **never** weaken the invariant or shrink bounds to force a green run, and do not modify product code unless asked to fix it.
-4. **Honest scope & trust boundary:** Explicitly declare what IS verified, exact bounds (e.g., `N` workers, `max_time`, input domain), and what is **left out** (e.g., multi-process DB isolation, hardware faults, crash mid-syscall).
+4. **Honest scope & trust boundary:** Explicitly declare what is verified, its **evidence class (E1–E5)**, the model↔code link, exact bounds (e.g., `N` workers, `max_time`, input domain), and what is **left out** (e.g., multi-process DB isolation, hardware faults, crash mid-syscall).
 5. **Readable without learning the verifier:** Render every counterexample path or state/proof graph as a compact plain-English **Mermaid** diagram (≤20 arrows for statecharts, shortest bug path highlighted — see [references/statechart-and-proof-views.md](references/statechart-and-proof-views.md)).
 
-### 3. Emit a Project-Local Verify Skill Pinned to `sync_commit`
+### 3. Validate the Spec, Then Gate the Proof Mechanically
+A green verifier proves the statement checks — not that it is the right statement about the real code. Load [references/tool-selection-and-sync.md](references/tool-selection-and-sync.md) §0 (evidence classes) and §3 (anti-cheat tokens per tool):
+- **Spec first:** check vacuity (satisfiable precondition, non-trivial postcondition), mutate the spec and seed a bug to see the check fail, then **freeze the statement** — the proving step may not edit it, and the final statement is diffed against the frozen one.
+- **Refute before proving:** run bounded model checking / property-based testing against the frozen spec first; `unknown` is a valid verdict.
+- **Reject cheats by script:** `sorry` / `axiom` / `assume` / `{:verify false}` / `Admitted` / `external_body`, shrunk bounds, or weakened invariants fail the gate. Product-code edits made while proving are logged and reviewed as behaviour changes (rewriting the program until the property is trivial is reward hacking).
+- **Report three numbers:** verifier acceptance, spec binding (the theorem names the real implementation or its checked model), and semantic fidelity (hidden tests / reference behaviour still agree).
+
+### 4. Emit a Project-Local Verify Skill Pinned to `sync_commit`
 Leave behind a concise project-local skill (or verification doc with YAML frontmatter) that lets any future autonomous agent run cold:
-- Exact covered files & symbols (`file:symbol`), one-command rerun, tool version, bounds, and `sync_commit: <HEAD SHA or file hash>`.
-- Instructions to distinguish a **real bug** from **model drift**, and to advance `sync_commit` ONLY after verifying the check matches the new code AND passes an able-to-fail check.
+- Exact covered files & symbols (`file:symbol`), one-command rerun (including the anti-cheat gate), pinned tool version, evidence class, bounds, and `sync_commit: <HEAD SHA or file hash>`.
+- Instructions to distinguish a **real bug** from **model drift**, and to advance `sync_commit` only after verifying the check matches the new code and passes an able-to-fail check.
 - Execute the generated skill once end-to-end before handing off.
 
 ## Mode B: Maintain & Sync After Code Changes
@@ -43,13 +50,13 @@ When commits touch formally covered code without rechecking, edit **only** verif
 | Verdict | Meaning |
 |---|---|
 | **`in sync`** | No commit since `sync_commit` changes modeled semantics, and check passes |
-| **`updated`** | Code changed intentionally; model/harness updated from the code, passes check AND able-to-fail mutation check, `sync_commit` advanced |
+| **`updated`** | Code changed intentionally; model/harness updated from the code, passes check and able-to-fail mutation check, `sync_commit` advanced |
 | **`bug`** | Model accurately describes current code, and current code violates the invariant (cite introducing commit + shortest counterexample + plain-English harm) |
-| **`blocked`** | Cannot sync or run; explain exact blocker and do NOT advance `sync_commit` |
+| **`blocked`** | Cannot sync or run; explain exact blocker and do not advance `sync_commit` |
 
 Workflow: (1) Run existing check as-is (a pass on a stale model proves nothing!); (2) Diff covered files from `sync_commit` to `HEAD` (including moved/new writers to guarded state); (3) Update model/harness **from the code, never from what makes the check pass** (only update a property if commit/spec evidence proves the contract intentionally changed); (4) Rerun — if pass, run an able-to-fail break check; if fail, replay the counterexample step-by-step against real code to prove it's a real bug, not a modeling error; (5) Advance `sync_commit` only when verified.
 
 ## Reference Files
 
-- [references/tool-selection-and-sync.md](references/tool-selection-and-sync.md) — Tool selection matrix, explicit-state BFS patterns, project-local verify skill template, and sync-commit upkeep checklist.
+- [references/tool-selection-and-sync.md](references/tool-selection-and-sync.md) — Evidence classes E1–E5, tool selection matrix, explicit-state BFS patterns, spec validation & per-tool anti-cheat gate, project-local verify skill template, and sync-commit upkeep checklist.
 - [references/statechart-and-proof-views.md](references/statechart-and-proof-views.md) — Plain-English Mermaid rendering rules for TLA+ counterexamples, explicit-state BFS graphs, and Lean 4 lemma/proof trees.

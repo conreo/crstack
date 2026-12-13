@@ -29,7 +29,7 @@ Apply this strict hierarchy — stop at the highest level that makes the mistake
 2. **Types:** Make illegal states unrepresentable via strict type signatures, branded primitives, exhaustive unions, and boundary parsing.
 3. **Lints / AST / CI Checks:** When bad code still compiles, add a fast deterministic check (running identically locally and in CI) whose **error message explicitly names the approved replacement** (e.g., `"Forbidden eval() in src/calc.py:7 — use json.loads() or ast.literal_eval()"`). If legacy violations exist, ratchet so CI fails on any *new* occurrence.
 4. **Behavioral Tests:** Add targeted negative/invariant tests at public seams (`prove-behavior`).
-5. **Prose (Last Resort):** Write a single crisp positive rule ONLY when Levels 1–4 cannot catch it.
+5. **Prose (Last Resort):** Write a single crisp positive rule only when Levels 1–4 cannot catch it.
 
 **Contract preservation guard:** When fixing existing violations while hardening, check callers and tests before altering runtime behavior or error types — never silently change a function's public contract without documenting and verifying it.
 

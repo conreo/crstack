@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Priya Raman <priya@queue.example>
+Date: Mon, 9 Nov 2026 11:20:00 +0000
+Subject: [PATCH] reap: walk a deadline index instead of scanning every job
+
+
+diff --git a/jobqueue.py b/jobqueue.py
+index 9be21e6..62fb453 100644
+--- a/jobqueue.py
++++ b/jobqueue.py
+@@ -30,2 +30,3 @@ class JobQueue:
+         self.completed = []     # one entry per successful complete()
++        self._deadlines = {}    # job_id -> tick at which its claim runs out
+ 
+@@ -37,3 +38,3 @@ class JobQueue:
+                 job.token += 1
+-                job.expires = now + self.lease_ttl
++                job.expires = self._deadlines[job.job_id] = now + self.lease_ttl
+                 return job.job_id, job.token
+@@ -55,3 +56,3 @@ class JobQueue:
+             return False
+-        job.expires = now + self.lease_ttl
++        job.expires = self._deadlines[job_id] = now + self.lease_ttl
+         return True
+@@ -61,6 +62,8 @@ class JobQueue:
+         requeued = []
+-        for job in self.jobs.values():
+-            if job.state == CLAIMED and job.expires <= now:
++        for job_id, deadline in list(self._deadlines.items()):
++            if deadline <= now:
++                del self._deadlines[job_id]
++                job = self.jobs[job_id]
+                 job.state, job.owner = READY, None
+-                requeued.append(job.job_id)
++                requeued.append(job_id)
+         return requeued
+diff --git a/test_jobqueue.py b/test_jobqueue.py
+index b74b815..da6fc95 100644
+--- a/test_jobqueue.py
++++ b/test_jobqueue.py
+@@ -33,2 +33,12 @@ def test_heartbeat_extends_a_live_claim_only():
+ 
++def test_reap_only_touches_expired_claims():
++    q = JobQueue(["j1", "j2", "j3"], lease_ttl=3)
++    q.claim("w1", now=0)
++    q.claim("w2", now=2)
++    assert q.reap(now=3) == ["j1"]
++    assert q.reap(now=4) == []
++    assert q.reap(now=5) == ["j2"]
++    assert q.jobs["j3"].state == "ready"
++
++
+ if __name__ == "__main__":

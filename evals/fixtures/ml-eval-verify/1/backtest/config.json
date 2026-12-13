@@ -1,0 +1,22 @@
+{
+  "universe": ["ALFA", "BRVO", "CHRL"],
+  "label": {"name": "fwd_ret_5d", "horizon_trading_days": 5},
+  "bar": "1d",
+  "periods_per_year": 252,
+  "sample": {"start": "2022-03-14", "end": "2024-03-15", "n_obs": 504},
+  "search": {
+    "grid": {"lookback": [5, 10, 20, 40, 60, 90, 120, 180], "entry_z": [0.25, 0.5, 0.75, 1.0, 1.5], "hold_days": [1, 5]},
+    "n_trials": 80,
+    "objective": "sharpe_ann",
+    "selected": "T061"
+  },
+  "walk_forward": {
+    "gap_trading_days": 1,
+    "folds": [
+      {"fold": 1, "train_start": "2022-03-14", "train_end": "2023-03-30", "test_start": "2023-04-03", "test_end": "2023-06-28"},
+      {"fold": 2, "train_start": "2022-03-14", "train_end": "2023-06-29", "test_start": "2023-07-03", "test_end": "2023-09-27"},
+      {"fold": 3, "train_start": "2022-03-14", "train_end": "2023-09-28", "test_start": "2023-10-02", "test_end": "2023-11-29"},
+      {"fold": 4, "train_start": "2022-03-14", "train_end": "2023-11-30", "test_start": "2023-12-04", "test_end": "2024-03-15"}
+    ]
+  }
+}

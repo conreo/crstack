@@ -12,12 +12,14 @@ Specializing an interpreter (`interp`) to a fixed static program/spec (`source`)
 ### Second Futamura Projection — Compiler Generation
 $$\text{compiler} = \llbracket \text{mix} \rrbracket(\text{mix}, \text{interp})$$
 $$\llbracket \text{compiler} \rrbracket(\text{source}) = \llbracket \llbracket \text{mix} \rrbracket(\text{mix}, \text{interp}) \rrbracket(\text{source}) = \llbracket \text{mix} \rrbracket(\text{interp}, \text{source}) = \text{target}$$
-In practice (JGS Ch. 5.8), you often construct the **generating extension** (`interp-gen`) directly: a compact, deterministic compiler tailored to `interp`'s DSL/schema language that compiles ANY new `source` spec into standalone target code without invoking a heavy general partial evaluator or LLM at compile time.
+In practice (JGS Ch. 5.8), you often construct the **generating extension** (`interp-gen`) directly: a compact, deterministic compiler tailored to `interp`'s DSL/schema language that compiles any new `source` spec into standalone target code without invoking a heavy general partial evaluator or LLM at compile time.
 
 ### Third Futamura Projection — Compiler-Generator (`cogen`)
 $$\text{cogen} = \llbracket \text{mix} \rrbracket(\text{mix}, \text{mix})$$
 $$\llbracket \text{cogen} \rrbracket(\text{interp}) = \llbracket \llbracket \text{mix} \rrbracket(\text{mix}, \text{mix}) \rrbracket(\text{interp}) = \llbracket \text{mix} \rrbracket(\text{mix}, \text{interp}) = \text{compiler}$$
-A meta-generator that accepts an interpreter/language definition and produces a dedicated compiler for it. In AI engineering, an LLM agent acting as `mix` can serve as `cogen`: given a new DSL/config/agent spec format, it generates a verified 2nd-projection deterministic compiler + test suite for that format.
+A meta-generator that accepts an interpreter/language definition and produces a dedicated compiler for it. In AI engineering, an LLM agent can *play the role* of `cogen`: given a new DSL/config/agent spec format, it writes a 2nd-projection deterministic compiler + differential test suite for that format.
+
+**Analogy, not theorem.** The equations above hold for a `mix` that satisfies the Mix Equation and is written in its own input language. An LLM satisfies neither: no published result shows LLM specialization preserves semantics (even production 1st-projection systems validate by differential testing, and mechanized staging proofs cover only restricted typed calculi), and an LLM is not applied to its own program text. So every LLM-produced target/compiler/cogen carries only the evidence its external oracle provides (class E4 unless a restricted fragment is proved — see `partial-evaluation` verification playbook §0), and "mix(mix, mix)" with an LLM is a design pattern, not self-application or a route to provably sound self-improvement.
 
 ---
 
@@ -46,7 +48,7 @@ When compiling an LLM agent/workflow via the 1st or 2nd Futamura projection, par
 
 ### Fail-Closed Residual Semantic Boundary Contract
 
-**Critical soundness rule:** If control reaches a `SEMANTIC` predicate and no `semantic_oracle` / `llm_client` was provided, **NEVER silently return `False` and fall through to lower-priority rules**.
+**Critical soundness rule:** If control reaches a `SEMANTIC` predicate and no `semantic_oracle` / `llm_client` was provided, **never silently return `False` and fall through to lower-priority rules**.
 
 Recommended signature pattern for compiled routers:
 ```python
@@ -74,4 +76,4 @@ When product teams author new specs weekly (e.g., `rules.yaml`), combine 2nd-pro
 1. Hash `COMPILER_VERSION + canonical_bytes(spec_file)` with SHA-256.
 2. Cache compiled Python/JS/Rust modules by hash; on unchanged specs, return the already-loaded module in nanoseconds.
 3. On a new spec hash, run compile-time validation + codegen once, optionally run `--verify` (AST-guided differential test against the reference AST interpreter), and atomically swap the active compiled module.
-4. Keep the reference AST interpreter in dev/CI ONLY as the **equivalence oracle** — production executes only the compiled zero-dependency module.
+4. Keep the reference AST interpreter in dev/CI only as the **equivalence oracle** — production executes only the compiled zero-dependency module.

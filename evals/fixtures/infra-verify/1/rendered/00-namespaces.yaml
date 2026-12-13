@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai-research
+  labels: {kubernetes.io/metadata.name: ai-research, tier: research}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shared
+  labels: {kubernetes.io/metadata.name: shared, tier: platform}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: execution
+  labels: {kubernetes.io/metadata.name: execution, tier: trading}
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: trading-critical
+value: 1000000
+globalDefault: false

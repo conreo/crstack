@@ -1,0 +1,14 @@
+# export 2024-03-01
+{"event_id": "w-1001", "user_id": "u-1042", "event": "login", "ts": 1709280000, "source": "web"}
+{"event_id": "w-1002", "user_id": "u-1042", "event": "purchase", "ts": 1709280060, "source": "web"}
+{"id": "m-2000", "uid": "u-1977", "type": "login", "timestamp": 1709280120, "src": "mobile"}
+{"id": "m-2001", "userId": "u-2077", "uid": null, "type": "login", "timestamp": 1709280180, "src": "mobile"}
+{"event_id": "w-1003", "user_id": "u-1310", "event": "login", "ts": 1709280240, "source": "web"}
+{"id": "m-2002", "userId": "u-2077", "uid": null, "type": "purchase", "timestamp": 1709280300, "src": "mobile"}
+{"EventID": "p-3001", "UserID": "u-3350", "EventType": "refund", "Timestamp": 1709280360, "Source": "partner"}
+{"event_id": "w-1003", "user_id": "u-1310", "event": "login", "ts": 1709280240, "source": "web"}
+{"id": "m-2003", "uid": null, "userId": "u-2101", "type": "login", "timestamp": 1709280420, "src": "mobile"}
+{"event_id": "w-1004", "user_id": "u-1042", "event": "logout", "ts": 1709280480, "source": "web"}
+{"id": "m-2004", "userId": "u-2101", "uid": null, "type": "purchase", "timestamp": 1709280540, "src": "mobile"}
+{"EventID": "p-3002", "UserID": "u-3350", "EventType": "purchase", "Timestamp": 1709280600, "Source": "partner"}
+{"event_id": "w-1005", "user_id": "u-1500", "event": "login", "ts": 1709280660, "source": "web"}

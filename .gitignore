@@ -4,3 +4,4 @@ __pycache__/
 decisions.tsv
 .audit/
 node_modules/
+evals/results/

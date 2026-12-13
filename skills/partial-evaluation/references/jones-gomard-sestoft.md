@@ -26,6 +26,8 @@ $$p_s = \llbracket \text{mix} \rrbracket(p, s)$$
 
 $$\llbracket p_s \rrbracket(d) = \llbracket \llbracket \text{mix} \rrbracket(p, s) \rrbracket(d) = \llbracket p \rrbracket(s, d)$$
 
+The equation is required **whenever both sides are defined**: `mix` may itself diverge on $(p, s)$ (§8), and a residual program may terminate or fail differently from $p$ where specialization discarded or reordered a diverging/raising static computation. It is a criterion to be established per specialization (proof, bounded check, or test — see `verification-playbook.md` §0), not a property any ad-hoc or LLM-performed specialization has by default.
+
 - **Subject program ($p$):** The general-purpose program/interpreter being specialized.
 - **Static input ($s$):** Known at specialization time (config, schema, grammar, source program, AST, feature flags, dependency API slice).
 - **Dynamic input ($d$):** Unknown until runtime (request payload, database rows, sensor vector, user actions).
@@ -63,8 +65,8 @@ Classic specialization (`mix` worklist algorithm):
 ### Occurrence Counting & Residual `let_d` (Similix, Ch. 10.3)
 Before unfolding a call `f(e)` where `e` is dynamic:
 - Count how many times parameter `x` can appear in the specialized body of `f`.
-- If `e` is `S`, or `e` is pure AND `x` occurs at most once (`<= 1`) in non-loop residual code, you may unfold (`let_s`).
-- If `x` occurs `> 1` times, OR occurs inside a residual loop, OR `e` may trigger side effects/exceptions/I/O, emit a residual binding (`let_d`): `tmp = e; ... tmp ... tmp ...`.
+- If `e` is `S`, or `e` is pure and `x` occurs at most once (`<= 1`) in non-loop residual code, you may unfold (`let_s`).
+- If `x` occurs `> 1` times, or occurs inside a residual loop, or `e` may trigger side effects/exceptions/I/O, emit a residual binding (`let_d`): `tmp = e; ... tmp ... tmp ...`.
 - **Zero-occurrence warning:** If `x` occurs `0` times in the body, dropping a *side-effecting* argument `e` changes program semantics! Keep `e` evaluated for its effect if impure.
 
 ### Imperative State Separation (C-mix, Ch. 11)

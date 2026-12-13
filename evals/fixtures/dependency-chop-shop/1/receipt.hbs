@@ -1,0 +1,6 @@
+<h1>Invoice {{id}}</h1>
+<p>{{customer}} · issued by {{issuer}}</p>
+<ul>
+{{#each categories}}  <li>{{name}}: {{amount}}</li>
+{{/each}}</ul>
+<p class="total">Total: {{total}} {{currency}}</p>

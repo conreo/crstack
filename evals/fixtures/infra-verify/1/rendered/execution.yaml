@@ -1,0 +1,124 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-router
+  namespace: execution
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: order-router
+  template:
+    metadata:
+      labels:
+        app: order-router
+    spec:
+      priorityClassName: trading-critical
+      containers:
+        - name: order-router
+          image: registry.local/trading/order-router:4.2.0
+          ports:
+            - containerPort: 8443
+          resources:
+            requests: {cpu: 1000m, memory: 4Gi}
+            limits: {memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: risk-engine
+  namespace: execution
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: risk-engine
+  template:
+    metadata:
+      labels:
+        app: risk-engine
+    spec:
+      priorityClassName: trading-critical
+      containers:
+        - name: risk-engine
+          image: registry.local/trading/risk-engine:3.9.1
+          ports:
+            - containerPort: 9000
+          resources:
+            requests: {cpu: 1500m, memory: 8Gi}
+            limits: {memory: 8Gi}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: order-router
+  namespace: execution
+spec:
+  minAvailable: 3
+  selector:
+    matchLabels:
+      app: order-router
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: risk-engine
+  namespace: execution
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: risk-engine
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: execution
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-internal
+  namespace: execution
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector: {}
+  egress:
+    - to:
+        - podSelector: {}
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+      ports:
+        - {protocol: UDP, port: 53}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: router-intake
+  namespace: execution
+spec:
+  podSelector:
+    matchLabels:
+      app: order-router
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: shared}
+          podSelector:
+            matchLabels: {app: signal-relay}
+      ports:
+        - {protocol: TCP, port: 8443}
+  egress:
+    - to:
+        - ipBlock: {cidr: 203.0.113.0/24}
+      ports:
+        - {protocol: TCP, port: 443}

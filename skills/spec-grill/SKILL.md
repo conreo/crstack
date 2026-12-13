@@ -12,8 +12,8 @@ Writing code against an underspecified irreversible contract wastes more time th
 ## 1. Reversibility Triage (Skip Ceremony on Reversible Work)
 
 Classify every open design choice before asking anything:
-- **Two-way doors (decide autonomously, do NOT ask):** Internal module layout, helper signatures, naming, local data structures, reversible implementation details. Pick the cleanest default and state it in the spec.
-- **One-way doors (MUST resolve before coding):** Persistent DB schemas/migrations, public API/wire/CLI contracts, auth/security trust boundaries, billing/money semantics, destructive data flows, or mutually exclusive product behaviors where no cheap experiment settles intent.
+- **Two-way doors (decide autonomously, do not ask):** Internal module layout, helper signatures, naming, local data structures, reversible implementation details. Pick the cleanest default and state it in the spec.
+- **One-way doors (must resolve before coding):** Persistent DB schemas/migrations, public API/wire/CLI contracts, auth/security trust boundaries, billing/money semantics, destructive data flows, or mutually exclusive product behaviors where no cheap experiment settles intent.
 
 If **zero** one-way doors are ambiguous, skip interrogation entirely and proceed directly to implementation.
 

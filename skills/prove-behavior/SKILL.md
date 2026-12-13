@@ -14,7 +14,7 @@ Never declare work done because "it compiles," "looks right," or passes mocked-o
 Build features and bug fixes one **vertical slice** at a time (one failing test → minimal implementation → green → next slice):
 - **Test at real module seams:** Assert observable inputs, outputs, state transitions, and error contracts through the public interface — never private helpers or internal call order. Tests must survive full internal refactors and fail loudly when real behavior breaks.
 - **No horizontal slicing:** Do not dump 20 speculative tests up front before understanding the implementation. Let each green slice inform the next tracer-bullet test.
-- **Autonomous seam selection:** Choose the cleanest public seam from the codebase architecture (`dependency-chop-shop` deep-module vocabulary) and state your seam choices in the report — do NOT block the human to ask permission on reversible internal seams.
+- **Autonomous seam selection:** Choose the cleanest public seam from the codebase architecture (`dependency-chop-shop` deep-module vocabulary) and state your seam choices in the report — do not block the human to ask permission on reversible internal seams.
 - **Kill three test anti-patterns** (see [references/tdd-and-blast-radius.md](references/tdd-and-blast-radius.md)):
   1. *Tautological tests:* recomputing expected values with the same formula as the code under test. Derive expected values from independent literals, specs, or reference oracles.
   2. *Mock drift:* mocking a collaborator with invented behavior the real dependency never produces. Use real local instances, recorded contracts, or contract-verified fakes.
@@ -32,7 +32,7 @@ Listing callers via `grep` is not a blast-radius analysis. Find what breaks *bey
 | **4** | **Executed script/test importing real code that fails loud if wrong** | **Minimum bar for risky changes** |
 | **5** | **Reproduced/verified in the running app / real environment** | **Gold standard for UI/runtime behavior** |
 
-Identify **the one core fact the change is safe because of**, run a Level 4/5 check to prove it (or explicitly label it `UNPROVEN`), and separate **Confirmed Risks** from **Checked & Cleared**.
+Identify **the one core fact the change is safe because of**, run a Level 4/5 check to prove it (or explicitly label it `UNPROVEN`), and separate **Confirmed Risks** from **Checked & Cleared**. Levels 4–5 are *test* evidence (class **E4** in `formal-verify`'s evidence ladder): they show the fact held on the cases run, not for all inputs — report "verified on <cases>" and route to `formal-verify` when it must hold universally.
 
 **Post-Edit Verification Law ($t_{\text{verify}} > t_{\text{edit}}$):** A claim of `FIXED` or `PASS` is valid only when the exact verification command ran *after* the final edit, exited `0` with no hidden skips, and its observed output satisfies the predicate.
 

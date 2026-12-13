@@ -11,16 +11,16 @@ Symptom patching compounds bugs. Treat any failure on pipeline $P = f_k \circ \d
 
 ## Core Invariant
 
-$$\text{NO FIX PROPOSAL BEFORE LOCATING EARLIEST FAILING BOUNDARY } i^*$$
+$$\text{No fix proposal before locating the earliest failing boundary } i^*$$
 
 Find the **earliest index $i^*$** where precondition $\text{pre}_{i^*}(s_{i^*-1})$ holds but postcondition $\text{post}_{i^*}(s_{i^*})$ fails.
 
 ## Fault-Isolation Loop
 
-1. **Deterministic Failing Predicate:** Read the full error/stack trace and recent changes (`git diff`). Construct a minimal reproducible command $T(x) \to \text{FAIL}$. If the failure is non-deterministic, stabilize the trigger or shrink the input via **delta debugging (`ddmin`)** before guessing.
-2. **Boundary Bisection ($O(\log k)$):**
+1. **Deterministic Failing Predicate:** Read the full error/stack trace and recent changes (`git diff`). Construct a minimal reproducible command $T(x) \to \text{FAIL}$. If the failure is non-deterministic, **stabilize the trigger first** (pin seed/clock/ordering, or define $T$ as "fails at least once in $m$ runs" with $m$ chosen for a stated miss probability); only then shrink a large input via **delta debugging (`ddmin`)**, whose 1-minimality guarantee assumes a deterministic test.
+2. **Boundary Bisection ($O(\log k)$ under a deterministic, monotone predicate):**
    - For multi-layer pipelines (CLI/API → service → DB/worker, CI → build → runtime), instrument inputs/outputs $(s_{i-1}, s_i)$ at each seam in **one** diagnostic run to locate $i^*$.
-   - For regressions across history, run `git bisect run <predicate>` to localize the exact breaking commit in $O(\log n)$ steps.
+   - For regressions across history, run `git bisect run <predicate>` to localize the breaking commit in $O(\log n)$ steps. Bisection is correct only if the predicate is deterministic and history has a single good→bad transition; verify the answer by testing the culprit and its parent directly (and reverting it on `HEAD`). With a flaky predicate, repeat each step to a stated confidence or use Bayesian (flake-aware) bisection, and report that confidence.
    - For deep call stacks, trace the corrupt value backward to the first line that constructed or failed to reject it.
 3. **Single-Hypothesis Falsification:** Form one falsifiable hypothesis about $f_{i^*}$, state the predicted observation, and verify it directly. Never bundle speculative edits.
 4. **Origin Repair + Dual-Layer Guard:**
@@ -32,7 +32,7 @@ Find the **earliest index $i^*$** where precondition $\text{pre}_{i^*}(s_{i^*-1}
 ## 3-Attempt Convergence Bound (Stop Gate)
 
 If **3 consecutive hypotheses fail** to clear $T(x)$:
-- **STOP patching locally.** Do not attempt fix #4.
+- **Stop patching locally.** Do not attempt fix #4.
 - State the violated structural or architectural assumption in 3 lines (mismatch between mental model, concurrency model, or interface contract) and escalate or redesign from first principles.
 
 ## Completion Law ($t_{\text{verify}} > t_{\text{edit}}$)

@@ -31,11 +31,11 @@ Select the mode from the user's request or root `AGENTS.md` (default: **`stop`**
    - Specializing static configs/interpreters → `partial-evaluation`
    - Recurring specs/DSLs/prompts or neural weights → `futamura-projections`
    - Concurrency/state-machine/safety-critical invariants → `formal-verify`
-   - Modular product-line SAT, import layering, or SHA-256 provenance → `compose-verify`
-   - Kubernetes/IaC/serverless isolation, N-1 failover, or cost caps → `infra-verify`
-   - ML/quant causality, multiple-testing bounds, CUSUM drift, or LLM fact grounding → `ml-eval-verify`
+   - Modular product-line SAT, import layering, or SHA-256 provenance manifests → `compose-verify`
+   - Kubernetes/IaC/serverless isolation (on an extracted model), N-1 failover, or cost caps → `infra-verify`
+   - ML/quant look-ahead checks, multiple-testing tests, CUSUM drift, or LLM fact grounding → `ml-eval-verify`
 3. **Prove:** Run direct behavioral proofs and blast-radius checks (`prove-behavior`). Never hand back "it compiles" or mocked-only passes.
-4. **Adversarial Review:** Run `adversarial-review` with a different-vendor model when available; resolve all verified `blocker`/`should` findings without scope creep.
+4. **Adversarial Review:** Run `adversarial-review` on the final diff (a separate or different-vendor reviewer is optional — that skill says when one is worth its cost); resolve all verified `blocker`/`should` findings without scope creep.
 5. **Log Decisions (Long / Unattended Runs):** Append one row per meaningful decision, pivot, or gate to `decisions.tsv` using [scripts/log-decision.sh](scripts/log-decision.sh) — see [references/decision-log.md](references/decision-log.md).
 6. **Ship & Watch (If PR Workflow Applies):** Rebase onto fresh base, push, open/update concise PR leading with the problem and proof, then monitor CI & review bots event-driven (zero polling/sleep loops — see [references/pr-and-ci-watching.md](references/pr-and-ci-watching.md)).
 7. **Gate & Hand Off:**
@@ -49,9 +49,9 @@ Keep the handoff scannable in 30 seconds:
 - **Outcome & Links:** PR/branch/commit SHA, mode (`stop` or `send`), final predicate state.
 - **Proof:** Exact commands run and observed results (plus what remains unverified, if anything).
 - **Decisions Made for the Human:** Bullet list of defaults chosen autonomously.
-- **Attention:** Cross-model audit flags (if `decisions.tsv` was kept) or single concrete decision needed if blocked.
+- **Attention:** Audit flags (if `decisions.tsv` was kept) or single concrete decision needed if blocked.
 
-## Red Flags — STOP and Fix
+## Red Flags — Stop and Fix
 
 - Ending a turn while CI/review bots are pending in an unattended PR run → attach the event-driven watcher (`references/pr-and-ci-watching.md`).
 - Polling `gh pr checks` in a `sleep` loop → wastes rate limits; use harness PR watch or a single event-wait script.
@@ -60,6 +60,6 @@ Keep the handoff scannable in 30 seconds:
 
 ## Reference Files
 
-- [references/decision-log.md](references/decision-log.md) — Append-only `decisions.tsv` format, transcript truth audit, and cross-model Attention review.
+- [references/decision-log.md](references/decision-log.md) — Append-only `decisions.tsv` format, transcript truth audit, and Attention review (optional second reader).
 - [references/pr-and-ci-watching.md](references/pr-and-ci-watching.md) — Event-driven PR/CI watching across T3 Code, Claude Code, Antigravity, Pi, and `gh` CLI rate-limit hygiene.
 - [scripts/log-decision.sh](scripts/log-decision.sh) — Safe helper to append sanitized TSV rows with ISO8601 timestamps.
