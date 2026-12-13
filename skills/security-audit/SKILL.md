@@ -31,7 +31,8 @@ Load [references/taint-and-authz-checklist.md](references/taint-and-authz-checkl
 1. **Map Trust Boundaries:** Enumerate all entry points where $\top$ enters (HTTP/RPC, webhooks, CLI/env, uploaded files, DB/LLM outputs) and all high-value sinks/assets.
 2. **Trace Paths ($\top \to S$) & AuthZ Gaps:** Inspect concrete `file:line` call chains — check IDOR (swapping resource IDs across principals), TOCTOU races on balance/quota checks, SSRF redirects, path traversal (`..` / symlinks), and fail-open exception handlers.
 3. **Prove or Drop:** For every candidate vulnerability, execute a minimal **local PoC** (unit test or curl/python script against the real module) showing observed exploit vs. required safe denial. Drop theoretical warnings lacking a reachable path.
-4. **Harden at Origin + Regression Proof:** Fix with the narrowest declassifier or fail-closed predicate, pin with an automated negative test that fails if the vulnerability returns, and verify $t_{\text{verify}} > t_{\text{edit}}$.
+4. **Track Coverage & Disproven Hypotheses (Multi-Turn / Parallel Audits):** Maintain a compact exploration ledger anchored to `file:line` or endpoint (`anchor | hypothesis | PROVED / DISPROVED / BLOCKED | evidence`) so compactions and sibling agents never re-test cleared paths or retry disproven exploits.
+5. **Harden at Origin + Regression Proof:** Fix with the narrowest declassifier or fail-closed predicate, pin with an automated negative test that fails if the vulnerability returns, and verify $t_{\text{verify}} > t_{\text{edit}}$.
 
 ## Output Format
 
