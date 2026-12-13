@@ -1,13 +1,13 @@
 # Adversarial Review Briefs & Ledger Format
 
-## 1. Adversarial Engineering/Bugs Reviewer Brief (Read-Only Subagent)
+## 1. Adversarial Engineering/Bugs Reviewer Brief (Self-Review Checklist, or Prompt for an Optional Read-Only Reviewer)
 
 ```text
 Review only. Do not edit, commit, push, comment on PRs, or spawn subagents.
 Repo: <abs path> | Base: <sha> | Diff: git diff <base> [-- <paths>] + git status --short
 Intent: <1-2 sentences> | Out of scope: <1 sentence> | Existing checks: <summary>
 
-Try to break this change. Report ONLY findings you prove by running real code
+Try to break this change. Report only findings you prove by running real code
 (a scratch repro command or test output) or an airtight file:line contradiction.
 Leave out anything you did not verify, style/naming preferences, hypothetical
 future refactors, and speculative "add a test" asks unless you name the realistic
@@ -30,16 +30,16 @@ R1 [blocker|should|nit] <file>:<line> <claim>
 DROPPED: <count of unverified/style items omitted>
 ```
 
-## 2. Spec / Intent Reviewer Brief (Read-Only Subagent)
+## 2. Spec / Intent Reviewer Brief (Self-Review Checklist, or Prompt for an Optional Read-Only Reviewer)
 
 ```text
 Review only. Do not edit, commit, push, or spawn subagents.
 Repo: <abs path> | Base: <sha> | Diff: git diff <base> [-- <paths>]
 Spec / Originating Request: <pointer or verbatim quote>
 
-Check ONLY alignment against the spec:
+Check only alignment against the spec:
 (a) Requirements requested that are missing or partial.
-(b) Behavior added in the diff that was NOT requested (scope creep).
+(b) Behavior added in the diff that was not requested (scope creep).
 (c) Requirements implemented differently from what the spec states.
 
 Quote the exact spec line and file:line for every finding. Skip style and code quality.

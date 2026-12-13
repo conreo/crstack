@@ -2,7 +2,7 @@
 
 ## 1. Anti-Pollution Writing Rules (for `AGENTS.md` & Skills)
 
-- **Context load vs. cognitive load:** Every word in an always-loaded file (`AGENTS.md`, `CLAUDE.md`, skill `description`) costs tokens and attention on EVERY turn. Move task-specific procedures behind crisp **context pointers** (`skills/<name>/SKILL.md`), and push deep tables/templates into `references/`.
+- **Context load vs. cognitive load:** Every word in an always-loaded file (`AGENTS.md`, `CLAUDE.md`, skill `description`) costs tokens and attention on every turn. Move task-specific procedures behind crisp **context pointers** (`skills/<name>/SKILL.md`), and push deep tables/templates into `references/`.
 - **Single source of truth:** Never copy-paste environment facts (`package.json` scripts, file trees, function signatures) into prose — the environment is the live source of truth; copies become stale sediment.
 - **Positive framing over negation:** Saying "don't write bloated wrappers" activates the concept of bloated wrappers. State the positive target ("put behavior in one deep module behind a minimal seam"); reserve prohibitions strictly for hard guardrails paired with the positive alternative.
 - **Hunt no-ops sentence by sentence:** Delete generic platitudes ("write clean code", "think carefully", "be thorough") that do not change default model behavior.
@@ -14,7 +14,7 @@ When non-trivial prose survives Step 2 (mechanical enforcement) and you want pro
 
 1. **Pick 1–2 realistic repo tasks** with automated probe tests and an objective rubric.
 2. **Pre-register the prune rule** before running (e.g., drop the larger prose set unless its median rubric score beats the smaller set by `>= 2` points with zero probe regressions).
-3. **Run isolated replicates** (ideally 3 per arm) on clean checkouts differing ONLY in the text under test:
+3. **Run isolated replicates** (ideally 3 per arm) on clean checkouts differing only in the text under test:
    - **Arm A:** Full current instructions + skills.
    - **Arm B:** Domain-only / trimmed instructions.
    - **Arm C:** Minimal root instructions only (zero extra prose/skills).

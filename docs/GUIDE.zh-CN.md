@@ -88,7 +88,7 @@ Claude Code、Antigravity、Pi、Codex 在启动时只会把每个 Skill 的 `na
 
 1. `autopilot` 定好可检验的完成谓词并切出特性分支。
 2. `causal-debug` 先二分定位最早失效边界 $i^*$ 与根因，再由 `prove-behavior` 在真实接口落地回归测试（红 → 绿）并做第 4/5 级实证（$t_{\text{verify}} > t_{\text{edit}}$）。
-3. `adversarial-review` 派冷启动双轴审查员（优先不同厂商模型），只修有运行证据的真实问题。
+3. `adversarial-review` 按双轴分别审查（可选：交给独立的冷启动审查员，优先不同厂商模型），只修有运行证据的真实问题。
 4. `autopilot` 提 PR、事件驱动盯 CI、把关键拐点写入 `decisions.tsv`，门禁全绿后停止监听并交回 30 秒掌舵报告。
 
 ### 切换到自动合入（`send` 模式）

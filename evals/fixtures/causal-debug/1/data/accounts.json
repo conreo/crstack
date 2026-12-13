@@ -1,0 +1,8 @@
+{
+  "u-1042": {"plan": "pro", "region": "eu"},
+  "u-1310": {"plan": "free", "region": "us"},
+  "u-1977": {"plan": "pro", "region": "us"},
+  "u-2077": {"plan": "team", "region": "eu"},
+  "u-2101": {"plan": "pro", "region": "apac"},
+  "u-3350": {"plan": "team", "region": "us"}
+}

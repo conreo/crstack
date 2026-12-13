@@ -1,0 +1,15 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Tom=C3=A1s=20Vidal?= <tomas@queue.example>
+Date: Wed, 18 Nov 2026 16:55:00 +0000
+Subject: [PATCH] reject a non-positive lease_ttl
+
+
+diff --git a/jobqueue.py b/jobqueue.py
+index 62fb453..f8885e2 100644
+--- a/jobqueue.py
++++ b/jobqueue.py
+@@ -27,2 +27,4 @@ class JobQueue:
+     def __init__(self, job_ids, lease_ttl=2):
++        if lease_ttl <= 0:
++            raise ValueError("lease_ttl must be positive")
+         self.jobs = {job_id: Job(job_id) for job_id in job_ids}

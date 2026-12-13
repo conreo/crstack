@@ -1,0 +1,16 @@
+{
+  "positions": {
+    "BTC-USD": 1.15,
+    "ETH-USD": 2.5,
+    "SOL-USD": 100.0
+  },
+  "cash": -95566.12,
+  "market_value": {
+    "BTC-USD": 73600.0,
+    "ETH-USD": 7750.0,
+    "SOL-USD": 14500.0
+  },
+  "equity": 283.88,
+  "currency": "USD",
+  "fills": 7
+}

@@ -1,0 +1,7 @@
+{
+  "stream": "exec_slippage_residual_bps",
+  "window": "2024-03-01/2024-05-31",
+  "n": 23040,
+  "mean_bps": 0.12,
+  "std_bps": 4.0
+}

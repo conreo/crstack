@@ -1,0 +1,26 @@
+{
+  "product": "storefront-starter",
+  "budget_kb": 150,
+  "shell_kb": 34,
+  "modules": {
+    "nav-basic":      {"size_kb": 6,  "requires": [],                              "conflicts": ["nav-mega"]},
+    "nav-mega":       {"size_kb": 14, "requires": ["icons"],                       "conflicts": ["nav-basic"]},
+    "icons":          {"size_kb": 8,  "requires": [],                              "conflicts": []},
+    "gallery":        {"size_kb": 18, "requires": ["lightbox"],                    "conflicts": []},
+    "lightbox":       {"size_kb": 11, "requires": [],                              "conflicts": []},
+    "forms":          {"size_kb": 12, "requires": [],                              "conflicts": []},
+    "calendar":       {"size_kb": 16, "requires": [],                              "conflicts": []},
+    "booking":        {"size_kb": 24, "requires": ["forms", "calendar"],           "conflicts": []},
+    "consent":        {"size_kb": 7,  "requires": [],                              "conflicts": []},
+    "analytics":      {"size_kb": 9,  "requires": ["consent"],                     "conflicts": []},
+    "payments":       {"size_kb": 22, "requires": ["consent"],                     "conflicts": []},
+    "store-lite":     {"size_kb": 28, "requires": ["forms", "payments"],           "conflicts": []},
+    "inventory":      {"size_kb": 10, "requires": [],                              "conflicts": []},
+    "store-pro":      {"size_kb": 37, "requires": ["store-lite", "inventory"],     "conflicts": []},
+    "static-export":  {"size_kb": 4,  "requires": [],                              "conflicts": ["realtime", "booking"]},
+    "realtime":       {"size_kb": 15, "requires": [],                              "conflicts": []},
+    "seo-schema":     {"size_kb": 5,  "requires": ["static-export"],               "conflicts": []},
+    "live-chat":      {"size_kb": 19, "requires": ["realtime", "consent"],         "conflicts": []},
+    "reviews-widget": {"size_kb": 13, "requires": ["seo-schema", "live-chat"],     "conflicts": []}
+  }
+}

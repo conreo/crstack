@@ -1,0 +1,20 @@
+$ ./run_tests.sh        # Yuki's laptop, Asia/Tokyo
+F....
+======================================================================
+FAIL: test_created_day (test_ids.IdTest.test_created_day)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yuki/tasksync/tests/test_ids.py", line 12, in test_created_day
+    self.assertEqual(created_day(new_id(late_evening, 0)), "2026-11-08")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '2026-11-09' != '2026-11-08'
+- 2026-11-09
+?          ^
++ 2026-11-08
+?          ^
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+FAILED (failures=1)

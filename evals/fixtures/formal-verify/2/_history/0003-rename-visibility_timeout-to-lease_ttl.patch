@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Tom=C3=A1s=20Vidal?= <tomas@queue.example>
+Date: Mon, 19 Oct 2026 09:05:00 +0000
+Subject: [PATCH] rename visibility_timeout to lease_ttl
+
+
+diff --git a/jobqueue.py b/jobqueue.py
+index 6edebe2..81e1035 100644
+--- a/jobqueue.py
++++ b/jobqueue.py
+@@ -1,4 +1,4 @@
+-"""In-memory job queue with visibility timeouts.
++"""In-memory job queue with claim leases.
+ 
+-A worker claims a ready job for `visibility_timeout` ticks, does the work and
++A worker claims a ready job for `lease_ttl` ticks, does the work and
+ completes it. A claim that is not completed in time is handed back to the
+@@ -26,5 +26,5 @@ class Job:
+ class JobQueue:
+-    def __init__(self, job_ids, visibility_timeout=2):
++    def __init__(self, job_ids, lease_ttl=2):
+         self.jobs = {job_id: Job(job_id) for job_id in job_ids}
+-        self.visibility_timeout = visibility_timeout
++        self.lease_ttl = lease_ttl
+         self.completed = []     # one entry per successful complete()
+@@ -37,3 +37,3 @@ class JobQueue:
+                 job.token += 1
+-                job.expires = now + self.visibility_timeout
++                job.expires = now + self.lease_ttl
+                 return job.job_id, job.token
+diff --git a/test_jobqueue.py b/test_jobqueue.py
+index 46570f6..f550e47 100644
+--- a/test_jobqueue.py
++++ b/test_jobqueue.py
+@@ -14,3 +14,3 @@ def test_claim_then_complete():
+ def test_expired_claim_is_requeued_and_old_token_is_dead():
+-    q = JobQueue(["j1"], visibility_timeout=2)
++    q = JobQueue(["j1"], lease_ttl=2)
+     job_id, old = q.claim("w1", now=0)

@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Tom=C3=A1s=20Vidal?= <tomas@queue.example>
+Date: Tue, 27 Oct 2026 13:40:00 +0000
+Subject: [PATCH] heartbeat(): let long-running jobs extend their claim
+
+
+diff --git a/jobqueue.py b/jobqueue.py
+index 81e1035..9be21e6 100644
+--- a/jobqueue.py
++++ b/jobqueue.py
+@@ -50,2 +50,10 @@ class JobQueue:
+ 
++    def heartbeat(self, job_id, worker, token, now):
++        """Extend a live claim by another lease_ttl. False if the claim is gone or has run out."""
++        job = self.jobs[job_id]
++        if job.state != CLAIMED or job.owner != worker or job.token != token or job.expires <= now:
++            return False
++        job.expires = now + self.lease_ttl
++        return True
++
+     def reap(self, now):
+diff --git a/test_jobqueue.py b/test_jobqueue.py
+index f550e47..b74b815 100644
+--- a/test_jobqueue.py
++++ b/test_jobqueue.py
+@@ -24,2 +24,11 @@ def test_expired_claim_is_requeued_and_old_token_is_dead():
+ 
++def test_heartbeat_extends_a_live_claim_only():
++    q = JobQueue(["j1"], lease_ttl=2)
++    job_id, token = q.claim("w1", now=0)
++    assert q.heartbeat(job_id, "w1", token, now=1) is True
++    assert q.reap(now=2) == []
++    assert q.heartbeat(job_id, "w1", token, now=3) is False
++    assert q.reap(now=3) == ["j1"]
++
++
+ if __name__ == "__main__":

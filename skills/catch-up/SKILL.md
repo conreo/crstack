@@ -27,7 +27,7 @@ Decide **DROP** only when evidence is clear; choose **CONTINUE** whenever the wo
 
 ## Step 2B: CONTINUE (Modernize or Takeover)
 
-1. **Conceptual conflict check:** Inspect base-branch commits touching related files/APIs since divergence. A clean `git rebase` does NOT prove the design still fits current invariants. If the design is obsolete, state the smallest credible rewrite instead of pushing stale code.
+1. **Conceptual conflict check:** Inspect base-branch commits touching related files/APIs since divergence. A clean `git rebase` does not prove the design still fits current invariants. If the design is obsolete, state the smallest credible rewrite instead of pushing stale code.
 2. **Preserve contributor credit (Takeover):**
    - Never defend an inherited implementation just because another agent or person wrote it — simplify or rework what the goal needs.
    - Preserve Git commit authorship and existing `Co-authored-by` trailers; link and credit the original PR/author using verified identities (never guessed emails).

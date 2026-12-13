@@ -1,0 +1,4 @@
+Billing terms (summary)
+
+Invoices are due 30 days from the issue date. Annual plans renew automatically
+unless cancelled 14 days before the renewal date.

@@ -21,13 +21,13 @@ ts	phase	decision	why	evidence	result
 2. **Log inflection points, not noise:** Record forks chosen, verified units, pivots/reverts, blockers, and gate outcomes. Skip trivial edits.
 3. **Use the sanitizer script:** Run `scripts/log-decision.sh <logfile> <phase> <decision> <why> <evidence> <result>` to strip tabs/newlines and neutralize spreadsheet formula prefixes (`=`, `+`, `-`, `@`).
 
-## Pre-Handoff Truth & Cross-Model Audit
+## Pre-Handoff Truth Audit & Optional Second Read
 
 Before handing back a long unattended run:
 1. **Self-audit against actual commands/transcript:** Confirm every logged row maps to a real action, every evidence pointer resolves, and no abandoned pivot was omitted. Append superseding rows for any discrepancy.
-2. **Cross-model Attention pass (when another vendor's model is available):** Have a fresh read-only subagent on a different vendor's model scan `decisions.tsv` + diff for weak evidence, skipped verification, or risky assumptions. End your report with:
+2. **Attention pass:** Scan `decisions.tsv` + diff yourself for weak evidence, skipped verification, or risky assumptions. For a long or high-risk run you may instead hand that scan to a fresh read-only reviewer (a different vendor's model if one is available) — optional, never a precondition for handing back. End your report with:
    ```markdown
    ### Attention
-   reviewed by <model>
+   reviewed by <self | model>
    - <flag pointing to specific row/file, or "No flags">
    ```

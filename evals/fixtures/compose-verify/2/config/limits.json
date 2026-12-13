@@ -1,0 +1,5 @@
+{
+  "max_order_notional": 25000,
+  "allowed_symbols": ["BTC-USD", "ETH-USD", "SOL-USD"],
+  "report_currency": "USD"
+}

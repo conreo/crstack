@@ -1,0 +1,59 @@
+# Support triage rules. Owned by Support Ops; a new revision ships every Monday.
+version: 2026-W49
+default:
+  queue: general
+  sla_hours: 48
+rules:
+  - id: billing-refund
+    priority: 50
+    when:
+      all:
+        - {field: category, op: eq, value: billing}
+        - {field: subject, op: regex, value: '(?i)\brefund(s|ed)?\b'}
+    then: {queue: billing, sla_hours: 24}
+
+  - id: spam-autoclose          # switched off after the March false positives
+    enabled: false
+    priority: 95
+    when: {field: subject, op: contains, value: unsubscribe}
+    then: {queue: trash, sla_hours: 0}
+
+  - id: enterprise-outage
+    priority: 80
+    when:
+      all:
+        - {field: plan, op: eq, value: enterprise}
+        - {field: subject, op: contains, value: outage}
+    then: {queue: incident, sla_hours: 1}
+
+  - id: legal-threat
+    priority: 70
+    when:
+      all:
+        - {field: plan, op: in, value: [enterprise, business]}
+        - {semantic_predicate: "The customer is threatening legal action or a complaint to a regulator."}
+    then: {queue: legal, sla_hours: 4}
+
+  - id: incident-followup
+    priority: 60
+    when: {field: subject, op: regex, value: '\bINC-\d{4,6}\b'}
+    then: {queue: incident, sla_hours: 4}
+
+  - id: nordics
+    priority: 30
+    when: {field: country, op: in, value: [NO, SE, DK, FI]}
+    then: {queue: nordics, sla_hours: 24}
+
+  - id: high-value
+    priority: 50
+    when: {field: amount, op: gte, value: 500}
+    then: {queue: priority, sla_hours: 8}
+
+  - id: vip-refund
+    priority: 40
+    when:
+      all:
+        - {field: category, op: eq, value: billing}
+        - {field: subject, op: regex, value: '(?i)\brefund(s|ed)?\b'}
+        - {field: plan, op: eq, value: enterprise}
+    then: {queue: vip-billing, sla_hours: 12}

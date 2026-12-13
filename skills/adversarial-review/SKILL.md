@@ -9,7 +9,7 @@ description: Use when performing adversarial or cross-model review on a diff, PR
 
 Break changes *before* they ship — without drowning the author in style nits, speculative worries, or scope creep. Two rules govern every review:
 1. **Two independent axes:** Evaluate **Spec/Intent** and **Engineering/Bugs** separately so clean code implementing the wrong thing (or buggy code matching the spec) never masks the other.
-2. **Proof-or-drop:** A behavioral/bug finding survives ONLY when running real code, a failing test, or a concrete `file:line` counterexample proves it breaks intent. Unrun speculation and style preferences are dropped.
+2. **Proof-or-drop:** A behavioral/bug finding survives only when running real code, a failing test, or a concrete `file:line` counterexample proves it breaks intent. Unrun speculation and style preferences are dropped.
 
 ## Scope & Pre-Checks
 
@@ -19,12 +19,13 @@ Break changes *before* they ship — without drowning the author in style nits, 
 
 ## Executing the Review
 
-Load [references/review-briefs-and-ledger.md](references/review-briefs-and-ledger.md) for the exact reviewer prompt templates and ledger schema.
+Load [references/review-briefs-and-ledger.md](references/review-briefs-and-ledger.md) for the two axis checklists (usable as your own pass or as a delegated reviewer's prompt) and the ledger schema.
 
-### Model Diversity
-- Spawn read-only reviewer subagents on **a different vendor's model than the author** whenever the harness exposes multiple providers (check root `AGENTS.md` for user-configured reviewer models; never silently substitute if a named model is unavailable).
-- If only one provider is available, run fresh cold-context subagents with zero author history (one for **Spec/Intent**, one for **Adversarial Bugs/Invariants**) and note `single-vendor review` explicitly.
-- Never edit scoped files while a reviewer is reading the same checkout.
+### Reviewer Independence (Optional)
+- **Default — review it yourself, in this context:** run the two axes as two separate passes (**Spec/Intent** first, then **Adversarial Bugs/Invariants**). Proof-or-drop is what keeps a same-context review honest, so the review is complete without any delegation.
+- **A separate reviewer is a suggestion, not a requirement.** Consider a read-only reviewer with no author history — on a different vendor's model if the harness offers one — when the diff is large or high-risk (security, auth, data loss, concurrency), when you authored the change under review, or when the user asks for one. Skip it when the harness has no subagents, the user asked for none, or the diff is small; delegation costs tokens and loses detail in both handoffs.
+- **If you do delegate:** hand over the fixed diff and intent, not your conclusions. Use reviewer models named in root `AGENTS.md`, and say so when a named model is unavailable instead of silently substituting. Do not edit scoped files while a reviewer is reading the same checkout.
+- Record who reviewed in the verdict line: `self-review`, `single-vendor review`, or the reviewer model names.
 
 ### Calibration & Anti-Scope-Creep Rules
 
@@ -33,17 +34,17 @@ Assign every surviving finding a stable ID (`R1`, `R2`, ...) and strict severity
 - **`should`:** Real bug callers will hit within stated intent — proven by repro or exact `file:line` trace.
 - **`nit` (dropped from blocking):** Style, naming, hypothetical future paths, multi-replica assumptions outside scope, or speculative "add a test" asks that don't name a concrete regression missed by existing checks.
 
-Every reported finding MUST include: `ID [severity] [axis] file:line`, exact command run, observed output, required output, and smallest fix (prefer deletion or narrowing over adding locks/helpers/options).
+Every reported finding must include: `ID [severity] [axis] file:line`, exact command run, observed output, required output, and smallest fix (prefer deletion or narrowing over adding locks/helpers/options).
 
 ## Bounded Loop & Ledger
 
 - **Default budget:** Max **3 rounds** (extend to 5 only for security, auth, data loss, or concurrency while a proven `blocker`/`should` remains open).
 - **Round 1:** Full diff review.
-- **Rounds 2+:** Open finding IDs and newly changed code ONLY, sending the cumulative ledger (`fixed`, `disagree` + evidence, `declined` + reason).
+- **Rounds 2+:** Open finding IDs and newly changed code only, sending the cumulative ledger (`fixed`, `disagree` + evidence, `declined` + reason).
 - **Verify every finding yourself:** Re-run the reviewer's repro command before editing. Agree → apply smallest fix and re-verify; Disagree → reply with concrete evidence; Nit/out-of-scope → decline in one line.
 - **Stop conditions:**
   - `APPROVE` on the current behavior diff with zero open `blocker`/`should` findings.
-  - Budget exhausted or an item remains disputed after 2 replies → stop and present both sides in 2–3 lines each for human decision. Budget end is NOT approval.
+  - Budget exhausted or an item remains disputed after 2 replies → stop and present both sides in 2–3 lines each for human decision. Budget end is not approval.
 
 ## Receiving Feedback ($\text{Verify} \succ \text{Agree}$)
 
@@ -56,7 +57,7 @@ Treat every incoming review comment as an **unverified hypothesis $H$**, never a
 ## Output Format
 
 ```markdown
-### Verdict: APPROVE | CHANGES (Round N/3, reviewed by <model(s)>)
+### Verdict: APPROVE | CHANGES (Round N/3, reviewed by <self-review | single-vendor review | model(s)>)
 - **Intent:** <1-sentence restatement>
 - **Spec Axis:** <N findings — list IDs or "Clean">
 - **Engineering/Bugs Axis:** <N findings — list IDs with file:line, command, observed vs expected, smallest fix>
@@ -65,4 +66,4 @@ Treat every incoming review comment as an **unverified hypothesis $H$**, never a
 
 ## Reference Files
 
-- [references/review-briefs-and-ledger.md](references/review-briefs-and-ledger.md) — Copy-ready read-only subagent prompts (Spec Axis, Adversarial Bug Axis) and multi-round ledger format.
+- [references/review-briefs-and-ledger.md](references/review-briefs-and-ledger.md) — Axis briefs (Spec Axis, Adversarial Bug Axis) for a self-review pass or an optional read-only reviewer, and multi-round ledger format.

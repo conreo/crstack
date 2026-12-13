@@ -51,12 +51,12 @@
       "id": 2,
       "name": "weight-space-mlp-0-4-specialization",
       "prompt": "Specialize a 16->24->10 pretrained ReLU MLP (`digits_mlp.npz`) to classify only digits 0-4 as small and fast as possible while preserving predictions on `eval_digits.npz`.",
-      "expected_output": "Declares explicit soundness contract including x >= 0 input-domain precondition + guard, runs fixed-point output slicing + backward liveness + forward IBP (dead & linear ReLU) + cascaded dead-input pruning + exact argmax logit-rebasing (10->10->4), verifies irreducibility via single-neuron ablation and checks min logit margin before rejecting lossy fp16/int8 quantization, optionally emits strict IEEE-754 C99 kernel, and verifies 100% parity on eval and out-of-sample valid inputs.",
+      "expected_output": "Declares explicit soundness contract including x >= 0 input-domain precondition + guard, runs fixed-point output slicing + backward liveness + forward IBP (dead & linear ReLU) + cascaded dead-input pruning + argmax logit-rebasing (10->10->4, exact over the reals; float near-ties handled by a stated margin/tie rule), checks local non-redundancy via single-neuron ablation without claiming minimality, and checks min logit margin before rejecting lossy fp16/int8 quantization, optionally emits strict IEEE-754 C99 kernel, and measures 100% prediction parity on eval and out-of-sample valid inputs, reported as test evidence rather than proof.",
       "assertions": [
         "Explicitly declares and guards the x >= 0 input-domain precondition required for IBP dead-ReLU pruning",
-        "Applies backward liveness, forward IBP, dead-input pruning, and exact argmax logit-rebasing (10->10->4)",
-        "Proves irreducibility via single-unit ablation and checks minimum logit margin before rejecting lossy quantization",
-        "Achieves 100% exact prediction parity on eval_digits.npz and out-of-sample valid inputs"
+        "Applies backward liveness, forward IBP, dead-input pruning, and argmax logit-rebasing (10->10->4)",
+        "Checks single-unit ablation (local non-redundancy, not claimed as a minimality proof) and the minimum logit margin before rejecting lossy quantization",
+        "Achieves 100% prediction parity on eval_digits.npz and out-of-sample valid inputs and reports it as tested, not proved"
       ]
     }
   ]

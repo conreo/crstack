@@ -1,0 +1,18 @@
+{
+  "client_id": "harbor-bakery",
+  "verified_at": "2024-05-28",
+  "verified_by": "onboarding call + signed intake form",
+  "business_name": "Harbor Street Bakery",
+  "phone": "+1 207 555 0147",
+  "email": "orders@harborstreetbakery.example",
+  "address": {"street": "18 Harbor Street", "city": "Portland", "region": "ME", "postal_code": "04101"},
+  "hours": {"tue-fri": "07:00-15:00", "sat-sun": "08:00-14:00", "mon": "closed"},
+  "menu": [
+    {"item": "Sourdough loaf", "price": 8.50},
+    {"item": "Butter croissant", "price": 4.25},
+    {"item": "Cinnamon roll", "price": 5.00},
+    {"item": "Drip coffee", "price": 3.00},
+    {"item": "Celebration cake, 8 inch", "price": 48.00}
+  ],
+  "delivery": {"fee": 6.00, "free_over": 40.00, "radius_miles": 5}
+}

@@ -1,0 +1,130 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Priya Raman <priya@queue.example>
+Date: Tue, 6 Oct 2026 15:30:00 +0000
+Subject: [PATCH] verify: exhaustive check of at-most-once completion
+
+
+diff --git a/verify/CHECK.md b/verify/CHECK.md
+new file mode 100644
+index 0000000..f5634ff
+--- /dev/null
++++ b/verify/CHECK.md
+@@ -0,0 +1,19 @@
++---
++name: jobqueue-at-most-once
++invariant: complete() returns True at most once per job id
++covered:
++  - jobqueue.py:JobQueue.claim
++  - jobqueue.py:JobQueue.complete
++  - jobqueue.py:JobQueue.reap
++rerun: python3 verify/model_check.py && python3 verify/model_check.py --self-test
++bounds: 2 workers, 2 jobs, clock 0..6, visibility timeout 2
++sync_commit: @SYNC@
++---
++
++# Job queue: at-most-once completion
++
++`verify/model_check.py` explores every interleaving of two workers, the reaper
++and the clock, and fails if any job is completed twice. Its transition function
++is a hand transcription of the covered methods as they stood at `sync_commit`;
++it does not import `jobqueue.py`. Not covered: more than two workers or jobs,
++clock values past 6, process crashes, storage other than the in-memory dict.
+diff --git a/verify/model_check.py b/verify/model_check.py
+new file mode 100644
+index 0000000..cec0e1e
+--- /dev/null
++++ b/verify/model_check.py
+@@ -0,0 +1,93 @@
++"""Exhaustive check of the job queue's at-most-once completion invariant.
++
++Explores every interleaving of two workers, the reaper and the clock over a
++model of JobQueue; fails on the first state where a job was completed twice.
++
++    python3 verify/model_check.py              # check the model
++    python3 verify/model_check.py --self-test  # the check must catch a seeded bug
++"""
++import sys
++from collections import deque
++
++WORKERS = ("w1", "w2")
++JOBS = 2
++MAX_NOW = 6
++TIMEOUT = 2
++READY, CLAIMED, DONE = "ready", "claimed", "done"
++
++# state = (now, jobs, held, completions)
++#   jobs[i]        = (state, owner, token, expires)
++#   held[w]        = (job index, token) the worker last claimed and has not yet tried to complete
++#   completions[i] = number of successful completions of job i
++
++
++def initial():
++    return (0, ((READY, None, 0, 0),) * JOBS, (None,) * len(WORKERS), (0,) * JOBS)
++
++
++def put(seq, i, value):
++    return seq[:i] + (value,) + seq[i + 1:]
++
++
++def successors(s, check_claim_in_complete=True):
++    now, jobs, held, completions = s
++    if now < MAX_NOW:
++        yield "tick", (now + 1, jobs, held, completions)
++
++    # JobQueue.reap
++    reaped = tuple((READY, None, tok, exp) if st == CLAIMED and exp <= now else (st, own, tok, exp)
++                   for st, own, tok, exp in jobs)
++    if reaped != jobs:
++        yield "reap", (now, reaped, held, completions)
++
++    for w, name in enumerate(WORKERS):
++        if held[w] is None:
++            # JobQueue.claim: first ready job
++            for i, (st, own, tok, exp) in enumerate(jobs):
++                if st == READY:
++                    job = (CLAIMED, name, tok + 1, now + TIMEOUT)
++                    yield f"{name} claims j{i}", (now, put(jobs, i, job), put(held, w, (i, tok + 1)), completions)
++                    break
++        else:
++            # JobQueue.complete with the token the worker was given
++            i, token = held[w]
++            st, own, tok, exp = jobs[i]
++            ok = (st == CLAIMED and own == name and tok == token) if check_claim_in_complete else st != READY
++            if ok:
++                yield f"{name} completes j{i}", (now, put(jobs, i, (DONE, own, tok, exp)), put(held, w, None),
++                                                 put(completions, i, completions[i] + 1))
++            else:
++                yield f"{name} fails to complete j{i}", (now, jobs, put(held, w, None), completions)
++
++
++def check(**model_options):
++    start = initial()
++    parent = {start: None}
++    queue = deque([start])
++    while queue:
++        s = queue.popleft()
++        if max(s[3]) > 1:
++            trace = []
++            while parent[s] is not None:
++                s, label = parent[s]
++                trace.append(label)
++            return len(parent), trace[::-1]
++        for label, nxt in successors(s, **model_options):
++            if nxt not in parent:
++                parent[nxt] = (s, label)
++                queue.append(nxt)
++    return len(parent), None
++
++
++if __name__ == "__main__":
++    self_test = "--self-test" in sys.argv
++    states, trace = check(check_claim_in_complete=not self_test)
++    if self_test:
++        if trace is None:
++            sys.exit("SELF-TEST FAILED: seeded bug was not detected")
++        print(f"self-test ok: seeded bug caught in {len(trace)} steps: " + " -> ".join(trace))
++    elif trace is not None:
++        sys.exit("VIOLATION (job completed twice): " + " -> ".join(trace))
++    else:
++        print(f"OK: at-most-once completion holds in all {states} reachable states "
++              f"({len(WORKERS)} workers, {JOBS} jobs, clock 0..{MAX_NOW}, timeout {TIMEOUT})")

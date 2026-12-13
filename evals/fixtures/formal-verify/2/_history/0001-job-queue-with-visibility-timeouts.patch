@@ -1,0 +1,106 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Priya Raman <priya@queue.example>
+Date: Mon, 5 Oct 2026 10:00:00 +0000
+Subject: [PATCH] job queue with visibility timeouts
+
+
+diff --git a/jobqueue.py b/jobqueue.py
+new file mode 100644
+index 0000000..6edebe2
+--- /dev/null
++++ b/jobqueue.py
+@@ -0,0 +1,58 @@
++"""In-memory job queue with visibility timeouts.
++
++A worker claims a ready job for `visibility_timeout` ticks, does the work and
++completes it. A claim that is not completed in time is handed back to the
++queue by reap(), which the scheduler calls periodically.
++
++Every successful complete() releases the job's result downstream, so the queue
++guarantees:
++
++    at-most-once completion: complete() returns True at most once per job id.
++"""
++from dataclasses import dataclass
++
++READY, CLAIMED, DONE = "ready", "claimed", "done"
++
++
++@dataclass
++class Job:
++    job_id: str
++    state: str = READY
++    owner: str | None = None
++    token: int = 0          # bumped on every claim; a completion must present it
++    expires: int = 0
++
++
++class JobQueue:
++    def __init__(self, job_ids, visibility_timeout=2):
++        self.jobs = {job_id: Job(job_id) for job_id in job_ids}
++        self.visibility_timeout = visibility_timeout
++        self.completed = []     # one entry per successful complete()
++
++    def claim(self, worker, now):
++        """Claim the first ready job. Returns (job_id, token) or None."""
++        for job in self.jobs.values():
++            if job.state == READY:
++                job.state, job.owner = CLAIMED, worker
++                job.token += 1
++                job.expires = now + self.visibility_timeout
++                return job.job_id, job.token
++        return None
++
++    def complete(self, job_id, worker, token):
++        """Finish a claimed job. False if the caller no longer holds this claim."""
++        job = self.jobs[job_id]
++        if job.state != CLAIMED or job.owner != worker or job.token != token:
++            return False
++        job.state = DONE
++        self.completed.append(job_id)
++        return True
++
++    def reap(self, now):
++        """Hand expired claims back to the queue. Returns the job ids requeued."""
++        requeued = []
++        for job in self.jobs.values():
++            if job.state == CLAIMED and job.expires <= now:
++                job.state, job.owner = READY, None
++                requeued.append(job.job_id)
++        return requeued
+diff --git a/test_jobqueue.py b/test_jobqueue.py
+new file mode 100644
+index 0000000..46570f6
+--- /dev/null
++++ b/test_jobqueue.py
+@@ -0,0 +1,30 @@
++"""Run: python3 test_jobqueue.py"""
++from jobqueue import JobQueue
++
++
++def test_claim_then_complete():
++    q = JobQueue(["j1"])
++    job_id, token = q.claim("w1", now=0)
++    assert q.complete(job_id, "w2", token) is False        # not the owner
++    assert q.complete(job_id, "w1", token) is True
++    assert q.claim("w2", now=1) is None
++    assert q.completed == ["j1"]
++
++
++def test_expired_claim_is_requeued_and_old_token_is_dead():
++    q = JobQueue(["j1"], visibility_timeout=2)
++    job_id, old = q.claim("w1", now=0)
++    assert q.reap(now=1) == []
++    assert q.reap(now=2) == ["j1"]
++    _, new = q.claim("w2", now=2)
++    assert q.complete(job_id, "w1", old) is False
++    assert q.complete(job_id, "w2", new) is True
++    assert q.completed == ["j1"]
++
++
++if __name__ == "__main__":
++    tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]
++    for name, fn in tests:
++        fn()
++        print("ok  ", name)
++    print(f"{len(tests)} passed")

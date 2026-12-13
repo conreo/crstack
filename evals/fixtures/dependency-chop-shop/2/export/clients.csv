@@ -1,0 +1,5 @@
+client_id,name,email,hourly_rate,currency,vat_rate,address
+C1,"Brightwater Analytics, Inc.",ap@brightwater.example,150.00,USD,0,"500 Harbor Blvd, Suite 12, Oakland CA"
+C2,Müller & Söhne GmbH,buchhaltung@mueller-soehne.example,110.10,EUR,19,"Lindenstraße 4, 20099 Hamburg"
+C3,O'Neill <Design> Studio,accounts@oneill.example,95.50,GBP,20,"7 Canal Row, Manchester"
+C4,"Atelier ""Nord""",hello@ateliernord.example,87.25,EUR,0,"Skolegade 9, 8000 Aarhus"

@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: List
+items:
+  - apiVersion: v1
+    kind: Node
+    metadata:
+      name: k3s-a
+      labels:
+        kubernetes.io/hostname: k3s-a
+        node-role.kubernetes.io/control-plane: "true"
+    spec: {}
+    status:
+      allocatable: {cpu: "4", memory: 16265436Ki, pods: "110"}
+      capacity: {cpu: "4", memory: 16367836Ki, pods: "110"}
+      conditions:
+        - {type: Ready, status: "True"}
+  - apiVersion: v1
+    kind: Node
+    metadata:
+      name: k3s-b
+      labels:
+        kubernetes.io/hostname: k3s-b
+        node-role.kubernetes.io/control-plane: "true"
+    spec: {}
+    status:
+      allocatable: {cpu: "4", memory: 16265436Ki, pods: "110"}
+      capacity: {cpu: "4", memory: 16367836Ki, pods: "110"}
+      conditions:
+        - {type: Ready, status: "True"}
+  - apiVersion: v1
+    kind: Node
+    metadata:
+      name: k3s-c
+      labels:
+        kubernetes.io/hostname: k3s-c
+        node-role.kubernetes.io/control-plane: "true"
+    spec: {}
+    status:
+      allocatable: {cpu: "8", memory: 32779820Ki, pods: "110"}
+      capacity: {cpu: "8", memory: 32882220Ki, pods: "110"}
+      conditions:
+        - {type: Ready, status: "True"}

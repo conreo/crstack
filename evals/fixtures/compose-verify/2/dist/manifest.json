@@ -1,0 +1,7 @@
+{
+  "artifact": "dist/daily_report.json",
+  "artifact_sha256": "c5a2ffda1f6d5310050497947fadb7965a103ecdbba7f23437a05e7b49f6421d",
+  "config_sha256": "39fa8260fde73df36a7082604ae04283409f101351fca7bb17c1b62311068087",
+  "builder": "tools/build_report.py",
+  "built_at": "2024-05-06T21:05:11Z"
+}

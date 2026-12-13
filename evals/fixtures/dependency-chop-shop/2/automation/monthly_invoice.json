@@ -1,0 +1,21 @@
+{
+  "name": "Monthly consulting invoices",
+  "exported": "2026-12-03",
+  "trigger": {"type": "schedule", "cron": "0 7 1 * *", "timezone": "Europe/Berlin"},
+  "steps": [
+    {"id": "rows", "app": "sheets", "action": "get_rows", "sheet": "Hours",
+     "filter": "billable = 'yes' AND date within previous calendar month"},
+    {"id": "dedupe", "app": "formatter", "action": "unique_by", "key": "entry_id",
+     "note": "the time-entry form webhook sometimes delivers the same row twice"},
+    {"id": "amount", "app": "formatter", "action": "formula", "per": "row",
+     "expr": "ROUND(hours * client.hourly_rate, 2)"},
+    {"id": "group", "app": "formatter", "action": "group_by", "key": "client_id",
+     "aggregate": {"hours": "SUM(hours)", "subtotal": "SUM(amount)"}},
+    {"id": "vat", "app": "formatter", "action": "formula", "per": "group",
+     "expr": "ROUND(subtotal * client.vat_rate / 100, 2)"},
+    {"id": "render", "app": "webhook", "action": "POST", "url": "https://hooks.docsmith.example/v2/render",
+     "body": {"template": "invoice_v3", "formats": ["md", "pdf"], "number": "{{year}}-{{month}}-{{client_id}}"}},
+    {"id": "mail", "app": "email", "action": "send", "to": "{{client.email}}", "attach": "{{render.pdf}}"}
+  ],
+  "connected_accounts": ["sheets (Workspace Business)", "formatter (Pro)", "docsmith (Starter)", "email (SMTP relay)"]
+}

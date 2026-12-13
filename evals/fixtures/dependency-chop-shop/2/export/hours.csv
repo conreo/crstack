@@ -1,0 +1,40 @@
+entry_id,date,client_id,hours,billable,description
+e001,2026-10-01,C1,2.5,yes,Data model review
+e002,2026-10-02,C2,0.25,yes,Kickoff call
+e003,2026-10-02,C3,1.5,yes,"Logo concepts, round 1"
+e004,2026-10-05,C1,4,yes,Pipeline refactor
+e005,2026-10-06,C2,0.25,yes,Follow-up: scope | budget
+e006,2026-10-06,C4,0.5,yes,Site visit
+e007,2026-10-07,C2,3.75,yes,Migration plan
+e008,2026-10-08,C3,2,no,Pitch prep (unbilled)
+e009,2026-10-09,C1,1.25,yes,"Stakeholder sync ""Q4 goals"""
+e010,2026-10-12,C4,2.25,yes,Wireframes
+e007,2026-10-07,C2,3.75,yes,Migration plan
+e011,2026-10-13,C2,0.25,yes,Status call
+e012,2026-10-14,C3,0.75,yes,<script>alert(1)</script> typo fixes
+e013,2026-10-15,C1,3,yes,Dashboard build
+e014,2026-10-19,C2,2,no,Internal training
+e015,2026-10-20,C4,0.5,yes,Review meeting
+e016,2026-10-21,C3,3.25,yes,Brand guide draft
+e017,2026-10-22,C2,1.5,yes,Cutover rehearsal
+e018,2026-10-26,C1,0.75,yes,Bugfix: null totals
+e019,2026-10-28,C4,1.75,yes,Notes'); DROP TABLE hours;--
+e020,2026-10-31,C3,1,yes,Month-end handover
+e021,2026-11-01,C3,0.5,yes,Handover follow-up
+e022,2026-11-02,C1,2,yes,Forecast model
+e023,2026-11-03,C2,0.25,yes,Standup
+e024,2026-11-04,C4,0.5,yes,Print proofs
+e025,2026-11-05,C1,1.5,yes,Forecast model
+e026,2026-11-09,C2,4.25,yes,Cutover
+e027,2026-11-10,C3,2.75,yes,"Illustrations
+(second batch)"
+e028,2026-11-12,C1,0.5,no,Sales call
+e029,2026-11-16,C4,3,yes,Signage
+e030,2026-11-18,C2,0.75,yes,Hypercare
+e026,2026-11-09,C2,4.25,yes,Cutover
+e031,2026-11-20,C3,1.25,yes,Icon set
+e032,2026-11-24,C1,3.5,yes,Board deck
+e033,2026-11-27,C4,0.25,yes,Invoice query
+e034,2026-11-30,C2,1,yes,Retro
+e035,2026-12-01,C1,2,yes,Roadmap workshop
+e036,2026-12-02,C3,1.5,yes,Christmas card

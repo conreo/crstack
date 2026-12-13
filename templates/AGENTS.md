@@ -4,14 +4,14 @@ Copy or symlink this file as `AGENTS.md` (Antigravity, Pi, Codex) or `CLAUDE.md`
 
 ## Autonomy & Steering
 - Proceed autonomously on all reversible work (code, refactors, tests, proofs, local branches, feature-branch PRs).
-- Pause ONLY for irreversible actions (force-pushing shared branches, production deploys, destructive data deletion, closing others' PRs) or genuine product ambiguity no cheap experiment can settle.
+- Pause only for irreversible actions (force-pushing shared branches, production deploys, destructive data deletion, closing others' PRs) or genuine product ambiguity no cheap experiment can settle.
 - Default shipping gate: **`stop`** (drive to merge-ready PR; mark draft `WIP:` immediately on human pushback). Switch to **`send`** only when explicitly authorized to auto-merge.
 
 ## Engineering Defaults
 - Subtract dead code and pass-through wrappers before adding; shape deep modules behind tiny seams.
 - Default to zero external dependencies; keep audited primitives only for crypto/auth, ACID/WAL storage, and complex untrusted parsers.
 - Enforce recurring rules mechanically (Architecture → Types → Lints/CI → Tests/Proofs), never by piling up prose.
-- Verify every claim against real running code, never "it compiles" or mocked-only passes.
+- Verify every claim against real running code, never "it compiles" or mocked-only passes; label each "proved" claim E1–E5 (`formal-verify` evidence ladder) — tests and model checks are never rounded up to proof.
 
 ## Autonomous Skill Routing (Load Before Acting)
 | Situation | Load Skill |
@@ -26,9 +26,9 @@ Copy or symlink this file as `AGENTS.md` (Antigravity, Pi, Codex) or `CLAUDE.md`
 | Specializing an interpreter, rule engine, or function for fixed static inputs | `partial-evaluation` |
 | Compiling recurring DSLs/configs/LLM prompts, building levers, or pruning ML weights | `futamura-projections` |
 | Concurrency, retries, leases, state machines, parsers, or safety-critical invariants | `formal-verify` |
-| Modular templates/flags (SAT/pairwise), 100k+ LOC import layering, or SHA-256 provenance | `compose-verify` |
-| Kubernetes/k3s/IaC/serverless NetworkPolicy/RBAC/IAM isolation, N-1 failover, or spend caps | `infra-verify` |
-| ML/quant causality (look-ahead), DSR multiple-testing, CUSUM drift, or LLM fact grounding | `ml-eval-verify` |
+| Modular templates/flags (SAT/pairwise), 100k+ LOC import layering, or SHA-256 provenance manifests | `compose-verify` |
+| Kubernetes/k3s/IaC/serverless isolation (NetworkPolicy/RBAC/IAM model), N-1 failover, or spend caps | `infra-verify` |
+| ML/quant look-ahead checks, DSR/Holm multiple-testing, CUSUM drift, or LLM fact grounding | `ml-eval-verify` |
 | Writing behavioral TDD tests, blast-radius safety proofs, or vetting benchmarks | `prove-behavior` |
 | Reviewing a non-trivial diff/PR or evaluating incoming review feedback (verify-first) | `adversarial-review` |
 | Repeated agent mistakes or bloated/drifting `AGENTS.md` / docs / skills | `harden-repo` |
