@@ -32,7 +32,7 @@ Listing callers via `grep` is not a blast-radius analysis. Find what breaks *bey
 | **4** | **Executed script/test importing real code that fails loud if wrong** | **Minimum bar for risky changes** |
 | **5** | **Reproduced/verified in the running app / real environment** | **Gold standard for UI/runtime behavior** |
 
-Identify **the one core fact the change is safe because of**, run a Level 4/5 check to prove it (or explicitly label it `UNPROVEN`), and separate **Confirmed Risks** from **Checked & Cleared**. Levels 4–5 are *test* evidence (class **E4** in `formal-verify`'s evidence ladder): they show the fact held on the cases run, not for all inputs — report "verified on <cases>" and route to `formal-verify` when it must hold universally.
+Identify **the one core fact the change is safe because of**, run a Level 4/5 check to prove it (or explicitly label it `UNPROVEN`), and separate **Confirmed Risks** from **Checked & Cleared**. For full-stack UI ↔ Backend slices, generate extremal payloads via `crstack-gates contract fixtures <contract.json>` (`empty`, `max_bounds`, errors, role matrix) and run them against the real local server + live Chromium `audit-dom http://127.0.0.1:<port>` (Level 5 / **E4**). Levels 4–5 are *test* evidence (class **E4** in `formal-verify`'s evidence ladder): they show the fact held on the cases run, not for all inputs — report "verified on <cases>" and route to `formal-verify` when it must hold universally.
 
 **Post-Edit Verification Law ($t_{\text{verify}} > t_{\text{edit}}$):** A claim of `FIXED` or `PASS` is valid only when the exact verification command ran *after* the final edit, exited `0` with no hidden skips, and its observed output satisfies the predicate.
 
