@@ -8,6 +8,7 @@ Evidence classes (E1–E5) are defined once in `formal-verify`'s `references/too
 | Pairwise | Every row satisfies $\Phi$; every satisfiable pair is covered | E3 | Minimality; faults needing $t \ge 3$ interactions |
 | Layering | No cycle (rank certificate); no forbidden edge/path; allowed callers only | E2 on the extracted graph | Dynamic imports, reflection, DI containers, generated code |
 | Provenance | Files/inputs hash to leaves; leaves + output + metadata hash to root | Exact integrity check | Authenticity (unless signed); derivation of output from inputs |
+| Domain ontology | Schema/DAG rank certificates, disjointness, join type/unit parity, functional tenant paths, lifecycle BFS, cross-gate `bind`, pre-flight `answerable` | E2 on declared JSON models (static AST existence for code mappings) | Live DB schema, runtime behavior, and unmapped files |
 
 ## 1. Feature-Model Constraints ($\Phi$)
 
@@ -71,5 +72,10 @@ python3 -m crstack_gates compose provenance-build --output <artifact> --inputs <
     [--metadata <meta.json>] [--key-env PROVENANCE_KEY] -o <manifest.json>
 python3 -m crstack_gates compose provenance <manifest.json> --output <artifact> --inputs <inputs.json> [--file name=path] \
     [--key-env PROVENANCE_KEY --require-signature]
+python3 -m crstack_gates ontology check <ontology.json> [--allow-draft]
+python3 -m crstack_gates ontology merge <certified.json> <draft.json> [-o <merged.json>] [--fail-on-conflict]
+python3 -m crstack_gates ontology bind <ontology.json> [--contract <c.json>] [--infra <t.json>] [--spend <s.json>] \
+    [--compose <m.json>] [--facts <triples.json>] [--check-code-mappings <src_dir>] [--allow-draft]
+python3 -m crstack_gates ontology answerable <ontology.json> <query.json> [--allow-draft] [--strict-joins]
 ```
 Otherwise encode the same checks with a SAT/SMT solver, `import-linter` / `dependency-cruiser`, or a small CI script in the target repo.

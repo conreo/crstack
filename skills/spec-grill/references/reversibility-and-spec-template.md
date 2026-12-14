@@ -36,3 +36,11 @@ When a spec requires breaking schema or wire evolution on a live system, split i
 2. **Backfill & Verify:** Backfill historical rows in bounded idempotent batches; verify differential parity between old and new columns; switch reads to new.
 3. **Contract:** Only after a clean soak window with zero rollback needed, stop writing old column and drop it in a separate release.
 
+## 4. Domain Ontology Artifact (`ontology.json`, `schema_version: 1`)
+
+When a system spans multiple entities, roles, units, or downstream verification gates (`compose`, `infra`, `ml`, API contracts), declare the shared vocabulary once in `ontology.json` instead of duplicating unlinked nouns across files:
+- **Six pillars:** `entities` (with `parent`, `disjoint_with`, `tenant_scoped`, `key`, typed `attributes`, `lifecycle`), `value_types` (nominal types, `enum` values, `unit`), `relations` (`1:1 | 1:N | N:1 | N:M`, `ownership`, `acyclic`, `join_keys`, `default_join`), `roles` (`inherits`), `metrics` (canonical derived expressions with `depends_on_attrs`, `depends_on_metrics`, `join_path`, `allow_fanout`), and physical `mappings` (`code | sql | contract | infra | spend | compose | ml`).
+- **`draft` vs. `certified` governance:** Auto-extracted additions enter as `status: "draft"` via non-destructive `ontology merge` (certified definitions stay immutable; structural conflicts are surfaced). Promotion to `"certified"` is explicit; `ontology check`, `ontology bind`, and `ontology answerable` fail closed on uncertified items unless `--allow-draft` is passed.
+- **Pre-flight coverage:** Run `python3 -m crstack_gates ontology answerable ontology.json query.json` before generating SQL, contracts, or cross-entity code to confirm every referenced entity, attribute, metric (and its transitive dependencies), and role is certified and connected by a verified join path (E2 on the declared ontology).
+
+

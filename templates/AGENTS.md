@@ -16,7 +16,7 @@ Copy or symlink this file as `AGENTS.md` (Antigravity, Pi, Codex) or `CLAUDE.md`
 ## Autonomous Skill Routing (Load Before Acting)
 | Situation | Load Skill |
 |---|---|
-| Ambiguous requirements or irreversible choices (schema, API, auth, migrations) before coding | `spec-grill` |
+| Ambiguous requirements, domain ontology, or irreversible choices (schema, API, auth, migrations) before coding | `spec-grill` |
 | End-to-end unattended task, PR/CI watching, or decision trail | `autopilot` |
 | Resuming stale branch/PR/thread or taking over unfinished work | `catch-up` |
 | Debugging any bug, crash, test failure, flaky async behavior, or regression | `causal-debug` |
@@ -26,7 +26,7 @@ Copy or symlink this file as `AGENTS.md` (Antigravity, Pi, Codex) or `CLAUDE.md`
 | Specializing an interpreter, rule engine, or function for fixed static inputs | `partial-evaluation` |
 | Compiling recurring DSLs/configs/LLM prompts, building levers, or pruning ML weights | `futamura-projections` |
 | Concurrency, retries, leases, state machines, parsers, or safety-critical invariants | `formal-verify` |
-| Modular templates/flags (SAT/pairwise), 100k+ LOC import layering, or SHA-256 provenance manifests | `compose-verify` |
+| Modular templates/flags (SAT/pairwise), import layering, cross-gate ontology binding, or SHA-256 provenance | `compose-verify` |
 | Kubernetes/k3s/IaC/serverless isolation (NetworkPolicy/RBAC/IAM model), N-1 failover, or spend caps | `infra-verify` |
 | ML/quant look-ahead checks, DSR/Holm multiple-testing, CUSUM drift, or LLM fact grounding | `ml-eval-verify` |
 | Writing behavioral TDD tests, blast-radius safety proofs, or vetting benchmarks | `prove-behavior` |
