@@ -12,6 +12,7 @@ Copy or symlink this file as `AGENTS.md` (Antigravity, Pi, Codex) or `CLAUDE.md`
 - Default to zero external dependencies; keep audited primitives only for crypto/auth, ACID/WAL storage, and complex untrusted parsers.
 - Enforce recurring rules mechanically (Architecture → Types → Lints/CI → Tests/Proofs), never by piling up prose.
 - Verify every claim against real running code, never "it compiles" or mocked-only passes; label each "proved" claim E1–E5 (`formal-verify` evidence ladder) — tests and model checks are never rounded up to proof.
+- UI mode boundary: inside an existing app with a closed UI kit or `*.axioms.json`, reuse the kit and gate with `audit-kit`/`audit-dom`/`compose layers` — never load creative/editorial UI skills (`frontend-design`, `muller-brockmann-*`, `vignelli-*`, `nyt-data-viz`); reserve creative skills for greenfield artifacts and `ui-forensics` for recreations.
 
 ## Autonomous Skill Routing (Load Before Acting)
 | Situation | Load Skill |
