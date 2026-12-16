@@ -1,0 +1,7 @@
+interface:
+  display_name: "Futamura Projections"
+  short_description: "Compile DSLs, configs, and prompts into standalone code"
+  default_prompt: "Use $futamura-projections to compile this static DSL or prompt spec into lean residual code."
+
+policy:
+  allow_implicit_invocation: true

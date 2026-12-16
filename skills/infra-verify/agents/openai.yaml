@@ -1,0 +1,7 @@
+interface:
+  display_name: "Infra Verify"
+  short_description: "Verify k3s/IaC isolation, N-1 failover, and spend caps"
+  default_prompt: "Use $infra-verify to check NetworkPolicy/RBAC isolation, N-1 bin-packing, and spend caps."
+
+policy:
+  allow_implicit_invocation: true

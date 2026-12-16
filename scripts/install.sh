@@ -16,10 +16,10 @@ UNINSTALL=0
 
 usage() {
   cat <<'EOF'
-Usage: scripts/install.sh --target <claude|antigravity|pi|codex|project|all> [options]
+Usage: scripts/install.sh --target <claude|antigravity|pi|codex|agents|project|all> [options]
 
 Options:
-  --target <name>       Target harness: claude, antigravity, pi, codex, project, or all
+  --target <name>       Target harness: claude, antigravity, pi, codex, agents, project, or all
   --mode <symlink|copy> Installation mode (default: symlink)
   --project-dir <path>  Project root when --target project (default: current directory)
   --with-router         Also install the compact autonomous router (AGENTS.md / CLAUDE.md)
@@ -55,18 +55,22 @@ if [[ "${MODE}" != "symlink" && "${MODE}" != "copy" ]]; then
   exit 2
 fi
 
+CODEX_HOME_DIR="${CODEX_HOME:-${HOME}/.codex}"
+
 resolve_dest_dirs() {
   case "$1" in
     claude)      printf '%s\n' "${HOME}/.claude/skills" ;;
     antigravity) printf '%s\n' "${HOME}/.gemini/config/skills" ;;
     pi)          printf '%s\n' "${HOME}/.pi/agent/skills" ;;
-    codex)       printf '%s\n' "${HOME}/.agents/skills" ;;
+    codex)       printf '%s\n' "${CODEX_HOME_DIR}/skills" ;;
+    agents)      printf '%s\n' "${HOME}/.agents/skills" ;;
     project)     printf '%s\n' "$(cd "${PROJECT_DIR}" && pwd)/.agents/skills" ;;
     all)
       printf '%s\n' \
         "${HOME}/.claude/skills" \
         "${HOME}/.gemini/config/skills" \
         "${HOME}/.pi/agent/skills" \
+        "${CODEX_HOME_DIR}/skills" \
         "${HOME}/.agents/skills"
       ;;
     *)
@@ -81,13 +85,15 @@ resolve_router_path() {
     claude)      printf '%s\n' "${HOME}/.claude/CLAUDE.md" ;;
     antigravity) printf '%s\n' "${HOME}/.gemini/config/AGENTS.md" ;;
     pi)          printf '%s\n' "${HOME}/.pi/agent/AGENTS.md" ;;
-    codex)       printf '%s\n' "${HOME}/.agents/AGENTS.md" ;;
+    codex)       printf '%s\n' "${CODEX_HOME_DIR}/AGENTS.md" ;;
+    agents)      printf '%s\n' "${HOME}/.agents/AGENTS.md" ;;
     project)     printf '%s\n' "$(cd "${PROJECT_DIR}" && pwd)/AGENTS.md" ;;
     all)
       printf '%s\n' \
         "${HOME}/.claude/CLAUDE.md" \
         "${HOME}/.gemini/config/AGENTS.md" \
         "${HOME}/.pi/agent/AGENTS.md" \
+        "${CODEX_HOME_DIR}/AGENTS.md" \
         "${HOME}/.agents/AGENTS.md"
       ;;
   esac

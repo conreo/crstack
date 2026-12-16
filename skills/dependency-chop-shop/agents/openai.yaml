@@ -1,0 +1,7 @@
+interface:
+  display_name: "Dependency Chop Shop"
+  short_description: "Replace bloated dependencies with lean deep modules"
+  default_prompt: "Use $dependency-chop-shop to audit third-party dependencies and design a lean deep module."
+
+policy:
+  allow_implicit_invocation: true

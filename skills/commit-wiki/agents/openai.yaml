@@ -1,0 +1,7 @@
+interface:
+  display_name: "Commit Wiki"
+  short_description: "Maintain commit-pinned anti-drift repo documentation"
+  default_prompt: "Use $commit-wiki to create or sync commit-pinned documentation for this repository."
+
+policy:
+  allow_implicit_invocation: true
