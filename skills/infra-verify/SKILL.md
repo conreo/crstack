@@ -25,8 +25,8 @@ Every result is a statement about the **topology model you extracted** (exhausti
    - $R(R(s)) = R(s)$ (second apply yields zero diff and zero spurious restarts) checked on sampled states or a staging double-apply is a **sample test**. The real property is *eventually stable reconciliation* under crashes and interleavings (Anvil, OSDI 2024); claiming it for all states needs a model checker or verifier (`formal-verify`).
    - Pre-flight every rollout with explicit rollback triggers and dry-run/server-side diff.
 4. **Hard Quota & Serverless Spend Upper Bounds (exact rationals):**
-   - Per service, then summed **per tenant** over a 31-day window $W$:
-     $$C_{\max} \cdot W \cdot u_{\text{concurrency-second}} + N_{\max} \cdot c_{\text{invocation}} \le \text{hard\_cap}$$
+   - Per service, then summed **per tenant** over a 31-day window $W$ (including per-invocation billing granularity $g$ round-up overhead):
+     $$C_{\max} \cdot W \cdot u_{\text{concurrency-second}} + N_{\max} \cdot g \cdot u_{\text{concurrency-second}} + N_{\max} \cdot c_{\text{invocation}} \le \text{hard\_cap}$$
    - The bound holds **only if the platform enforces** $C_{\max}$ and $N_{\max}$ (ResourceQuota, LimitRange, reserved/max concurrency, rate limits, billing kill-switch) — never soft alerts alone.
 
 ## Workflow

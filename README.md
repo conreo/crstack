@@ -28,7 +28,7 @@ Most AI coding setups fail in one of two ways:
 
 **`crstack` takes the opposite approach:**
 
-- **Hard ceiling of 17 orthogonal skills** (~1,140 tokens of always-on skill metadata + one 38-line [`AGENTS.md`](templates/AGENTS.md) router ≈ **~1,950 tokens total**). Everything mechanical belongs in types, lints, CI, and proofs — never in extra markdown prose.
+- **Hard ceiling of 17 orthogonal skills** (run `python3 scripts/validate_skills.py` for the live char/4 count — currently **~1,137 tokens** of skill metadata + one 43-line [`AGENTS.md`](templates/AGENTS.md) router ≈ **~2,265 tokens total** for the core pack alone, excluding optional `crstack-ui` or third-party skills). Everything mechanical belongs in types, lints, CI, and proofs — never in extra markdown prose.
 - **Autonomous by default, safe to walk away from:** No `disable-model-invocation` walls blocking autonomous reach. The agent proceeds on reversible work, logs an auditable `decisions.tsv`, watches CI without polling, and defaults to **`stop` mode** (ready-to-merge PR; auto-marks `WIP:` immediately if you push back). It pauses on irreversible actions.
 - **Proof over vibes:** Exhaustive formal checks (direct-code BFS, TLA+/TLC, Kani/CBMC/Z3, Lean 4) rendered as plain-English Mermaid diagrams, behavioral vertical-slice tests at real seams, and cross-vendor adversarial reviews where a finding only survives if running code proves it. **"Proved" is never rounded up:** every claim names its evidence class — E1 machine-checked universal proof, E2 checked certificate/instance, E3 exhaustive over a stated finite model, E4 empirical test, E5 estimate under stated assumptions — plus the model it is about and how that model is tied to the code ([evidence ladder](skills/formal-verify/references/tool-selection-and-sync.md)).
 - **Zero-dependency bias without recklessness:** Grounded in Erik Meijer's "Chop Shop" software-specialization thesis and Jones, Gomard, and Sestoft's [*Partial Evaluation and Automatic Program Generation*](https://www.cs.utexas.edu/~novak/jonesgomardsestoft.pdf) (1993). Strip 90%-unused libraries, frameworks, and expensive LLM prompts down to lean bespoke code — while **refusing** to hand-roll crypto/auth, break multi-writer ACID durability, or introduce $O(n^2)$ DoS traps.
@@ -77,10 +77,19 @@ cd crstack
 </details>
 
 <details>
-<summary><strong>Codex / Generic Agent Skills</strong> (<code>~/.agents/skills/</code> + <code>~/.agents/AGENTS.md</code>)</summary>
+<summary><strong>Codex</strong> (<code>$CODEX_HOME/skills/</code> + <code>$CODEX_HOME/AGENTS.md</code>, default <code>~/.codex/</code>)</summary>
 
 ```bash
 ./scripts/install.sh --target codex --with-router
+```
+
+</details>
+
+<details>
+<summary><strong>Generic Agent Skills</strong> (<code>~/.agents/skills/</code> + <code>~/.agents/AGENTS.md</code>)</summary>
+
+```bash
+./scripts/install.sh --target agents --with-router
 ```
 
 </details>
@@ -103,7 +112,9 @@ cd crstack
 
 </details>
 
-> **Why `--with-router` matters:** Harnesses only inject skill names and descriptions at startup, and models often undertrigger workflow skills on descriptions alone. Adding the tiny 38-line [`templates/AGENTS.md`](templates/AGENTS.md) router gives the agent an explicit Turn-1 routing table so it triggers the right skill autonomously without you typing `/skill-name`. (If you already have a `CLAUDE.md` or `AGENTS.md`, merge the short routing table in rather than overwriting with `--force`.)
+> **Why `--with-router` matters:** Harnesses only inject skill names and descriptions at startup, and models often undertrigger workflow skills on descriptions alone. Adding the tiny 43-line [`templates/AGENTS.md`](templates/AGENTS.md) router gives the agent an explicit Turn-1 routing table so it triggers the right skill autonomously without you typing `/skill-name`. (If you already have a `CLAUDE.md` or `AGENTS.md`, merge the short routing table in rather than overwriting with `--force`. `--uninstall` only removes symlinks/copies verifiably owned by this repository.)
+>
+> **Companion branch compatibility:** `main` lags behind the active feature branches until merged. For the ontology, Mode C UI, protocol-contract, and Codex packaging workflows together, use `crstack@ontology-skills`, `crstack-gates@ontology-gate` (invoke via `python3 -m crstack_gates` after its `.pth` install; the `crstack-gates` console script is optional), and `crstack-ui@contract-protocol-link`.
 
 ---
 

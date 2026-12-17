@@ -26,7 +26,7 @@ When one-way doors are unresolved:
 
 ## 3. Executable Exit Spec
 
-Once one-way doors are settled, write a compact spec (≤ 30 lines; file or inline) directly consumable by `autopilot` and `adversarial-review`'s Spec Axis. For multi-entity or cross-boundary domains, also emit or incrementally merge a canonical `ontology.json` (`schema_version: 1`: entities, nominal `value_types`/units, relations, roles, lifecycles, canonical derived `metrics`, `draft`/`certified` status, and physical `mappings`), gate it with `crstack-gates ontology check` (and non-destructive `ontology merge` when updating from auto-drafted schemas), and verify coverage before coding via `ontology answerable`:
+Once one-way doors are settled, write a compact spec (≤ 30 lines; file or inline) directly consumable by `autopilot` and `adversarial-review`'s Spec Axis. For multi-entity or cross-boundary domains, also emit or incrementally merge a canonical `ontology.json` (`schema_version: 1`: entities, nominal `value_types`/units, relations, roles, lifecycles, canonical derived `metrics`, `draft`/`certified` status, and physical `mappings`), gate it with `python3 -m crstack_gates ontology check` (and non-destructive `ontology merge` when updating from auto-drafted schemas), and verify coverage before coding via `ontology answerable`:
 
 ```markdown
 ## Spec: <short name>

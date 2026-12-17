@@ -20,7 +20,7 @@ Grounded in Erik Meijer's "Chop Shop" paradigm (partial evaluation of dependenci
 
 **Use a companion skill instead when:**
 - Specializing an internal interpreter, rule engine, or pure algorithm for static config without third-party dependency auditing → use `partial-evaluation`.
-- Compiling recurring static DSLs/configs/prompts into code (1st/2nd Futamura projections) or specializing ML weights/meta-generators (3rd projection) → use `futamura-projections`.
+- Compiling recurring static DSLs/configs/prompts into code (1st/2nd Futamura projections), building meta-generators (3rd projection), or specializing ML weights (1st-projection style) → use `futamura-projections`.
 
 ## The Five-Step Chop Shop Protocol
 

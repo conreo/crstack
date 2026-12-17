@@ -28,7 +28,7 @@
 
 **`crstack` 选择完全相反的路线：**
 
-- **硬上限 17 个正交 Skill**（全部 Skill 元数据常驻仅约 **1,140 tokens** + 一份 38 行的 [`AGENTS.md`](templates/AGENTS.md) 路由表 ≈ **总计 ~1,950 tokens**）。凡是机器能检查的规则，一律写进类型系统、Lint、CI 和证明脚本，绝不堆废话文档。
+- **硬上限 17 个正交 Skill**（以 `python3 scripts/validate_skills.py` 实时统计为准，当前约 **~1,137 tokens** 元数据 + 一份 43 行的 [`AGENTS.md`](templates/AGENTS.md) 路由表 ≈ **核心包总计 ~2,265 tokens**，不含可选 `crstack-ui` 或第三方 Skill）。凡是机器能检查的规则，一律写进类型系统、Lint、CI 和证明脚本，绝不堆废话文档。
 - **默认自主推进，随时可放心离开：** 没有任何 `disable-model-invocation` 阻断自动触发。所有可逆操作直接推进，关键决策记入只追加的 `decisions.tsv`，事件驱动盯 CI（禁止 `sleep` 轮询），默认采用 **`stop` 模式**（做到 PR 绿灯待合并为止；只要你提出质疑立刻切回 `WIP:` 草稿）。不可逆操作必须停下来等你确认。
 - **用真代码和证明说话，不靠嘴说：** 针对高风险逻辑跑穷举式形式化验证（直接跑真实代码的 BFS 状态探索、TLA+/TLC、Kani/CBMC/Z3、Lean 4）并画出人话 Mermaid 图；测试只打真实模块接口（垂直切片、拒绝同义反复与假 Mock）；跨厂商对抗审查只保留“能用运行结果证明破坏意图”的真实 Bug。**“已证明”绝不拔高：** 每条结论都标明证据等级 —— E1 机器检查的全称证明、E2 可复核的证书/单实例、E3 在声明的有限模型上穷举、E4 经验测试、E5 依赖假设的估计 —— 以及它针对的模型、模型与代码如何绑定（见[证据阶梯](skills/formal-verify/references/tool-selection-and-sync.md)）。
 - **向“零依赖”演进，但绝不鲁莽：** 吸收了 Erik Meijer 的“软件改装车间（Chop Shop）”理念与 Jones、Gomard、Sestoft 经典教材 [*Partial Evaluation and Automatic Program Generation*](https://www.cs.utexas.edu/~novak/jonesgomardsestoft.pdf)（1993）。把只用到 10% 功能的臃肿库、框架和昂贵 LLM Prompt 特化成精简直连代码 —— 同时**坚决拒绝**手搓加密/鉴权、破坏多进程 ACID 持久化或引入 $O(n^2)$ DoS 隐患。
@@ -77,10 +77,19 @@ cd crstack
 </details>
 
 <details>
-<summary><strong>Codex / 通用 Agent Skills</strong>（<code>~/.agents/skills/</code> + <code>~/.agents/AGENTS.md</code>）</summary>
+<summary><strong>Codex</strong>（<code>$CODEX_HOME/skills/</code> + <code>$CODEX_HOME/AGENTS.md</code>，默认 <code>~/.codex/</code>）</summary>
 
 ```bash
 ./scripts/install.sh --target codex --with-router
+```
+
+</details>
+
+<details>
+<summary><strong>通用 Agent Skills</strong>（<code>~/.agents/skills/</code> + <code>~/.agents/AGENTS.md</code>）</summary>
+
+```bash
+./scripts/install.sh --target agents --with-router
 ```
 
 </details>

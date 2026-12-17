@@ -24,7 +24,7 @@ The equation is the correctness *criterion*, not something the workflow proves: 
 
 **Use a companion skill instead when:**
 - Auditing and ripping out third-party libraries, frameworks, or DB layers from an application (security/ACID/anti-DoS guardrails) → use `dependency-chop-shop`.
-- Deciding whether to compile a DSL/prompt once (1st projection), build a reusable compiler/generating extension (2nd projection), or specialize agents/models/weights (3rd projection) → use `futamura-projections`.
+- Deciding whether to compile a DSL/prompt once (1st projection), build a reusable compiler/generating extension (2nd projection), build a compiler-generator (3rd projection), or specialize ML weights (1st-projection style) → use `futamura-projections`.
 
 **Do not use when:**
 - Almost all inputs vary dynamically on every call and static configuration adds negligible overhead.

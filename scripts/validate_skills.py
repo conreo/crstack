@@ -66,6 +66,55 @@ def parse_frontmatter(text: str) -> tuple[dict[str, str] | None, str, list[str]]
     return fields, body, errors
 
 
+def validate_openai_yaml(skill_dir: Path) -> list[str]:
+    """Validate Codex/OpenAI agents/openai.yaml metadata using zero third-party deps."""
+    yaml_path = skill_dir / "agents" / "openai.yaml"
+    if not yaml_path.is_file():
+        return [f"{skill_dir.name}: missing agents/openai.yaml"]
+
+    errors: list[str] = []
+    sections: dict[str, dict[str, str]] = {}
+    current_section: str | None = None
+    for lineno, line in enumerate(yaml_path.read_text(encoding="utf-8").splitlines(), start=1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if not line.startswith((" ", "\t")):
+            if not stripped.endswith(":"):
+                errors.append(f"{skill_dir.name}: agents/openai.yaml:{lineno}: expected section header, got {line!r}")
+                current_section = None
+                continue
+            current_section = stripped[:-1].strip()
+            sections.setdefault(current_section, {})
+            continue
+        if current_section is None or ":" not in stripped:
+            errors.append(f"{skill_dir.name}: agents/openai.yaml:{lineno}: invalid key/value line {line!r}")
+            continue
+        key, val = stripped.split(":", 1)
+        key = key.strip()
+        val = val.strip()
+        if len(val) >= 2 and val[0] == val[-1] and val[0] in {"'", '"'}:
+            val = val[1:-1]
+        sections[current_section][key] = val
+
+    iface = sections.get("interface", {})
+    for req in ("display_name", "short_description", "default_prompt"):
+        if not iface.get(req):
+            errors.append(f"{skill_dir.name}: agents/openai.yaml missing interface.{req}")
+    default_prompt = iface.get("default_prompt", "")
+    if default_prompt and f"${skill_dir.name}" not in default_prompt:
+        errors.append(
+            f"{skill_dir.name}: agents/openai.yaml interface.default_prompt must reference '${skill_dir.name}'"
+        )
+
+    policy = sections.get("policy", {})
+    if policy.get("allow_implicit_invocation") != "true":
+        errors.append(
+            f"{skill_dir.name}: agents/openai.yaml requires policy.allow_implicit_invocation: true"
+        )
+    return errors
+
+
 def validate_skill_dir(skill_dir: Path) -> tuple[list[str], int]:
     errors: list[str] = []
     skill_md = skill_dir / "SKILL.md"
@@ -128,6 +177,8 @@ def validate_skill_dir(skill_dir: Path) -> tuple[list[str], int]:
         for script in scripts_dir.iterdir():
             if script.is_file() and script.suffix in {".sh", ".py"} and not os.access(script, os.X_OK):
                 errors.append(f"{skill_dir.name}: script {script.name} is not executable")
+
+    errors.extend(validate_openai_yaml(skill_dir))
 
     return errors, len(name) + len(desc)
 
