@@ -102,7 +102,7 @@ def validate_openai_yaml(skill_dir: Path) -> list[str]:
         if not iface.get(req):
             errors.append(f"{skill_dir.name}: agents/openai.yaml missing interface.{req}")
     default_prompt = iface.get("default_prompt", "")
-    if default_prompt and f"${skill_dir.name}" not in default_prompt:
+    if default_prompt and not re.search(rf"\${re.escape(skill_dir.name)}(?![a-z0-9-])", default_prompt):
         errors.append(
             f"{skill_dir.name}: agents/openai.yaml interface.default_prompt must reference '${skill_dir.name}'"
         )
