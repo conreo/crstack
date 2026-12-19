@@ -34,6 +34,7 @@ Every result is a statement about the **topology model you extracted** (exhausti
 1. **Extract Topology & Capacities:** Render the real manifests (`helm template` / `kustomize build` / Terraform plan / serverless config) and translate them into the topology model — never hand-edited assumptions. Record the extraction method and every field it drops; the translation is `TRUSTED (unchecked)` unless tested against the cluster.
 2. **Run Deterministic Checks:** Default-deny + graph-cut isolation (certificate), exact N-1 packing (name the property), PDB sanity, idempotent second-apply diff, and concurrency/cost bounds. Exit `2` (invalid input, `UNKNOWN`) is no verdict.
 3. **Remediate Fail-Closed:** Add explicit default-deny NetworkPolicies, tighten RBAC/IAM principals, resize nodes or pod requests, and cap concurrency before applying to prod.
+4. **Couple Infra Latency & Ephemerality to UI Contracts:** Pass the real `deployment_target` (`k3s` / `serverless`) and `cold_start_ms` / `max_p95_ms` into `python3 -m crstack_gates contract check` so cold starts exceeding the 100ms Doherty threshold forbid blocking UI and ephemeral restarts require durable (`durable_idempotency: true`) mutation keys.
 
 See [topology-and-failover-playbook.md](references/topology-and-failover-playbook.md) for graph extraction rules and model gaps, failover math, serverless bounds, and executable gate commands.
 
