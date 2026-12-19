@@ -13,7 +13,7 @@ If you only drop `SKILL.md` files into `~/.claude/skills/` or `~/.agents/skills/
 `crstack` solves this with three light layers instead of bloated prompts:
 
 1. **No `disable-model-invocation` gates:** Every skill in `crstack` stays model-invocable so the agent can pull it in whenever a task matches.
-2. **One tiny Turn-1 router ([`templates/AGENTS.md`](../templates/AGENTS.md)):** ~38 lines mapping concrete situations (`ambiguous one-way doors`, `debugging crashes/regressions`, `security audits`, `performance profiling`, `modular SAT/layering/provenance`, `k3s/serverless topology & failover`, `ML/LLM causality & drift`, `adding/stripping dependencies`, `concurrency/lease races`, `reviewing a diff before shipping`) directly to exact skill names, keeping all 17 skills + router around **~1,900 tokens** total always-on context.
+2. **One tiny Turn-1 router ([`templates/AGENTS.md`](../templates/AGENTS.md)):** ~43 lines mapping concrete situations (`ambiguous one-way doors`, `debugging crashes/regressions`, `security audits`, `performance profiling`, `modular SAT/layering/provenance`, `k3s/serverless topology & failover`, `ML/LLM causality & drift`, `adding/stripping dependencies`, `concurrency/lease races`, `reviewing a diff before shipping`) directly to exact skill names, keeping all 17 core skills + router around **~2,265 tokens** total always-on context (run `python3 scripts/validate_skills.py` for the current count; excludes optional `crstack-ui` or third-party skills).
 3. **Mechanical gates over prose (`harden-repo`):** Any rule that must *never* be broken (stdlib-only core folders, forbidden `eval()`, type coverage, formal check reruns) gets compiled into AST checks, types, or CI — not another paragraph of prompt text.
 
 ---
@@ -38,9 +38,9 @@ Think of an interpreter (or an LLM with a long system prompt) as a chef re-readi
 | Level | Plain English | Real Example | When to Use It |
 |---|---|---|---|
 | **0th (No projection)** | Just interpret / call the LLM every time | Low-volume ad-hoc prompt | Rules change every request, or volume is tiny |
-| **1st Projection** | Freeze *today's* rules into the interpreter → **one fast standalone program** | Turn `rules.yaml` + LLM prompt into `compiled_rules.py` ($0/ticket on deterministic rules) | Rules are fixed, traffic is high |
+| **1st Projection** | Freeze *today's* rules (or target domain/class subset) into the interpreter/model → **one fast standalone program** | Turn `rules.yaml` + LLM prompt into `compiled_rules.py`, or prune a pretrained 10-class MLP (`0–9`) down to `0–4` (1st-projection-style forward-pass specialization) | Rules or target input domain are fixed, traffic is high |
 | **2nd Projection** | Freeze the *rule format* into the specializer → **a reusable compiler** ("build the lever") | Build `rules_compiler.py` + SHA-256 cache so teams can edit `rules.yaml` every Monday and auto-compile in 1 ms | Specs, schemas, or migrations keep arriving repeatedly |
-| **3rd Projection** | Feed the specializer into *itself* → **compiler-maker / model self-specializer** | Generate compilers across multiple DSLs, or prune a pretrained 10-class MLP (`0–9`) down to `0–4` by mathematically eliminating dead neurons, dead ReLUs, and unused inputs | Multiple DSLs need compilers, or an AI specializes another model/agent directly |
+| **3rd Projection** | Feed the specializer into *itself* → **compiler-generator (`cogen`)** | Generate compilers across multiple DSLs from interpreter/language definitions (checked by an external oracle) | Multiple DSLs need compilers repeatedly |
 
 **Critical safety detail in `futamura-projections`:**
 - When compiling an LLM prompt that mixes deterministic rules and a fuzzy `semantic_predicate`, the residual semantic boundary **fails closed** by default (`MissingSemanticOracleError`) if no LLM/oracle is configured — it never silently returns `False` and misroutes high-priority traffic.

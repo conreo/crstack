@@ -1,0 +1,7 @@
+interface:
+  display_name: "Autopilot"
+  short_description: "End-to-end autonomous execution from spec to PR"
+  default_prompt: "Use $autopilot to drive this task end-to-end from spec through verification and PR readiness."
+
+policy:
+  allow_implicit_invocation: true

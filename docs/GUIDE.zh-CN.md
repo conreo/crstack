@@ -15,7 +15,7 @@ Claude Code、Antigravity、Pi、Codex 在启动时只会把每个 Skill 的 `na
 `crstack` 用三层极轻机制解决这个问题，而不是堆一大坨提示词：
 
 1. **绝不加 `disable-model-invocation: true`：** 所有 17 个 Skill 都允许模型自主调用。
-2. **一份仅 38 行的常驻路由表（[`templates/AGENTS.md`](../templates/AGENTS.md)）：** 在第 1 轮把具体场景（如“不可逆需求澄清”“排查崩溃/回退”“安全审计”“性能剖析”“模块化 SAT/分层/溯源”“k3s/无服务器拓扑与容灾”“ML/LLM 因果与漂移”“增删第三方依赖”“并发/租约竞态”“发 PR 前对抗审查”）直接映射到精确 Skill 名，全部 17 个 Skill 元数据 + 路由表加起来仅占约 **~1,900 tokens**。
+2. **一份仅 43 行的常驻路由表（[`templates/AGENTS.md`](../templates/AGENTS.md)）：** 在第 1 轮把具体场景（如“不可逆需求澄清”“排查崩溃/回退”“安全审计”“性能剖析”“模块化 SAT/分层/溯源”“k3s/无服务器拓扑与容灾”“ML/LLM 因果与漂移”“增删第三方依赖”“并发/租约竞态”“发 PR 前对抗审查”）直接映射到精确 Skill 名，全部 17 个核心 Skill 元数据 + 路由表加起来约占 **~2,265 tokens**（以 `python3 scripts/validate_skills.py` 实时输出为准，不含可选 `crstack-ui` 或第三方 Skill）。
 3. **能用机器卡死，绝不用文字劝说（`harden-repo`）：** 凡是绝对不能破的规矩（核心目录只用标准库、禁用 `eval()`、类型覆盖、形式化校验命令），一律落进 AST 检查、类型系统或 CI，不靠自然语言赌运气。
 
 ---

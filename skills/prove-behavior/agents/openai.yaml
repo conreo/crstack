@@ -1,0 +1,7 @@
+interface:
+  display_name: "Prove Behavior"
+  short_description: "Vertical-slice behavioral TDD and blast-radius proofs"
+  default_prompt: "Use $prove-behavior to prove this change with vertical-slice tests at real module seams."
+
+policy:
+  allow_implicit_invocation: true

@@ -18,6 +18,10 @@
       "should_trigger": true
     },
     {
+      "query": "Check our feature join sample for silent row-multiplying fanout and verify our generated product cards with relational (subject, entity, attr, value) fact triples so prices cannot swap across items.",
+      "should_trigger": true
+    },
+    {
       "query": "Prove our order executor state machine never bypasses the risk gate using TLA+ or Lean 4.",
       "should_trigger": false
     },
