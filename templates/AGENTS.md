@@ -12,6 +12,7 @@ Copy or symlink this file as `AGENTS.md` (Antigravity, Pi, Codex) or `CLAUDE.md`
 - Default to zero external dependencies; keep audited primitives only for crypto/auth, ACID/WAL storage, and complex untrusted parsers.
 - Enforce recurring rules mechanically (Architecture → Types → Lints/CI → Tests/Proofs), never by piling up prose.
 - Verify every claim against real running code, never "it compiles" or mocked-only passes; label each "proved" claim E1–E5 (`formal-verify` evidence ladder) — tests and model checks are never rounded up to proof.
+- Blind search queries to guessed numbers and answers. Start with primary datasets or enumerate all sinks, probe counterexamples and tails, and report exact queries.
 - UI mode boundary: inside an existing app with a **closed UI component kit** (`ui-kit.json` / `ui/kit/`, Mode C), reuse the kit and gate with `audit-kit`, `audit-dom`, and `python3 -m crstack_gates compose layers <src> --lang js --rules <rules.json>` — never load creative/editorial UI skills (`frontend-design`, `muller-brockmann-*`, `vignelli-*`, `nyt-data-viz`). A standalone `*.axioms.json` without a kit is not Mode C. Reserve creative skills for greenfield artifacts (Mode A) and `ui-forensics` for recreations (Mode B).
 - Route precedence: when installed third-party skills overlap a row below (e.g., `review`, `diagnose`, `tdd`, `grill-me`, `ui-design-brain`), prefer the first-party route below unless the user explicitly names the alternative.
 

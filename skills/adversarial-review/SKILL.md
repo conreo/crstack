@@ -10,6 +10,7 @@ description: Use when performing adversarial or cross-model review on a diff, PR
 Break changes *before* they ship — without drowning the author in style nits, speculative worries, or scope creep. Two rules govern every review:
 1. **Two independent axes:** Evaluate **Spec/Intent** and **Engineering/Bugs** separately so clean code implementing the wrong thing (or buggy code matching the spec) never masks the other.
 2. **Proof-or-drop:** A behavioral/bug finding survives only when running real code, a failing test, or a concrete `file:line` counterexample proves it breaks intent. Unrun speculation and style preferences are dropped.
+   - Treat research and empirical estimates as unverified if exact query logs are missing or searches smuggle in guesses or lead toward an answer. Check for disconfirming or tail probes before accepting estimates or negative claims.
 
 ## Scope & Pre-Checks
 
