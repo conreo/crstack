@@ -137,7 +137,7 @@ cd crstack
 | [`formal-verify`](skills/formal-verify/SKILL.md) | 并发竞态、租约重试、状态机、解析器、账本、高危不变量 | 选成本最低的穷举工具（直接导真实代码的显式状态 BFS、TLA+/TLC、Kani/CBMC/Z3、Lean 4）；强制做**“能抓出 Bug”变异验证**；画人话 Mermaid 反例图/证明树；落地绑定 `sync_commit` 的项目本地校验 Skill，防止代码改后模型静默漂移。 |
 | [`compose-verify`](skills/compose-verify/SKILL.md) | 模块化模板/开关组合、十万行级代码分层约束或 SHA-256 溯源清单 | 用 SAT/伪布尔约束在声明的模型上穷举判定模块依赖/冲突与预算、死特性与 100% 两两组合覆盖（$t=2$，贪心构造，非最小）；用 Tarjan 强连通分量在静态提取的导入图上检测循环与越界导入并给出拓扑序证书；校验 SHA-256 构建/决策溯源清单（未签名时仅保证完整性）。 |
 | [`infra-verify`](skills/infra-verify/SKILL.md) | Kubernetes（k3s/k8s）、Terraform/IaC 或多租户无服务器基础设施 | 在提取出的拓扑模型上：用有向图割判定 NetworkPolicy/RBAC/IAM 隔离并给出不变式证书（捕捉隐式默认放行）、精确整数 N-1 容灾向量装箱（可重排 vs 原地重调度）、按租户汇总的费用上限；调谐器幂等性为抽样测试。模型与真实集群的一致性需明确声明，不在证明范围内。 |
-| [`ml-eval-verify`](skills/ml-eval-verify/SKILL.md) | ML/量化模型、回测防泄漏、线上漂移熔断或 LLM 调研与事实核验 | 在声明的时间戳上检查时序因果性（$\text{available\_at} \le \text{decision\_at}$）与清除式前向交叉验证、Deflated Sharpe / Holm–Bonferroni 多重检验、CUSUM 线上漂移触发器、`ground-facts` 事实子集封闭核验，以及 **`ml query-audit`** 反搜索偷渡/盲查审计（先查权威主抽样框并做尾部反证）。 |
+| [`ml-eval-verify`](skills/ml-eval-verify/SKILL.md) | ML/量化模型、回测防泄漏、线上漂移熔断或 LLM 调研与事实核验 | 在声明的时间戳上检查时序因果性（$`\text{available\_at} \le \text{decision\_at}`$）与清除式前向交叉验证、Deflated Sharpe / Holm–Bonferroni 多重检验、CUSUM 线上漂移触发器、`ground-facts` 事实子集封闭核验，以及 **`ml query-audit`** 反搜索偷渡/盲查审计（先查权威主抽样框并做尾部反证）。 |
 | [`prove-behavior`](skills/prove-behavior/SKILL.md) | 写测试、评估高危改动的爆炸半径、核验性能提速数据 | 在真实模块接口做自主垂直切片 TDD（杜绝同义反复测试与 Mock 漂移）；第 4/5 级爆炸半径实跑证明；最终编辑后必重跑验证律（$t_{\text{verify}} > t_{\text{edit}}$）；发性能数字前先核实瓶颈与可重复性。 |
 | [`harden-repo`](skills/harden-repo/SKILL.md) | Agent 反复犯同类错，或 `AGENTS.md`/规则文档越来越臃肿 | 按严格优先级把错误变成不可能：**架构 → 类型 → Lint/AST/CI（报错必须指明正确替代写法）→ 测试 → 最后才写文档**；在 `AGENTS.md` 保留规则与强制手段对照表，删光死文档，并对残余文档做盲测消融。 |
 

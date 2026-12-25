@@ -15,7 +15,9 @@ Evidence classes (E1–E5) are defined once in `formal-verify`'s `references/too
 
 Look-ahead leakage destroys backtests silently. Enforce two deterministic checks on every training and evaluation table:
 1. **Row-level causality:** Every feature $x_i$ joined to a decision at $t_i$ must record `available_at` (including publication/settlement lag, never bar open time when using bar close!):
-   $$\text{available\_at}_i + \text{lag} \le \text{decision\_at}_i$$
+   ```math
+   \text{available\_at}_i + \text{lag} \le \text{decision\_at}_i
+   ```
    Compare in **integer nanoseconds** (float64 seconds silently merges values 100 ns apart), reject naive timestamps and mixed units, and fail on an empty table. Emit the offending row(s) and delta.
 2. **Purged Walk-Forward Splits with Embargo:**
    - Every training label interval must end before the test window minus embargo: $t_{\text{end}}^{\text{train}} + \Delta_{\text{embargo}} \le t_{\text{start}}^{\text{test}}$ with $\Delta_{\text{embargo}} > 0$. (This walk-forward rule is sound but incomplete: a valid purged *k-fold* with a later training block is rejected.)

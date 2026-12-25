@@ -12,7 +12,7 @@ Every "proved" / "verified" / "PASS" claim names **its class, the model it is ab
 | **E4** | **Empirical** test on real code (differential, property-based, fuzz, mutation, benchmark) | "Not falsified on these samples" |
 | **E5** | Heuristic, fitted estimate, or statistical gate resting on stated assumptions | "Estimated … assuming …" |
 
-- **E4 arithmetic (rule of three):** zero failures in $n$ independent random cases bounds the failure rate at $\le 3/n$ (95%) **under the sampling distribution only** — 1,000 cases ⇒ $\le 0.3\%$, and nothing about inputs the generator never produces.
+- **E4 arithmetic (rule of three):** zero failures in $n$ independent random cases bounds the failure rate at $\le 3/n$ (95%) **under the sampling distribution only** — 1,000 cases ⇒ $`\le 0.3\%`$, and nothing about inputs the generator never produces.
 - **An LLM's opinion (including a reviewer model's) is never evidence** of correctness or equivalence; it only proposes what to check.
 - **Model↔code link:** a proof binds the *model*. State how the model is tied to shipped code — the checker imports the real code, both are generated from one table, or an exhaustive/differential test compares them — or label the link `TRUSTED (unchecked)`.
 - Never round a class up: E3 is not "for all", E4 is not "proved", a certificate for one config is not a theorem about the product line.

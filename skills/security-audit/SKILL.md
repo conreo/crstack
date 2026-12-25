@@ -12,7 +12,7 @@ Security checklists produce false alarms; mathematical threat modeling plus runn
 ## Mathematical Core
 
 1. **Taint Lattice (Explicit-Flow Integrity):**
-   Model data provenance over the **integrity** lattice $\mathcal{L} = \{\bot \text{ (trusted)} \sqsubset \top \text{ (untrusted)}\}$. Every dangerous sink $S$ (SQL, shell/process, filesystem path, HTML/DOM, outbound HTTP/SSRF, deserialization, regex engine) is safe iff:
+   Model data provenance over the **integrity** lattice $`\mathcal{L} = \{\bot \text{ (trusted)} \sqsubset \top \text{ (untrusted)}\}`$. Every dangerous sink $S$ (SQL, shell/process, filesystem path, HTML/DOM, outbound HTTP/SSRF, deserialization, regex engine) is safe iff:
    $$\forall x \in \text{args}(S): \text{label}(x) = \bot$$
    Untrusted input ($\top$) reaches $S$ safely **only** through a sink-specific **endorser** (sanitizer) $\delta_S: \top \to \bot$ (parameterized queries, `argv` arrays without shell, canonical `realpath` prefix containment, post-DNS non-private IP allowlist, context-aware HTML escaping, bounded-length linear regex).
    **Scope of the claim:** taint tracing follows *explicit* data flows only, so it establishes explicit-flow integrity — **not non-interference**. Untracked channels: implicit flows (branching on tainted data), timing, termination, and resource side channels; name any that matter for the asset and check them separately.

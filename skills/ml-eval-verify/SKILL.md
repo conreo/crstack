@@ -15,7 +15,7 @@ These gates are of three different kinds — keep them apart when reporting (cla
 
 1. **Point-in-Time Temporal Causality (Look-Ahead Leakage):**
    - Every feature/label record must carry an explicit `available_at` timestamp (when the data actually became observable, including reporting/settlement lag) and `decision_at`, timezone-aware, compared in integer nanoseconds.
-   - Check mechanically: $\forall i:\ \text{available\_at}_i + \text{lag} \le \text{decision\_at}_i$. This is exact **on the declared timestamps** — it cannot detect a wrong `available_at` or a leak inside the feature code (full-dataset scalers, joins on restated data).
+   - Check mechanically: $`\forall i:\ \text{available\_at}_i + \text{lag} \le \text{decision\_at}_i`$. This is exact **on the declared timestamps** — it cannot detect a wrong `available_at` or a leak inside the feature code (full-dataset scalers, joins on restated data).
    - **LLM in the loop:** a model whose training data postdates the backtest window carries parametric look-ahead that no timestamp check or "ignore the future" prompt removes, and a pre/post-cutoff score comparison does not isolate it. Require post-cutoff-only evaluation or a matched clean control.
    - For time-series validation, enforce **Purged Walk-Forward CV** with an embargo gap $\Delta_{\text{embargo}} > 0$ so no overlapping target horizon bleeds across train/test splits.
 2. **Multiple-Testing & Backtest Overfitting Tests:**

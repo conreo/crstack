@@ -12,7 +12,7 @@ Evidence classes (E1–E5) are defined once in `formal-verify`'s `references/too
 
 ## 1. Feature-Model Constraints ($\Phi$)
 
-Model each optional module, template add-on, or feature flag $f_i \in \{0, 1\}$ with:
+Model each optional module, template add-on, or feature flag $`f_i \in \{0, 1\}`$ with:
 - **Requires:** $f_a \implies f_b$ (clause $\neg f_a \lor f_b$)
 - **Conflicts (mutex):** $\neg(f_a \land f_b)$ (clause $\neg f_a \lor \neg f_b$)
 - **Exactly-one / at-least-one groups (e.g., auth or theme mode):** $\sum_{i \in G} f_i = 1$
@@ -32,7 +32,7 @@ The search is exact and complete over the model (DPLL + pseudo-Boolean propagati
 For $k$ features, exhaustive testing needs $2^k$ builds, while $t=2$ covering arrays grow roughly logarithmically in $k$:
 1. Enumerate all satisfiable pairs $(f_i=v_i, f_j=v_j)$ such that $\Phi \land (f_i=v_i) \land (f_j=v_j)$ is SAT.
 2. Construct valid configurations (each satisfying $\Phi$) covering every satisfiable pair.
-3. Verify coverage ratio $= 100\%$ of satisfiable pairs — never silently drop constraints when generating test matrices.
+3. Verify coverage ratio $`= 100\%`$ of satisfiable pairs — never silently drop constraints when generating test matrices.
 
 **Honest limits:** the construction is greedy (e.g. 11 rows where the optimum is 6 for 10 unconstrained flags); finding the minimum is NP-hard, so report `array_size` and "greedy", never "minimal". That most field failures involve $\le 2$ interacting parameters (NIST: 1–6) is an empirical observation — pairwise coverage is test *design*, and the tests themselves remain E4.
 

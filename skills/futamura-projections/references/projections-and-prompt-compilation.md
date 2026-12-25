@@ -26,7 +26,9 @@ A meta-generator that accepts an interpreter/language definition and produces a 
 ## 2. LLM Prompts as Interpreters (Compiling Agents to Code)
 
 An LLM agent running with a long static system prompt is literally an interpreter:
-$$\text{out} = \llbracket \text{LLM} \rrbracket(\text{system\_prompt} + \text{static\_rules},\ \text{dynamic\_request})$$
+```math
+\text{out} = \llbracket \text{LLM} \rrbracket(\text{system\_prompt} + \text{static\_rules},\ \text{dynamic\_request})
+```
 
 Every request pays:
 - Full token cost of re-reading static rules/schemas/examples.
