@@ -19,6 +19,7 @@ Find the **earliest index $i^*$** where precondition $\text{pre}_{i^*}(s_{i^*-1}
 
 1. **Deterministic Failing Predicate:** Read the full error/stack trace and recent changes (`git diff`). Construct a minimal reproducible command $T(x) \to \text{FAIL}$. If the failure is non-deterministic, **stabilize the trigger first** (pin seed/clock/ordering, or define $T$ as "fails at least once in $m$ runs" with $m$ chosen for a stated miss probability); only then shrink a large input via **delta debugging (`ddmin`)**, whose 1-minimality guarantee assumes a deterministic test.
 2. **Boundary Bisection ($O(\log k)$ under a deterministic, monotone predicate):**
+   - Enumerate all callers and downstream sinks before narrowing grep to the suspected cause. Check paths that could falsify it.
    - For multi-layer pipelines (CLI/API → service → DB/worker, CI → build → runtime), instrument inputs/outputs $(s_{i-1}, s_i)$ at each seam in **one** diagnostic run to locate $i^*$.
    - For regressions across history, run `git bisect run <predicate>` to localize the breaking commit in $O(\log n)$ steps. Bisection is correct only if the predicate is deterministic and history has a single good→bad transition; verify the answer by testing the culprit and its parent directly (and reverting it on `HEAD`). With a flaky predicate, repeat each step to a stated confidence or use Bayesian (flake-aware) bisection, and report that confidence.
    - For deep call stacks, trace the corrupt value backward to the first line that constructed or failed to reject it.

@@ -1,6 +1,6 @@
 # Sink-to-Endorser Matrix & Security PoC Template
 
-**Terminology.** $\{\text{trusted} \sqsubset \text{untrusted}\}$ is an *integrity* lattice; raising trust through a sanitizer is **endorsement**. (*Declassification* is the confidentiality dual: releasing secret data to a public observer.) Taint tracking over this lattice is sound only for **explicit flows** (Schoepe, Balliu, Pierce, Sabelfeld, *Explicit Secrecy*, EuroS&P 2016); it does not establish non-interference.
+**Terminology.** $`\{\text{trusted} \sqsubset \text{untrusted}\}`$ is an *integrity* lattice; raising trust through a sanitizer is **endorsement**. (*Declassification* is the confidentiality dual: releasing secret data to a public observer.) Taint tracking over this lattice is sound only for **explicit flows** (Schoepe, Balliu, Pierce, Sabelfeld, *Explicit Secrecy*, EuroS&P 2016); it does not establish non-interference.
 
 ## 1. Mandatory Sink-to-Endorser Table ($\top \xrightarrow{\delta_S} \bot$)
 

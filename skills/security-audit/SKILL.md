@@ -12,7 +12,7 @@ Security checklists produce false alarms; mathematical threat modeling plus runn
 ## Mathematical Core
 
 1. **Taint Lattice (Explicit-Flow Integrity):**
-   Model data provenance over the **integrity** lattice $\mathcal{L} = \{\bot \text{ (trusted)} \sqsubset \top \text{ (untrusted)}\}$. Every dangerous sink $S$ (SQL, shell/process, filesystem path, HTML/DOM, outbound HTTP/SSRF, deserialization, regex engine) is safe iff:
+   Model data provenance over the **integrity** lattice $`\mathcal{L} = \{\bot \text{ (trusted)} \sqsubset \top \text{ (untrusted)}\}`$. Every dangerous sink $S$ (SQL, shell/process, filesystem path, HTML/DOM, outbound HTTP/SSRF, deserialization, regex engine) is safe iff:
    $$\forall x \in \text{args}(S): \text{label}(x) = \bot$$
    Untrusted input ($\top$) reaches $S$ safely **only** through a sink-specific **endorser** (sanitizer) $\delta_S: \top \to \bot$ (parameterized queries, `argv` arrays without shell, canonical `realpath` prefix containment, post-DNS non-private IP allowlist, context-aware HTML escaping, bounded-length linear regex).
    **Scope of the claim:** taint tracing follows *explicit* data flows only, so it establishes explicit-flow integrity — **not non-interference**. Untracked channels: implicit flows (branching on tainted data), timing, termination, and resource side channels; name any that matter for the asset and check them separately.
@@ -30,6 +30,7 @@ Security checklists produce false alarms; mathematical threat modeling plus runn
 Load [references/taint-and-authz-checklist.md](references/taint-and-authz-checklist.md) for the sink-to-endorser matrix and PoC template.
 
 1. **Map Trust Boundaries:** Enumerate all entry points where $\top$ enters (HTTP/RPC, webhooks, CLI/env, uploaded files, DB/LLM outputs) and all high-value sinks/assets.
+   - Enumerate all in-scope sinks and their callers before narrowing grep to a suspected path. Include alternate entry points.
 2. **Trace Paths ($\top \to S$) & AuthZ Gaps:** Inspect concrete `file:line` call chains — check IDOR (swapping resource IDs across principals), TOCTOU races on balance/quota checks, SSRF redirects, path traversal (`..` / symlinks), and fail-open exception handlers.
 3. **Prove or Drop:** For every candidate vulnerability, execute a minimal **local PoC** (unit test or curl/python script against the real module) showing observed exploit vs. required safe denial, validated by a deterministic check (crash/sanitizer, observed side effect, denied-vs-allowed response) rather than a model's judgement. Drop theoretical warnings lacking a reachable path.
 4. **Track Coverage & Disproven Hypotheses (Multi-Turn / Parallel Audits):** Maintain a compact exploration ledger anchored to `file:line` or endpoint (`anchor | hypothesis | PROVED / DISPROVED / BLOCKED | evidence`) so compactions and sibling agents never re-test cleared paths or retry disproven exploits.

@@ -8,13 +8,16 @@ Evidence classes (E1–E5) are defined once in `formal-verify`'s `references/too
 | DSR | A deflated Sharpe probability clears a threshold | E5 statistical test | That the strategy is not overfit — depends on honest $N$, iid-style returns |
 | Holm–Bonferroni | Step-down rejections on supplied p-values | Exact procedure; FWER control is a theorem under any dependence | p-values you did not list; invalid p-values |
 | CUSUM | Statistic crossed $h$ | Exact recursion; ARL/detection power are estimates (E5) | Small shifts ($\le k\sigma$: slow or never), variance changes (unless charted), non-Gaussian tails |
-| Grounded facts | Extracted entities ⊆ verified record | E5 extraction + exact inclusion | Facts the extractor does not recognise |
+| Grounded facts | Extracted entities ⊆ verified record; relational `(subject, entity, attr, value)` triples ⊆ verified triples | E5 extraction + exact inclusion (E2 on typed ontology triples) | Facts the extractor does not recognise; free-text extraction for relational triples |
+| Join fanout / containment | Null keys, key-type mismatches, left-in-right containment, row-multiplication ratio on sample rows | E4 empirical sample test | Unsampled production rows (enforce DB `UNIQUE`/`FK` constraints for E2) |
 
 ## 1. Point-in-Time Temporal Causality
 
 Look-ahead leakage destroys backtests silently. Enforce two deterministic checks on every training and evaluation table:
 1. **Row-level causality:** Every feature $x_i$ joined to a decision at $t_i$ must record `available_at` (including publication/settlement lag, never bar open time when using bar close!):
-   $$\text{available\_at}_i + \text{lag} \le \text{decision\_at}_i$$
+   ```math
+   \text{available\_at}_i + \text{lag} \le \text{decision\_at}_i
+   ```
    Compare in **integer nanoseconds** (float64 seconds silently merges values 100 ns apart), reject naive timestamps and mixed units, and fail on an empty table. Emit the offending row(s) and delta.
 2. **Purged Walk-Forward Splits with Embargo:**
    - Every training label interval must end before the test window minus embargo: $t_{\text{end}}^{\text{train}} + \Delta_{\text{embargo}} \le t_{\text{start}}^{\text{test}}$ with $\Delta_{\text{embargo}} > 0$. (This walk-forward rule is sound but incomplete: a valid purged *k-fold* with a later training block is rejected.)
@@ -79,5 +82,7 @@ python3 -m crstack_gates ml dsr --sharpe 1.3 --sharpe-frequency annualized --per
 python3 -m crstack_gates ml holm <pvalues.json> --alpha 0.05 [--require variant_b]
 python3 -m crstack_gates ml cusum <series.json> --mean 0.0 --std 1.0 --k 0.5 --h 4.5 --state <cusum-state.json> --variance
 python3 -m crstack_gates ml ground-facts <page.html> --record <client.json>
+python3 -m crstack_gates ontology bind <ontology.json> --facts <triples.json>
+python3 -m crstack_gates ontology check-join <join-sample.json>
 ```
 Read `caveats`, `sr_variance_source`, `blind_to_sustained_shift_at_or_below_sigma`, `in_control_arl_estimate`, `trigger_reasons`, `extractor_coverage`, and `unsupported_record_classes` in the output; `ml cusum` also runs a whole-sample bias test (`--bias-z`, default 5).

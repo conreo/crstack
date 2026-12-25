@@ -16,7 +16,7 @@ General program equivalence is undecidable, and the equation itself is only requ
 Rules for rung 3 so it means something:
 - **The generator must reach the changed paths:** measure branch coverage of `p_s` under the generator (every residual branch, every folded threshold, every error path) and add directed cases until it does. A check that never runs a defect-exposing input accepts the defect.
 - **Lockstep mode:** run `p(s, d)` and `p_s(d)` side by side on the same input with fresh state, comparing value, exception, and side-effect log after each call (and at each observable step for stateful/streaming code), so the first divergence is pinpointed.
-- **State the bound:** 0 failures in $n$ independent random cases ⇒ failure rate $\le 3/n$ at 95% under that generator's distribution (1,000 cases ⇒ $\le 0.3\%$) — nothing about inputs it never produces.
+- **State the bound:** 0 failures in $n$ independent random cases ⇒ failure rate $\le 3/n$ at 95% under that generator's distribution (1,000 cases ⇒ $`\le 0.3\%`$) — nothing about inputs it never produces.
 - **Report it as tested:** "not falsified on N cases, coverage X%", never "proved equivalent".
 
 ## 1. Standalone Isolation Check

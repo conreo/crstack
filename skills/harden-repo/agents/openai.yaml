@@ -1,0 +1,7 @@
+interface:
+  display_name: "Harden Repo"
+  short_description: "Turn prose agent rules into types, lints, and CI checks"
+  default_prompt: "Use $harden-repo to replace recurring prose rules with mechanical checks and prune bloat."
+
+policy:
+  allow_implicit_invocation: true

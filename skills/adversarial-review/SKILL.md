@@ -10,12 +10,13 @@ description: Use when performing adversarial or cross-model review on a diff, PR
 Break changes *before* they ship — without drowning the author in style nits, speculative worries, or scope creep. Two rules govern every review:
 1. **Two independent axes:** Evaluate **Spec/Intent** and **Engineering/Bugs** separately so clean code implementing the wrong thing (or buggy code matching the spec) never masks the other.
 2. **Proof-or-drop:** A behavioral/bug finding survives only when running real code, a failing test, or a concrete `file:line` counterexample proves it breaks intent. Unrun speculation and style preferences are dropped.
+   - Treat research and empirical estimates as unverified if exact query logs are missing or searches smuggle in guesses or lead toward an answer. Check for disconfirming or tail probes before accepting estimates or negative claims.
 
 ## Scope & Pre-Checks
 
-1. Pin a single fixed diff range (`git merge-base HEAD origin/<base>` to working tree, plus untracked files) and keep that exact diff command across every round.
+1. Pin a single fixed diff range (`git merge-base HEAD origin/<base>` to working tree, plus untracked files), record baseline `git diff --shortstat <base>`, and keep that exact diff command across every round.
 2. State **Intent** and **Out of scope** in 1–2 sentences from the prompt/spec/commit history.
-3. Run existing repo checks first; never send already-broken code into review without noting pre-failing checks.
+3. Address known issues and outstanding PR comments (skipping code being replaced) and run existing repo checks first; never send already-broken code into review without noting pre-failing checks.
 
 ## Executing the Review
 
@@ -41,7 +42,8 @@ Every reported finding must include: `ID [severity] [axis] file:line`, exact com
 - **Default budget:** Max **3 rounds** (extend to 5 only for security, auth, data loss, or concurrency while a proven `blocker`/`should` remains open).
 - **Round 1:** Full diff review.
 - **Rounds 2+:** Open finding IDs and newly changed code only, sending the cumulative ledger (`fixed`, `disagree` + evidence, `declined` + reason).
-- **Verify every finding yourself:** Re-run the reviewer's repro command before editing. Agree → apply smallest fix and re-verify; Disagree → reply with concrete evidence; Nit/out-of-scope → decline in one line.
+- **Verify every finding yourself:** Verify findings against code as results arrive (without editing scoped files until every active reviewer finishes the round) and re-run the repro before editing. Agree → apply smallest fix (keeping a permanent test only if it clears the repo's testing bar) and re-verify; Disagree → reply with concrete evidence; Nit/out-of-scope → decline in one line.
+- **Diff-growth stop:** Compare `git diff --shortstat <base>` before and after review fixes. If review changes grow the PR meaningfully beyond intent, stop immediately and check with the user before making further changes or starting another round.
 - **Stop conditions:**
   - `APPROVE` on the current behavior diff with zero open `blocker`/`should` findings.
   - Budget exhausted or an item remains disputed after 2 replies → stop and present both sides in 2–3 lines each for human decision. Budget end is not approval.

@@ -21,6 +21,7 @@ Choose the lowest-cost tool that answers the exact question (see [references/too
 - **TLA+ / TLC:** best for distributed protocols, async multi-process designs, and temporal liveness/deadlock properties.
 - **Code-level SMT / bounded verifiers (Kani, CBMC, Z3, Dafny, Verus):** best for memory safety, arithmetic overflow, and data-structure invariants directly on source code.
 - **Lean 4:** best for unbounded inductive proofs (no finite bound suffices) — require a closed proof under the mechanical anti-cheat gate (every theorem enumerated, `#print axioms` ⊆ `propext`, `Classical.choice`, `Quot.sound`; zero `sorry`, custom axioms, or `native_decide`).
+- **UI ↔ Backend Protocol Product Gate (`python3 -m crstack_gates contract`):** for full-stack Web/Mobile/k3s/Serverless contracts, run `python3 -m crstack_gates contract check <contract.json>` (E3 bounded product BFS per op — single active submission `active_seq ≤ 2`, inflight depth `≤ 2`, wire duplication on retryable/optimistic/offline/api-only mutations, ephemeral restarts on `k3s`/`serverless`/`offline_queueable` — plus E2 bounds/authz/exact-rational Doherty latency) and `python3 -m crstack_gates contract prove-lean` (E1 universal Lean 4 theorems in `proofs/ProtocolSafety.lean`).
 - **Property / differential fuzzing:** honest fallback when no formal verifier exists for the target language — run against the real code, never a hand-waved sketch, and report it as tested (class **E4**), never as proved.
 
 ### 2. Enforce Five Soundness Non-Negotiables

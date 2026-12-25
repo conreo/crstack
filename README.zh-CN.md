@@ -28,7 +28,7 @@
 
 **`crstack` 选择完全相反的路线：**
 
-- **硬上限 17 个正交 Skill**（全部 Skill 元数据常驻仅约 **1,140 tokens** + 一份 38 行的 [`AGENTS.md`](templates/AGENTS.md) 路由表 ≈ **总计 ~1,950 tokens**）。凡是机器能检查的规则，一律写进类型系统、Lint、CI 和证明脚本，绝不堆废话文档。
+- **硬上限 17 个正交 Skill**（以 `python3 scripts/validate_skills.py` 实时统计为准，当前约 **~1,137 tokens** 元数据 + 一份 44 行的 [`AGENTS.md`](templates/AGENTS.md) 路由表 ≈ **核心包总计 ~2,306 tokens**，不含可选 `crstack-ui` 或第三方 Skill）。凡是机器能检查的规则，一律写进类型系统、Lint、CI 和证明脚本，绝不堆废话文档。
 - **默认自主推进，随时可放心离开：** 没有任何 `disable-model-invocation` 阻断自动触发。所有可逆操作直接推进，关键决策记入只追加的 `decisions.tsv`，事件驱动盯 CI（禁止 `sleep` 轮询），默认采用 **`stop` 模式**（做到 PR 绿灯待合并为止；只要你提出质疑立刻切回 `WIP:` 草稿）。不可逆操作必须停下来等你确认。
 - **用真代码和证明说话，不靠嘴说：** 针对高风险逻辑跑穷举式形式化验证（直接跑真实代码的 BFS 状态探索、TLA+/TLC、Kani/CBMC/Z3、Lean 4）并画出人话 Mermaid 图；测试只打真实模块接口（垂直切片、拒绝同义反复与假 Mock）；跨厂商对抗审查只保留“能用运行结果证明破坏意图”的真实 Bug。**“已证明”绝不拔高：** 每条结论都标明证据等级 —— E1 机器检查的全称证明、E2 可复核的证书/单实例、E3 在声明的有限模型上穷举、E4 经验测试、E5 依赖假设的估计 —— 以及它针对的模型、模型与代码如何绑定（见[证据阶梯](skills/formal-verify/references/tool-selection-and-sync.md)）。
 - **向“零依赖”演进，但绝不鲁莽：** 吸收了 Erik Meijer 的“软件改装车间（Chop Shop）”理念与 Jones、Gomard、Sestoft 经典教材 [*Partial Evaluation and Automatic Program Generation*](https://www.cs.utexas.edu/~novak/jonesgomardsestoft.pdf)（1993）。把只用到 10% 功能的臃肿库、框架和昂贵 LLM Prompt 特化成精简直连代码 —— 同时**坚决拒绝**手搓加密/鉴权、破坏多进程 ACID 持久化或引入 $O(n^2)$ DoS 隐患。
@@ -77,10 +77,19 @@ cd crstack
 </details>
 
 <details>
-<summary><strong>Codex / 通用 Agent Skills</strong>（<code>~/.agents/skills/</code> + <code>~/.agents/AGENTS.md</code>）</summary>
+<summary><strong>Codex</strong>（<code>$CODEX_HOME/skills/</code> + <code>$CODEX_HOME/AGENTS.md</code>，默认 <code>~/.codex/</code>）</summary>
 
 ```bash
 ./scripts/install.sh --target codex --with-router
+```
+
+</details>
+
+<details>
+<summary><strong>通用 Agent Skills</strong>（<code>~/.agents/skills/</code> + <code>~/.agents/AGENTS.md</code>）</summary>
+
+```bash
+./scripts/install.sh --target agents --with-router
 ```
 
 </details>
@@ -103,7 +112,7 @@ cd crstack
 
 </details>
 
-> **为什么强烈建议带上 `--with-router`：** 各家 Agent 启动时只会读取 Skill 的名称和简短描述，仅靠描述模型经常会“觉得自己能直接写”而漏掉工作流类 Skill。加上这份仅 38 行的 [`templates/AGENTS.md`](templates/AGENTS.md) 路由表后，模型在第一轮就会看到清晰的触发映射，无需你手动输入 `/skill-name` 也能可靠自主调用。（如果目标位置已有你自己的 `CLAUDE.md` 或 `AGENTS.md`，建议把路由表合并进去，不要盲目用 `--force` 覆盖。）
+> **为什么强烈建议带上 `--with-router`：** 各家 Agent 启动时只会读取 Skill 的名称和简短描述，仅靠描述模型经常会“觉得自己能直接写”而漏掉工作流类 Skill。加上这份仅 44 行的 [`templates/AGENTS.md`](templates/AGENTS.md) 路由表后，模型在第一轮就会看到清晰的触发映射，无需你手动输入 `/skill-name` 也能可靠自主调用。（如果目标位置已有你自己的 `CLAUDE.md` 或 `AGENTS.md`，建议把路由表合并进去，不要盲目用 `--force` 覆盖。）
 
 ---
 
@@ -116,7 +125,7 @@ cd crstack
 | [`spec-grill`](skills/spec-grill/SKILL.md) | 需求模糊或涉及不可逆决策（表结构、API/协议、鉴权边界、数据迁移） | 区分不可逆**单向门**与可逆双向门，仅针对最高信息熵的 1–3 个单向门给出权衡与默认推荐，输出紧凑可执行规格（不变量、非目标、垂直切片、退出谓词）；纯可逆任务直接跳过盘问。 |
 | [`autopilot`](skills/autopilot/SKILL.md) | 无人值守端到端任务、盯 PR/CI、长周期改动 | 从需求直达可合并交付（默认 `stop` 停在合并门禁前；仅当你明确授权时才 `send` 自动合并）。模糊单向门自动路由至 `spec-grill`、故障自动路由至 `causal-debug`；关键决策记入只追加的 `decisions.tsv`，人类提出异议立即转草稿 `WIP:`，事件驱动盯 CI 绝不轮询。 |
 | [`catch-up`](skills/catch-up/SKILL.md) | 恢复陈旧分支/PR/会话，或接手他人/旧 Agent 半成品 | 拉取最新 `origin` 核实真实状态，果断决策 **DROP**（干净关闭并清理）或 **CONTINUE**（变基 + 概念冲突检查，完整保留原作者 Git 署名），输出 15 秒可读完的极简进度摘要。 |
-| [`adversarial-review`](skills/adversarial-review/SKILL.md) | 对非平凡 Diff/PR 做对抗审查，或评估/回应外部审查意见 | 拆分为独立双轴（**需求对齐 Spec** vs **真实缺陷/安全/不变量**），可选用不同厂商模型冷启动审查。**有证留、无证弃：** 必须给出运行命令与实测输出或精确反例，3 轮上限 + 台账防需求膨胀；回应外部评审按“验证优先于迎合（$\text{Verify} \succ \text{Agree}$）”逐条核实与过滤死代码。 |
+| [`adversarial-review`](skills/adversarial-review/SKILL.md) | 对非平凡 Diff/PR 做对抗审查，或评估/回应外部审查意见 | 拆分为独立双轴（**需求对齐 Spec** vs **真实缺陷/安全/不变量**），可选用不同厂商模型冷启动审查。**有证留、无证弃：** 必须给出运行命令与实测输出或精确反例；缺少原始查询日志或反证探测的调研估算一律视为未验证；3 轮上限 + 台账防需求膨胀；回应外部评审按“验证优先于迎合（$\text{Verify} \succ \text{Agree}$）”逐条核实。 |
 
 ### 2. 形式化证明、因果排障与防污染刹车
 
@@ -128,7 +137,7 @@ cd crstack
 | [`formal-verify`](skills/formal-verify/SKILL.md) | 并发竞态、租约重试、状态机、解析器、账本、高危不变量 | 选成本最低的穷举工具（直接导真实代码的显式状态 BFS、TLA+/TLC、Kani/CBMC/Z3、Lean 4）；强制做**“能抓出 Bug”变异验证**；画人话 Mermaid 反例图/证明树；落地绑定 `sync_commit` 的项目本地校验 Skill，防止代码改后模型静默漂移。 |
 | [`compose-verify`](skills/compose-verify/SKILL.md) | 模块化模板/开关组合、十万行级代码分层约束或 SHA-256 溯源清单 | 用 SAT/伪布尔约束在声明的模型上穷举判定模块依赖/冲突与预算、死特性与 100% 两两组合覆盖（$t=2$，贪心构造，非最小）；用 Tarjan 强连通分量在静态提取的导入图上检测循环与越界导入并给出拓扑序证书；校验 SHA-256 构建/决策溯源清单（未签名时仅保证完整性）。 |
 | [`infra-verify`](skills/infra-verify/SKILL.md) | Kubernetes（k3s/k8s）、Terraform/IaC 或多租户无服务器基础设施 | 在提取出的拓扑模型上：用有向图割判定 NetworkPolicy/RBAC/IAM 隔离并给出不变式证书（捕捉隐式默认放行）、精确整数 N-1 容灾向量装箱（可重排 vs 原地重调度）、按租户汇总的费用上限；调谐器幂等性为抽样测试。模型与真实集群的一致性需明确声明，不在证明范围内。 |
-| [`ml-eval-verify`](skills/ml-eval-verify/SKILL.md) | ML/量化模型、回测防泄漏、线上漂移熔断或 LLM 生成内容事实核验 | 在声明的时间戳上检查时序因果性（$\text{available\_at} \le \text{decision\_at}$）与清除式前向交叉验证、Deflated Sharpe / Holm–Bonferroni 多重检验（统计检验，依赖假设）、带已知盲区说明的 CUSUM 线上漂移触发器，以及在抽取器覆盖范围内的 LLM 事实子集封闭核验。 |
+| [`ml-eval-verify`](skills/ml-eval-verify/SKILL.md) | ML/量化模型、回测防泄漏、线上漂移熔断或 LLM 调研与事实核验 | 在声明的时间戳上检查时序因果性（$`\text{available\_at} \le \text{decision\_at}`$）与清除式前向交叉验证、Deflated Sharpe / Holm–Bonferroni 多重检验、CUSUM 线上漂移触发器、`ground-facts` 事实子集封闭核验，以及 **`ml query-audit`** 反搜索偷渡/盲查审计（先查权威主抽样框并做尾部反证）。 |
 | [`prove-behavior`](skills/prove-behavior/SKILL.md) | 写测试、评估高危改动的爆炸半径、核验性能提速数据 | 在真实模块接口做自主垂直切片 TDD（杜绝同义反复测试与 Mock 漂移）；第 4/5 级爆炸半径实跑证明；最终编辑后必重跑验证律（$t_{\text{verify}} > t_{\text{edit}}$）；发性能数字前先核实瓶颈与可重复性。 |
 | [`harden-repo`](skills/harden-repo/SKILL.md) | Agent 反复犯同类错，或 `AGENTS.md`/规则文档越来越臃肿 | 按严格优先级把错误变成不可能：**架构 → 类型 → Lint/AST/CI（报错必须指明正确替代写法）→ 测试 → 最后才写文档**；在 `AGENTS.md` 保留规则与强制手段对照表，删光死文档，并对残余文档做盲测消融。 |
 

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Formal Verify"
+  short_description: "Verify state machines and protocols with BFS, TLA+, or Lean"
+  default_prompt: "Use $formal-verify to model-check or formally prove the safety invariants of this module."
+
+policy:
+  allow_implicit_invocation: true

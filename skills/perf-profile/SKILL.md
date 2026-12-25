@@ -17,7 +17,7 @@ Guessing bottlenecks wastes complexity and often makes code slower. Optimize **o
    **Gate:** Do not optimize any component with $f < 0.10$ unless it directly dominates tail latency (`p99`) or memory OOM.
 
 2. **Empirical Complexity Exponent (Catch Hidden $O(n^2)$):**
-   Measure runtime $T(N)$ across geometric sizes $N \in \{N_0, 2N_0, 4N_0, 8N_0\}$ and compute the scaling exponent:
+   Measure runtime $T(N)$ across geometric sizes $`N \in \{N_0, 2N_0, 4N_0, 8N_0\}`$ and compute the scaling exponent:
    $$\hat{\alpha} = \log_2 \frac{T(2N)}{T(N)}$$
    - $\hat{\alpha} \approx 1.0 \implies O(N)$ or $O(N \log N)$ — the probe cannot tell these apart (healthy either way).
    - $\hat{\alpha} \ge 1.8 \implies$ algorithmic $O(N^2)$ trap (nested scan, quadratic string/array copy, or N+1 queries) — fix the algorithm/index before micro-optimizing constants!
