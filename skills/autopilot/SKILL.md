@@ -64,5 +64,6 @@ Keep the handoff scannable in 30 seconds:
 ## Reference Files
 
 - [references/decision-log.md](references/decision-log.md) — Append-only `decisions.tsv` format, transcript truth audit, and Attention review (optional second reader).
+- [references/multi-package-coordination.md](references/multi-package-coordination.md) — Boundary-triggered 3-gear scaling (direct / bounded PR / multi-package DAG), disjoint ownership, and compact delegated returns.
 - [references/pr-and-ci-watching.md](references/pr-and-ci-watching.md) — Event-driven PR/CI watching across T3 Code, Claude Code, Antigravity, Pi, and `gh` CLI rate-limit hygiene.
 - [scripts/log-decision.sh](scripts/log-decision.sh) — Safe helper to append sanitized TSV rows with ISO8601 timestamps.

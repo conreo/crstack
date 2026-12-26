@@ -28,6 +28,7 @@ MAX_DESC_LEN = 1024
 MAX_SKILL_LINES = 500
 MAX_TOTAL_METADATA_TOKENS = 1300  # strict anti-pollution ceiling (~4 chars/token)
 MAX_ROUTER_LINES = 50
+MAX_ROUTER_TOKENS = 1300  # strict anti-pollution ceiling (~4 chars/token)
 ALLOWED_FRONTMATTER_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
 
 
@@ -230,6 +231,9 @@ def validate_router(skill_names: set[str]) -> tuple[list[str], int]:
     lines = text.splitlines()
     if len(lines) > MAX_ROUTER_LINES:
         errors.append(f"templates/AGENTS.md has {len(lines)} lines (limit {MAX_ROUTER_LINES})")
+    est_tokens = (len(text) + 3) // 4
+    if est_tokens > MAX_ROUTER_TOKENS:
+        errors.append(f"templates/AGENTS.md is ~{est_tokens} tokens (limit {MAX_ROUTER_TOKENS})")
     for name in sorted(skill_names):
         if f"`{name}`" not in text:
             errors.append(f"templates/AGENTS.md missing routing entry for `{name}`")

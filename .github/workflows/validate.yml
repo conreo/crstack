@@ -14,7 +14,27 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate skills, evals, links, and metadata token budget
-        run: python3 scripts/validate_skills.py
+        run: |
+          python3 scripts/validate_skills.py
+          python3 - <<'PY'
+          import tempfile
+          from pathlib import Path
+          import scripts.validate_skills as vs
+
+          orig = vs.ROUTER_TEMPLATE
+          try:
+              with tempfile.TemporaryDirectory() as td:
+                  bloated = Path(td) / "AGENTS.md"
+                  # <= 50 lines, all skill names present, but exceeds MAX_ROUTER_TOKENS
+                  names = sorted(p.name for p in vs.SKILLS_DIR.iterdir() if p.is_dir())
+                  bloated.write_text(" ".join(f"`{n}`" for n in names) + "\n" + ("x" * (vs.MAX_ROUTER_TOKENS * 4 + 40)) + "\n", encoding="utf-8")
+                  vs.ROUTER_TEMPLATE = bloated
+                  errs, _ = vs.validate_router(set(names))
+                  assert any("tokens (limit" in e for e in errs), f"Expected router token ceiling error, got: {errs}"
+          finally:
+              vs.ROUTER_TEMPLATE = orig
+          print("validate_router token ceiling fail-closed check OK")
+          PY
       - name: Lint shell scripts
         run: |
           bash -n scripts/install.sh

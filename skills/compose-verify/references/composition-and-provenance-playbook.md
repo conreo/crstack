@@ -45,7 +45,7 @@ In large repositories (100k–500k+ LOC), architecture decays unless verified me
   - `{"forbid": [{"from": "strategies.*", "to": "exchanges.*", "transitive": true}]}` — without `transitive` (or `--transitive`) only **direct** edges are checked, so `strategies → util → exchanges` passes.
   - `{"allow_only": [{"target": "exchanges.*", "allowed_callers": ["executor.risk_gate"]}]}` (or for React/TS UI kits: `{"target": "pkg:@tanstack/react-table", "allowed_callers": ["kit.*"]}`).
   - A rule whose pattern matches no module **fails** (typo guard) unless `--allow-vacuous-rules`.
-- **Extraction limits:** static Python `import` statements (plus string-literal `importlib.import_module("x")`) and static JS/TS/JSX/TSX `import`/`export ... from`/`require("x")`/`import("x")` (`--lang auto|python|js`, honoring `tsconfig.json` `paths`). Any other dynamic import is listed in `unresolved_dynamic_imports` and fails unless `--allow-dynamic`; reflection, entry-point plugins, and DI wiring are invisible. State the extractor and its blind spots next to every "acyclic" claim.
+- **Extraction limits:** static Python `import` statements (plus string-literal `importlib.import_module("x")`), static JS/TS/JSX/TSX `import`/`export ... from`/`require("x")`/`import("x")` (`--lang auto|python|js`, honoring `tsconfig.json` `paths`), and Rust Cargo workspaces or `cargo metadata --format-version 1` JSON (`--lang rust`, reconciling workspace inventory and declared unconditional deps, separating normal/dev/build edges, and flagging untracked on-disk `[package]` `Cargo.toml` manifests). Unresolved dynamic imports fail unless `--allow-dynamic`; reflection, entry-point plugins, DI wiring, intra-crate Rust `mod`/`use` edges, inactive optional features, and runtime RPC/HTTP/queue service calls are invisible. State the extractor and its blind spots next to every "acyclic" claim.
 
 ## 4. Provenance Manifest (SHA-256 Lineage) & Authenticity Levels
 
@@ -67,7 +67,10 @@ If `crstack-gates` is installed locally, run its zero-dependency exact verifier 
 ```bash
 python3 -m crstack_gates compose feature-check <model.json> --config <selection.json>
 python3 -m crstack_gates compose pairwise <model.json>
-python3 -m crstack_gates compose layers <root_or_graph> [--lang auto|python|js] [--rules <rules.json>] [--transitive] [--allow-dynamic]
+python3 -m crstack_gates compose layers <root_or_graph> [--lang auto|python|js|rust] [--rules <rules.json>] [--transitive] [--allow-dynamic]
+python3 -m crstack_gates compose impact <root_or_graph> (--changed <nodes> | --changed-files <paths>) [--direction reverse|forward|both]
+python3 -m crstack_gates compose path <root_or_graph> --from <src> --to <dst> [--expect-unreachable|--expect-reachable]
+python3 -m crstack_gates contract mesh <mesh.json> [--path-from <svcA> --path-to <svcB>] [--impact <svc,...>]
 python3 -m crstack_gates compose provenance-build --output <artifact> --inputs <inputs.json> [--file name=path] \
     [--metadata <meta.json>] [--key-env PROVENANCE_KEY] -o <manifest.json>
 python3 -m crstack_gates compose provenance <manifest.json> --output <artifact> --inputs <inputs.json> [--file name=path] \
