@@ -22,7 +22,7 @@ Every "proved" / "verified" / "PASS" claim names **its class, the model it is ab
 | Target Property | Preferred Tool | Why |
 |---|---|---|
 | In-process concurrent interleavings, leases, retries, idempotency (Python/JS/Go/Rust) | **Direct-code explicit-state BFS** importing real code | Zero model-code drift; explores every bounded interleaving exhaustively in milliseconds; zero external toolchain friction |
-| Multi-node / distributed protocols, crash-recovery designs, temporal liveness (`<>`, `[]`) | **TLA+ / TLC** | Industry standard for protocol state spaces; catches subtle liveness & split-brain races |
+| Multi-node / distributed protocols, crash-recovery designs, temporal liveness (`<>`, `[]`) | **TLA+ / TLC** (`python3 -m crstack_gates contract prove-tla [spec.tla] [--cfg <spec.cfg>] [--mutant <broken.tla>]`) | Industry standard for protocol state spaces; catches subtle liveness & split-brain races; `crstack-gates` wraps TLC with frozen-SHA, deadlock, constraint, trivial-`TRUE`, and dead-action anti-cheat checks + Mermaid counterexamples |
 | Rust/C/C++ unsafe code, overflow, slice bounds, panic freedom | **Kani (Rust) / CBMC (C)** | Bit-accurate symbolic/bounded model checking directly on real code |
 | Constraint solving, arithmetic/bitvector/policy equivalence | **Z3 / SMT** | Decides universal quantifier-free formulas over exact integer/bitvector/real theories |
 | Unbounded inductive theorems, compiler/PE soundness | **Lean 4** | Machine-checked proofs for all sizes $n$ (E1); gate with §3 anti-cheat (`propext`, `Classical.choice`, `Quot.sound` only). Prefer the automated tier first (`omega`, `grind`, `bv_decide`, Dafny/Verus/SMT) and pin the toolchain version |
