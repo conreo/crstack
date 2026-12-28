@@ -23,14 +23,18 @@ NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 FORCE_AT_REF_RE = re.compile(r"(?:^|\s)@skills/[^\s]+")
 CLI_RE = re.compile(r"(?<![\w-])(?:python3[ \t]+-m[ \t]+crstack_gates|crstack-gates)[ \t]+")
-FLAG_RE = re.compile(r"(?<![\w-])--[\w-]+")
+FLAG_RE = re.compile(r"(?<![\w-])--[\w][^\s=|)\],;`\"']*")
 FENCE_RE = re.compile(r"\s*(`{3,}|~{3,})(.*)")
-# Skip code and protected math. Match only broken formulas so a currency
-# symbol earlier on the line cannot consume a real opening delimiter.
-MATH_RE = re.compile(
-    r"(`+).*?\1|\$`[^`]*`\$"
-    r"|(?<!\\)(?P<delimiter>\$\$?)(?:[^$`\\]|\\.)*?\\[_{}%|\\](?:[^$`\\]|\\.)*(?P=delimiter)"
+GFM_ESC_RE = re.compile(r"\\[_{}%|\\]")
+MATH_TOKEN_RE = re.compile(
+    r"\\."
+    r"|(?P<code>`+)(?!`).*?(?<!`)(?P=code)(?!`)"
+    r"|\$`[^`]*`\$"
+    r"|(?P<display>\$\$)(?P<dbody>(?:[^$\\]|\\.)*?)\$\$"
+    r"|(?P<inline>\$)(?!\$|\s)(?P<ibody>(?:[^$\\]|\\.)*?(?:[^$\s\\]|\\.))\$(?!\d)"
 )
+CLI_FENCE_SPLIT_RE = re.compile(r"\|\||(?:^|\s)#|[;&\n]|\s\|\s+(?!-)")
+CLI_PROSE_SPLIT_RE = re.compile(r"`|\|\||(?:^|\s)#|[;&\n]|\s\|\s+(?!-)")
 
 MAX_SKILLS = 17
 MAX_NAME_LEN = 64
@@ -250,6 +254,33 @@ def validate_router(skill_names: set[str]) -> tuple[list[str], int]:
     return errors, len(text)
 
 
+def _iter_fence_segments(text: str) -> list[tuple[bool, str]]:
+    """Split markdown text into (in_fence, chunk) segments honoring CommonMark backtick fence rules."""
+    segments: list[tuple[bool, str]] = []
+    buf: list[str] = []
+    fence = ""
+    for line in text.splitlines(keepends=True):
+        marker = FENCE_RE.match(line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                segments.append((True, "".join(buf)))
+                buf = []
+                fence = ""
+            else:
+                buf.append(line)
+            continue
+        if marker and not (marker[1].startswith("`") and "`" in marker[2]):
+            if buf:
+                segments.append((False, "".join(buf)))
+                buf = []
+            fence = marker[1]
+            continue
+        buf.append(line)
+    if buf:
+        segments.append((bool(fence), "".join(buf)))
+    return segments
+
+
 def validate_cli(require_cli: bool) -> list[str]:
     try:
         from crstack_gates.cli import build_parser
@@ -268,27 +299,30 @@ def validate_cli(require_cli: bool) -> list[str]:
     for path in sorted(paths):
         if not path.is_file():
             continue  # Missing required files are reported by the structural checks.
-        text = path.read_text(encoding="utf-8").replace("\\\n", " ")
-        for match in CLI_RE.finditer(text):
-            count += 1
-            # Keep synopsis alternatives like [--a|--b] and (--a | --b).
-            command = re.split(r"[`#;&\n]|\s\|\s+(?!-)", text[match.end():], maxsplit=1)[0]
-            parser = root
-            # Examples can name a group alone or omit required arguments.
-            # Walk argparse's choices without parsing placeholders as real inputs.
-            for word in command.split():
-                choices = next(
-                    (a.choices for a in parser._actions if isinstance(a, argparse._SubParsersAction)), None
-                )
-                if choices is None or word.startswith("-"):
-                    break
-                if word not in choices:
-                    errors.append(f"{path.relative_to(REPO_ROOT)}: unknown subcommand {parser.prog} {word}")
-                    break
-                parser = choices[word]
-            for flag in FLAG_RE.findall(command):
-                if flag not in parser._option_string_actions:
-                    errors.append(f"{path.relative_to(REPO_ROOT)}: unknown flag {flag} for {parser.prog}")
+        raw_text = path.read_text(encoding="utf-8")
+        for in_fence, chunk in _iter_fence_segments(raw_text):
+            chunk_text = chunk.replace("\\\n", " ")
+            split_re = CLI_FENCE_SPLIT_RE if in_fence else CLI_PROSE_SPLIT_RE
+            for match in CLI_RE.finditer(chunk_text):
+                count += 1
+                # Keep synopsis alternatives like [--a|--b] and (--a | --b).
+                command = split_re.split(chunk_text[match.end():], maxsplit=1)[0]
+                parser = root
+                # Examples can name a group alone or omit required arguments.
+                # Walk argparse's choices without parsing placeholders as real inputs.
+                for word in command.split():
+                    choices = next(
+                        (a.choices for a in parser._actions if isinstance(a, argparse._SubParsersAction)), None
+                    )
+                    if choices is None or word.startswith("-"):
+                        break
+                    if word not in choices:
+                        errors.append(f"{path.relative_to(REPO_ROOT)}: unknown subcommand {parser.prog} {word}")
+                        break
+                    parser = choices[word]
+                for flag in FLAG_RE.findall(command):
+                    if flag not in parser._option_string_actions:
+                        errors.append(f"{path.relative_to(REPO_ROOT)}: unknown flag {flag} for {parser.prog}")
     if not errors:
         print(f"OK  CLI drift check passed ({count} references)")
     return errors
@@ -311,11 +345,12 @@ def validate_gfm() -> list[str]:
                 if marker and marker[1].startswith(fence) and not marker[2].strip():
                     fence = ""
                 continue
-            if marker:
+            if marker and not (marker[1].startswith("`") and "`" in marker[2]):
                 fence = marker[1]
                 continue
-            for match in MATH_RE.finditer(line):
-                if match["delimiter"]:
+            for match in MATH_TOKEN_RE.finditer(line):
+                body = match["dbody"] if match["display"] else match["ibody"]
+                if body and GFM_ESC_RE.search(body):
                     errors.append(
                         f"{path.relative_to(REPO_ROOT)}:{lineno}: GFM breaks {match[0]} "
                         "— use $`...`$ or a fenced math block"

@@ -24,7 +24,7 @@ def validate(root=ROOT, *, isolated=False, require_cli=HAS_CLI):
 
 class ValidatorTests(unittest.TestCase):
     def with_example(self, file, example):
-        with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for directory in ("skills", "templates", "evals", "docs"):
                 shutil.copytree(ROOT / directory, root / directory)
@@ -52,6 +52,36 @@ class ValidatorTests(unittest.TestCase):
         self.assertIn("--bogus-flag", result.stderr)
         self.assertIn("--rules", result.stderr)  # Valid for layers, not path.
 
+    @unittest.skipUnless(HAS_CLI, "requires crstack_gates")
+    def test_cli_shell_boundaries_and_flag_suffixes(self):
+        valid_or = self.with_example(
+            "skills/autopilot/references/example.md",
+            "```sh\npython3 -m crstack_gates contract check a.json || echo --failed\n"
+            "python3 -m crstack_gates contract check a.json || python3 -m crstack_gates ml dsr --sharpe 1\n```",
+        )
+        self.assertEqual(valid_or.returncode, 0, valid_or.stderr)
+
+        fenced_backtick = self.with_example(
+            "skills/autopilot/references/example.md",
+            "```sh\npython3 -m crstack_gates compose provenance-build --output `git rev-parse HEAD` --bogus-flag\n```",
+        )
+        self.assertEqual(fenced_backtick.returncode, 1)
+        self.assertIn("--bogus-flag", fenced_backtick.stderr)
+
+        quoted_hash = self.with_example(
+            "skills/autopilot/references/example.md",
+            '```sh\npython3 -m crstack_gates ml holm pvalues.json --require "#1" --bogus-flag\n```',
+        )
+        self.assertEqual(quoted_hash.returncode, 1)
+        self.assertIn("--bogus-flag", quoted_hash.stderr)
+
+        flag_suffix = self.with_example(
+            "skills/autopilot/references/example.md",
+            "```sh\npython3 -m crstack_gates contract fixtures a.json --out.json\n```",
+        )
+        self.assertEqual(flag_suffix.returncode, 1)
+        self.assertIn("--out.json", flag_suffix.stderr)
+
     def test_missing_cli(self):
         optional = validate(isolated=True, require_cli=False)
         self.assertEqual(optional.returncode, 0, optional.stderr)
@@ -67,9 +97,26 @@ class ValidatorTests(unittest.TestCase):
         for formula in bad:
             self.assertIn(formula, result.stderr)
         good = self.with_example(
-            "README.zh-CN.md", r"$`\text{foo\_bar}`$" + f"\n~~~tex\n{bad[0]}\n~~~\n```\n{bad[1]}\n```"
+            "README.zh-CN.md",
+            r"$`\text{foo\_bar}`$" + f"\n~~~tex\n{bad[0]}\n~~~\n```\n{bad[1]}\n```\n"
+            r"Given $x = 1$ with foo\_bar and $y = 2$" + "\n"
+            r"$$x = 1$$ and foo\_bar and $$y = 2$$" + "\n"
+            r"Cost $10 for 50\% off ($5)",
         )
         self.assertEqual(good.returncode, 0, good.stderr)
+
+        for label, snippet in [
+            ("inline-triple-backtick", "```inline``` text\n\nBroken: $\\text{foo\\_bar}$"),
+            ("masked-same-line", r"Given $x = 1$ with foo\_bar and $\text{bad\_math}$"),
+            ("escaped-backtick", r"Use \`quote and $\text{foo\_bar}$ with `code`"),
+            ("uneven-backticks", "Use `a ``` b` and $\\text{foo\\_bar}$ and `c`"),
+            ("escaped-backslash-dollar", r"\\$\text{a\_b}$"),
+        ]:
+            with self.subTest(case=label):
+                res = self.with_example("README.md", snippet)
+                self.assertEqual(res.returncode, 1, f"{label} unexpectedly passed")
+                self.assertIn("GFM breaks $", res.stderr)
+                self.assertNotIn("with foo\\_bar", res.stderr)
 
     def test_real_repository(self):
         result = validate()
