@@ -33,7 +33,7 @@ Choose the lowest-cost tool that answers the exact question (see [references/too
 
 ### 3. Validate the Spec, Then Gate the Proof Mechanically
 A green verifier proves the statement checks — not that it is the right statement about the real code. Load [references/tool-selection-and-sync.md](references/tool-selection-and-sync.md) §0 (evidence classes) and §3 (anti-cheat tokens per tool):
-- **Spec first:** check vacuity (satisfiable precondition, non-trivial postcondition), mutate the spec and seed a bug to see the check fail, then **freeze the statement** — the proving step may not edit it, and the final statement is diffed against the frozen one.
+- **Spec first:** check vacuity (satisfiable precondition, non-trivial postcondition) and **unstated physical/operational constraints** (so an optimizer or proof cannot satisfy the declared objective via specification gaming), mutate the spec and seed a bug to see the check fail, then **freeze the statement** — the proving step may not edit it, and the final statement is diffed against the frozen one.
 - **Refute before proving:** run bounded model checking / property-based testing against the frozen spec first; `unknown` is a valid verdict.
 - **Reject cheats by script:** `sorry` / `axiom` / `assume` / `{:verify false}` / `Admitted` / `external_body`, shrunk bounds, or weakened invariants fail the gate. Product-code edits made while proving are logged and reviewed as behaviour changes (rewriting the program until the property is trivial is reward hacking).
 - **Report three numbers:** verifier acceptance, spec binding (the theorem names the real implementation or its checked model), and semantic fidelity (hidden tests / reference behaviour still agree).

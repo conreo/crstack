@@ -12,15 +12,31 @@
 | Test harness structure, internal caching strategy | **Two-way** | Decide autonomously (`prove-behavior`) |
 | Exact file names / local variable names | **Two-way** | Follow repo convention without asking |
 
+## 1b. Constraint Provenance & Expected-Loss Sizing
+
+| Inherited Constraint Class | Evidence | Action |
+|---|---|---|
+| **Causal invariant** | External caller/wire contract, security/ACID boundary, physics, regression test | Lock into `Invariants` and enforce mechanically |
+| **Inherited convention** | Internal habit only; zero external callers or failure modes | Treat as two-way door — free to simplify or invert |
+| **Unknown rationale** | No commit, test, or caller explains *why* it exists | Inspect `git log -S` / callers or ask once before deleting or preserving |
+
+**Expected-loss sizing (E5 budget heuristic):** Before investing in heavy formal proofs or strict data-cleaning pipelines, bound the stakes:
+```math
+\mathbb{E}[\text{Loss}] = N_{\text{records}} \times p_{\text{error}} \times p_{\text{adverse}\mid\text{error}} \times p_{\text{claim}\mid\text{adverse}} \times C_{\text{incident}}
+```
+Use the result to match verification tier (`formal-verify` E1–E3 vs. `prove-behavior` E4) to real downside instead of over-engineering low-stakes paths or under-verifying high-loss tables.
+
 ## 2. Worked Executable Spec Example
 
 ```markdown
 ## Spec: Webhook Idempotency Store
 - **Intent:** Deduplicate incoming Stripe webhooks by `event_id` across concurrent worker processes without dropping valid retries.
+- **Cost of Inaction:** Duplicate Stripe deliveries double-credit customer balances under worker restarts.
 - **One-Way Doors Decided:** Persist `processed_events(event_id TEXT PRIMARY KEY, seen_at INTEGER NOT NULL)` in existing SQLite WAL DB; retain 30 days; return HTTP 200 on duplicate delivery.
 - **Invariants (Must Never Break):**
-  - At-most-once side effect per `event_id` under concurrent delivery.
-  - Failed handler rolls back reservation so Stripe retry succeeds.
+  - At-most-once side effect per `event_id` under concurrent delivery (causal: billing integrity).
+  - Failed handler rolls back reservation so Stripe retry succeeds (causal: Stripe retry contract).
+- **Pre-Mortem (Adversary & Future Shift):** Replay of forged unsigned webhooks (must verify Stripe signature *before* DB write); unbounded table growth at 10× volume (mitigated by 30-day TTL pruning).
 - **Non-Goals (Out of Scope):** Multi-region Postgres migration, webhook dashboard UI, replay CLI.
 - **Vertical Slices:**
   1. Schema migration + atomic `BEGIN IMMEDIATE` reservation seam + duplicate-rejection test.

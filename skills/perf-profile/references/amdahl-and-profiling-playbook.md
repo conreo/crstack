@@ -61,6 +61,13 @@ def quantile_ci(samples, q=0.99, conf=0.95):
 - **Linux Native (`perf`):** `perf stat -d <cmd>` (IPC, cache-misses, branch-misses)
 - **SQLite / Postgres:** Prefix hot queries with `EXPLAIN QUERY PLAN` / `EXPLAIN (ANALYZE, BUFFERS)` — flag every `SCAN TABLE`, `USE TEMP B-TREE`, or `Seq Scan` on growing tables.
 
+## 3b. Access-Frequency & Hot/Cold Tiering Audit
+
+Before tuning slow online stores, verify the data actually belongs in the hot tier:
+- **Zero-read audit (Postgres example):** inspect `pg_stat_user_indexes` (`idx_scan = 0`) and `pg_stat_user_tables` (`seq_scan + idx_scan = 0`) over a full business cycle; drop unused indexes and demote zero-read tables to cold storage instead of scaling hardware.
+- **Record-horizon chopping:** measure what fraction of live queries touch rows older than $H$ days (e.g., last 30–90 days). Partition or archive cold history out of the hot working set so hot indexes fit in RAM, keeping full history queryable in batch/cold storage.
+- **Action-horizon check:** compare end-to-end job latency against the consumer's decision deadline (`compute_latency < action_horizon`); if a forecast/alert arrives after the event, simplify the model, parallelize, or cut scope rather than chasing 10% constant-factor tuning.
+
 ## 4. Before / After Reporting Table
 
 | Metric | Before (median / IQR) | After (median / IQR) | Delta | Verified Output? |
