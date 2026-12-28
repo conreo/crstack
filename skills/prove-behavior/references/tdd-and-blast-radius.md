@@ -8,6 +8,10 @@
   - *Good:* `assert calc_total([Item(price=199, qty=3)]) == 597` (independent worked oracle) or differential check against a verified reference implementation.
 - **Mock drift:** Stubbing an external API/DB/auth library in tests to return shapes or ignore errors (`SQLITE_BUSY`, `alg: "none"`, `429`) that differ from the real library. **Fix:** Run against real local binaries/engines (e.g., temp SQLite file) or validate stubs against recorded real responses.
 
+### Reachability assertions
+
+Before generating cases, register each required site with zero hits. Check `always` on every visit (e.g., a retry never double-charges), require a true witness for `sometimes` (a retry succeeds), and count entry for `reachable` (timeout handler runs). Fail on any violation. Report zero visits or a missing witness as `UNKNOWN` or failed, with the site and seed. Disable fault injection once to confirm the gate catches the missed path.
+
 ## 2. Blast-Radius Checklist ("Where Grep Stops")
 
 When evaluating a subtle or cross-cutting change, check these five non-grep paths:

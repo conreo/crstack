@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Zero-dependency validator for the 17-skill autonomous Agent Skills stack.
 
-Enforces Agent Skills spec compliance, relative links, script permissions,
-eval suite coverage, autonomous invocability, and the anti-pollution metadata token budget.
+Checks skill structure, links, permissions, eval coverage, autonomous invocability,
+metadata budgets, CLI drift and GitHub math formatting.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
@@ -21,6 +22,15 @@ ROUTER_TEMPLATE = REPO_ROOT / "templates" / "AGENTS.md"
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 FORCE_AT_REF_RE = re.compile(r"(?:^|\s)@skills/[^\s]+")
+CLI_RE = re.compile(r"(?<![\w-])(?:python3[ \t]+-m[ \t]+crstack_gates|crstack-gates)[ \t]+")
+FLAG_RE = re.compile(r"(?<![\w-])--[\w-]+")
+FENCE_RE = re.compile(r"\s*(`{3,}|~{3,})(.*)")
+# Skip code and protected math. Match only broken formulas so a currency
+# symbol earlier on the line cannot consume a real opening delimiter.
+MATH_RE = re.compile(
+    r"(`+).*?\1|\$`[^`]*`\$"
+    r"|(?<!\\)(?P<delimiter>\$\$?)(?:[^$`\\]|\\.)*?\\[_{}%|\\](?:[^$`\\]|\\.)*(?P=delimiter)"
+)
 
 MAX_SKILLS = 17
 MAX_NAME_LEN = 64
@@ -240,7 +250,85 @@ def validate_router(skill_names: set[str]) -> tuple[list[str], int]:
     return errors, len(text)
 
 
+def validate_cli(require_cli: bool) -> list[str]:
+    try:
+        from crstack_gates.cli import build_parser
+    except ModuleNotFoundError as exc:
+        if exc.name != "crstack_gates":
+            raise
+        if require_cli:
+            return ["CLI drift: --require-cli needs crstack_gates installed"]
+        print("SKIP CLI drift (crstack_gates not installed)")
+        return []
+
+    root = build_parser()
+    errors = []
+    count = 0
+    paths = [*SKILLS_DIR.rglob("SKILL.md"), *SKILLS_DIR.rglob("references/*.md"), ROUTER_TEMPLATE]
+    for path in sorted(paths):
+        if not path.is_file():
+            continue  # Missing required files are reported by the structural checks.
+        text = path.read_text(encoding="utf-8").replace("\\\n", " ")
+        for match in CLI_RE.finditer(text):
+            count += 1
+            # Keep synopsis alternatives like [--a|--b] and (--a | --b).
+            command = re.split(r"[`#;&\n]|\s\|\s+(?!-)", text[match.end():], maxsplit=1)[0]
+            parser = root
+            # Examples can name a group alone or omit required arguments.
+            # Walk argparse's choices without parsing placeholders as real inputs.
+            for word in command.split():
+                choices = next(
+                    (a.choices for a in parser._actions if isinstance(a, argparse._SubParsersAction)), None
+                )
+                if choices is None or word.startswith("-"):
+                    break
+                if word not in choices:
+                    errors.append(f"{path.relative_to(REPO_ROOT)}: unknown subcommand {parser.prog} {word}")
+                    break
+                parser = choices[word]
+            for flag in FLAG_RE.findall(command):
+                if flag not in parser._option_string_actions:
+                    errors.append(f"{path.relative_to(REPO_ROOT)}: unknown flag {flag} for {parser.prog}")
+    if not errors:
+        print(f"OK  CLI drift check passed ({count} references)")
+    return errors
+
+
+def validate_gfm() -> list[str]:
+    errors = []
+    paths = [
+        REPO_ROOT / "README.md", REPO_ROOT / "README.zh-CN.md",
+        *(REPO_ROOT / "docs").glob("*.md"), *SKILLS_DIR.rglob("*.md"),
+    ]
+    for path in sorted(paths):
+        if not path.is_file():
+            errors.append(f"Missing {path.relative_to(REPO_ROOT)}")
+            continue
+        fence = ""
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            marker = FENCE_RE.match(line)
+            if fence:
+                if marker and marker[1].startswith(fence) and not marker[2].strip():
+                    fence = ""
+                continue
+            if marker:
+                fence = marker[1]
+                continue
+            for match in MATH_RE.finditer(line):
+                if match["delimiter"]:
+                    errors.append(
+                        f"{path.relative_to(REPO_ROOT)}:{lineno}: GFM breaks {match[0]} "
+                        "— use $`...`$ or a fenced math block"
+                    )
+    if not errors:
+        print(f"OK  GFM LaTeX check passed ({len(paths)} files)")
+    return errors
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--require-cli", action="store_true", help="fail if crstack_gates is unavailable")
+    args = parser.parse_args()
     if not SKILLS_DIR.is_dir():
         print("ERROR: skills/ directory not found", file=sys.stderr)
         return 1
@@ -276,6 +364,8 @@ def main() -> int:
     all_errors.extend(validate_evals(skill_names))
     router_errs, router_chars = validate_router(skill_names)
     all_errors.extend(router_errs)
+    all_errors.extend(validate_cli(args.require_cli))
+    all_errors.extend(validate_gfm())
 
     if all_errors:
         print("\nVALIDATION FAILED:", file=sys.stderr)

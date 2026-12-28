@@ -30,6 +30,7 @@ Decide a disposition — **DROP** (clearly obsolete/superseded), **REWORK** (goa
 ## Step 2B: CONTINUE — MODERNIZE, REWORK, or Takeover (Authorized Only)
 
 1. **Conceptual conflict check:** Inspect base-branch commits touching related files/APIs since divergence. A clean `git rebase` does not prove the design still fits current invariants.
+   - Check every temporary compatibility shim, migration glue or workaround for an inline `compat: expires: YYYY-MM-DD (#N)` tag. Recheck the linked issue and remove obsolete glue. Require a CI grep and date check that rejects missing, malformed or expired tags.
    - If the disposition is **REWORK**, explain the smallest credible rewrite and stop before pushing unless rework was also explicitly asked.
 2. **Preserve contributor credit (Takeover):**
    - Never defend an inherited implementation just because another agent or person wrote it — simplify or rework what the goal needs.

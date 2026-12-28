@@ -18,6 +18,7 @@ Target the invariant where a bug costs the most and ordinary unit tests reach th
 
 Choose the lowest-cost tool that answers the exact question (see [references/tool-selection-and-sync.md](references/tool-selection-and-sync.md)):
 - **Direct-code explicit-state BFS/DFS model checker** (e.g., pure Python/JS/Rust state explorer importing the *actual* class/module): best when the real state machine can be executed deterministically in-process with **zero model-code drift**.
+- **History linearizability:** Use Wing–Gong to check concurrent calls against a sequential spec in real-time order. Treat indeterminate `:info` calls as pending, with or without an effect.
 - **TLA+ / TLC:** best for distributed protocols, async multi-process designs, and temporal liveness/deadlock properties.
 - **Code-level SMT / bounded verifiers (Kani, CBMC, Z3, Dafny, Verus):** best for memory safety, arithmetic overflow, and data-structure invariants directly on source code.
 - **Lean 4:** best for unbounded inductive proofs (no finite bound suffices) — require a closed proof under the mechanical anti-cheat gate (every theorem enumerated, `#print axioms` ⊆ `propext`, `Classical.choice`, `Quot.sound`; zero `sorry`, custom axioms, or `native_decide`).
@@ -25,7 +26,7 @@ Choose the lowest-cost tool that answers the exact question (see [references/too
 - **Property / differential fuzzing:** honest fallback when no formal verifier exists for the target language — run against the real code, never a hand-waved sketch, and report it as tested (class **E4**), never as proved.
 
 ### 2. Enforce Five Soundness Non-Negotiables
-1. **True to the code:** Map every indivisible model action to exact `file:line`. Use the repo's real names.
+1. **True to the code:** Map each atomic action to `file:line`. For model→SUT trace conformance, replay model traces on the real system and check that its observations refine the model (E4 for sampled traces).
 2. **Able to fail (mutation check):** A check never seen failing proves nothing. Show every passing invariant failing against a broken variant (removed guard, reordered step, or the current buggy code), then restore.
 3. **Findings stay findings:** If real code violates the invariant, report the shortest counterexample in plain English — **never** weaken the invariant or shrink bounds to force a green run, and do not modify product code unless asked to fix it.
 4. **Honest scope & trust boundary:** Explicitly declare what is verified, its **evidence class (E1–E5)**, the model↔code link, exact bounds (e.g., `N` workers, `max_time`, input domain), and what is **left out** (e.g., multi-process DB isolation, hardware faults, crash mid-syscall).

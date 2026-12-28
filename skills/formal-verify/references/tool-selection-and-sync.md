@@ -37,6 +37,11 @@ When writing a direct-code model checker:
 4. Check the invariant after every atomic transition and print: exact trace steps, state/transition counts explored, and the violated assertion.
 5. Include an automated **able-to-fail** test proving the checker catches broken implementations and exhaustively passes (`0` violations) on a fixed reference implementation.
 
+### Concurrent histories and trace refinement
+
+- **Wing–Gong linearizability:** Pair invocations and responses by operation ID. Backtrack over sequential spec steps matching observed results, preserving precedence whenever one call completes before another begins. For each indeterminate `:info`, explore both omitting it and completing it legally after invocation, even after the timeout. Return a witness order, a failing history after exhaustive rejection, or `UNKNOWN` on budget exhaustion.
+- **Model→SUT conformance:** Reset the real system under test (SUT) to the modeled initial state. Replay inputs, schedules and faults. After each step, retain all model paths consistent with the observed result and abstracted state. An empty set signals divergence. Save the first failing prefix and seed. Report the model↔code link as E4 for sampled traces, even if the model check was exhaustive.
+
 ## 3. Spec Validation & Mechanical Anti-Cheat Gate
 
 A green verifier answers "does the proof check?", not "is this the right statement about the real code?". Naive agent-plus-verifier loops accept buggy programs almost as often as correct ones, so stage the work and gate it mechanically.
