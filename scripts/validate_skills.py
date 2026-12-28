@@ -28,7 +28,7 @@ FENCE_RE = re.compile(r"\s*(`{3,}|~{3,})(.*)")
 GFM_ESC_RE = re.compile(r"\\[_{}%|\\]")
 MATH_TOKEN_RE = re.compile(
     r"\\."
-    r"|(?P<code>`+)(?!`).*?(?<!`)(?P=code)(?!`)"
+    r"|(?<!`)(?P<code>`+)(?!`).*?(?<!`)(?P=code)(?!`)"
     r"|\$`[^`]*`\$"
     r"|(?P<display>\$\$)(?P<dbody>(?:[^$\\]|\\.)*?)\$\$"
     r"|(?P<inline>\$)(?!\$|\s)(?P<ibody>(?:[^$\\]|\\.)*?(?:[^$\s\\]|\\.))\$(?!\d)"
@@ -302,11 +302,15 @@ def validate_cli(require_cli: bool) -> list[str]:
         raw_text = path.read_text(encoding="utf-8")
         for in_fence, chunk in _iter_fence_segments(raw_text):
             chunk_text = chunk.replace("\\\n", " ")
-            split_re = CLI_FENCE_SPLIT_RE if in_fence else CLI_PROSE_SPLIT_RE
             for match in CLI_RE.finditer(chunk_text):
                 count += 1
+                line_start = chunk_text.rfind("\n", 0, match.start()) + 1
+                in_backticks = chunk_text[line_start:match.start()].count("`") % 2 == 1
+                split_re = CLI_FENCE_SPLIT_RE if (in_fence and not in_backticks) else CLI_PROSE_SPLIT_RE
                 # Keep synopsis alternatives like [--a|--b] and (--a | --b).
                 command = split_re.split(chunk_text[match.end():], maxsplit=1)[0]
+                if in_fence and not in_backticks:
+                    command = re.sub(r"`[^`]*`", " ", command)
                 parser = root
                 # Examples can name a group alone or omit required arguments.
                 # Walk argparse's choices without parsing placeholders as real inputs.

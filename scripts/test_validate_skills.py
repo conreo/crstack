@@ -82,6 +82,22 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(flag_suffix.returncode, 1)
         self.assertIn("--out.json", flag_suffix.stderr)
 
+        fenced_backtick_valid = self.with_example(
+            "skills/autopilot/references/example.md",
+            "```markdown\nRun `python3 -m crstack_gates contract check` before merging.\n"
+            "Run `python3 -m crstack_gates contract check a.json` then `git commit --amend`.\n```\n"
+            "```sh\nout=`python3 -m crstack_gates contract check`\n"
+            "python3 -m crstack_gates compose provenance-build --output `git rev-parse --short HEAD`\n```",
+        )
+        self.assertEqual(fenced_backtick_valid.returncode, 0, fenced_backtick_valid.stderr)
+
+        fenced_backtick_bogus = self.with_example(
+            "skills/autopilot/references/example.md",
+            "```sh\nout=`python3 -m crstack_gates ml bogus-verb`\n```",
+        )
+        self.assertEqual(fenced_backtick_bogus.returncode, 1)
+        self.assertIn("ml bogus-verb", fenced_backtick_bogus.stderr)
+
     def test_missing_cli(self):
         optional = validate(isolated=True, require_cli=False)
         self.assertEqual(optional.returncode, 0, optional.stderr)
@@ -110,6 +126,8 @@ class ValidatorTests(unittest.TestCase):
             ("masked-same-line", r"Given $x = 1$ with foo\_bar and $\text{bad\_math}$"),
             ("escaped-backtick", r"Use \`quote and $\text{foo\_bar}$ with `code`"),
             ("uneven-backticks", "Use `a ``` b` and $\\text{foo\\_bar}$ and `c`"),
+            ("unmatched-double-backtick", "He wrote ``hello'' and $\\text{foo\\_bar}$ with `code`"),
+            ("unmatched-triple-backtick", "Prefix ```unclosed and $\\text{foo\\_bar}$ with ``code``"),
             ("escaped-backslash-dollar", r"\\$\text{a\_b}$"),
         ]:
             with self.subTest(case=label):
