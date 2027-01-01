@@ -21,3 +21,16 @@ When non-trivial prose survives Step 2 (mechanical enforcement) and you want pro
 4. **Audit transcripts for actual reads & leaks:** Check which docs/skills agents actually opened vs. ignored, and reject any run that read sibling branches or git history.
 5. **Grade blinded artifacts only:** Strip branch names, commit SHAs, and self-reports; grade with automated probes plus an independent different-vendor judge model.
 6. **Prune ruthlessly:** Delete every doc, section, or skill that misses the pre-registered bar, and convert recurring replicate failures into types, lints, or tests instead of new prose.
+
+## 3. Day-1 Language Safety & Lint Baselines ("Compiles" Is Not Safe)
+
+Enable these compiler/lint/CI gates on Day 1 (or ratchet on new code in legacy repos) so entire classes of "compiles cleanly, crashes in prod" bugs cannot be committed:
+
+| Language | Compile-Time / Static Safety Baseline | Runtime / CI Companion Gate |
+|---|---|---|
+| **Rust** | `[lints.clippy]` in non-test code: `unwrap_used = "deny"`, `expect_used = "deny"`, `panic = "deny"`, `indexing_slicing = "deny"`, `undocumented_unsafe_blocks = "deny"`, `unsafe_op_in_unsafe_fn = "deny"`, `await_holding_lock = "deny"`, `await_holding_refcell_ref = "deny"` | `cargo clippy --all-targets -- -D warnings`, `cargo +nightly miri test` on `unsafe`/FFI, `cargo-fuzz` on parsers, `python3 -m crstack_gates compose layers . --lang rust` |
+| **TypeScript / JS** | `strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true`, `noImplicitOverride: true`; ESLint `@typescript-eslint/no-floating-promises`, `no-misused-promises`, `switch-exhaustiveness-check`, `no-explicit-any` | `tsc --noEmit`, `python3 -m crstack_gates compose layers ./src --lang js`, `axiomatic-ui audit-kit` (Mode C UI kits) |
+| **Python** | `mypy --strict` or `pyright` (strict mode); `ruff` (`E`, `F`, `B`, `BLE` blind-except, `S` security/bandit, `ASYNC` blocking calls in async) | `python3 -m crstack_gates test hygiene ./tests`, `python3 -m crstack_gates compose layers ./src --lang python` |
+| **Go** | `golangci-lint` with `errcheck`, `errorlint`, `exhaustive`, `bodyclose`, `sqlclosecheck`, `gosec`, `nilerr` | `go test -race ./...`, `go vet ./...`, `govulncheck ./...` |
+
+- Always scope panic/unwrap bans to production targets (`#[cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]`) so test ergonomics stay clean without weakening production safety.
