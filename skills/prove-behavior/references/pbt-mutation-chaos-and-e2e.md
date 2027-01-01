@@ -1,6 +1,6 @@
 # PBT, Fuzzing, Chaos, Sabotage & Hermetic E2E Playbook
 
-All runtime test techniques below produce **E4 empirical evidence** (bounded by the inputs, seeds, and fault schedules executed). Pair them with `formal-verify` (E1–E3) for universal safety claims and with `crstack-gates test` (E2 exact gating on declared traces, reports, and AST patterns).
+All runtime test techniques below produce **E4 empirical evidence** (bounded by the inputs, seeds, and fault schedules executed). Pair them with `formal-verify` (**E1** for universal machine-checked proofs, **E2** for exact instance-specific checks, **E3** for exhaustive bounded-model checks) and with `crstack-gates test` (E2 exact gating on declared traces, reports, and AST patterns).
 
 ## 1. Property-Based Testing (PBT) & Fuzzing Catalog
 
