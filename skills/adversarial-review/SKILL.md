@@ -42,7 +42,7 @@ Every reported finding must include: `ID [severity] [axis] file:line`, exact com
 - **Default budget:** Max **3 rounds** (extend to 5 only for security, auth, data loss, or concurrency while a proven `blocker`/`should` remains open).
 - **Round 1:** Full diff review.
 - **Rounds 2+:** Open finding IDs and newly changed code only, sending the cumulative ledger (`fixed`, `disagree` + evidence, `declined` + reason).
-- **Verify every finding yourself:** Verify findings against code as results arrive (without editing scoped files until every active reviewer finishes the round) and re-run the repro before editing. Agree → apply smallest fix (keeping a permanent test only if it clears the repo's testing bar) and re-verify; Disagree → reply with concrete evidence; Nit/out-of-scope → decline in one line.
+- **Verify every finding yourself:** Verify findings against code as results arrive (without editing scoped files until every active reviewer finishes the round) and re-run the repro before editing. Agree → apply smallest fix (keeping a permanent test only if it clears the repo's testing bar) and re-verify; Disagree → reply with concrete evidence; Nit/out-of-scope → decline in one line. If two rounds expose verified regressions on the same public invariant and earliest failing boundary, invoke `causal-debug`'s representation redesign recovery while preserving review round budgets and scope limits.
 - **Diff-growth stop:** Compare `git diff --shortstat <base>` before and after review fixes. If review changes grow the PR meaningfully beyond intent, stop immediately and check with the user before making further changes or starting another round.
 - **Stop conditions:**
   - `APPROVE` on the current behavior diff with zero open `blocker`/`should` findings.

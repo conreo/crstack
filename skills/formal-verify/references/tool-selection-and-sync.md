@@ -28,6 +28,24 @@ Every "proved" / "verified" / "PASS" claim names **its class, the model it is ab
 | Unbounded inductive theorems, compiler/PE soundness | **Lean 4** | Machine-checked proofs for all sizes $n$ (E1); gate with §3 anti-cheat (`propext`, `Classical.choice`, `Quot.sound` only). Prefer the automated tier first (`omega`, `grind`, `bv_decide`, Dafny/Verus/SMT) and pin the toolchain version |
 | High-level app code with no sound verifier | **Property / differential fuzzing** (Hypothesis, fast-check, proptest) | Honest **E4** fallback running real code across thousands of generated cases — report it as tested, never as proved |
 
+### 1b. Constrained Optimization Contract (Formulate Before Heuristics)
+
+Use when coupled decisions compete for resources or affect each other's feasibility (scheduling, packing, allocation, routing, configuration) or whenever an optimality claim is made; skip for ordinary non-optimization code:
+
+```text
+Variables & domains         : <decision variables, integer/real/bool domains>
+Hard constraints & units    : <explicit inequalities/invariants with units>
+Objective, dir & tie-breaks : <min|max expression + deterministic tie-break>
+Instance bounds & budget    : <problem size, solver/search budget>
+Method & feasibility check  : <exact alg / DP / branch-and-bound / SAT-SMT-MILP / heuristic + independent validator>
+Result & gap                : incumbent | valid bound | absolute gap (U - L) | evidence class (E1-E5)
+Model-to-code link & gaps   : <how solver model binds to runtime code + exclusions>
+```
+
+- **Bounds & gaps:** For **minimization**, the best feasible incumbent is the upper bound $U$ (need a valid lower bound $L$ to certify $U - L$). For **maximization**, the incumbent is the lower bound $L$ (need a valid upper bound $U$). If no valid dual/exact bound is computed, report `gap unknown` — a feasible solution alone never certifies optimality.
+- **Heuristics require an oracle:** Never accept an unproved greedy or black-box heuristic without running an independent small-instance exact oracle (exhaustive enumeration/DP/solver) or counterexample search, reporting empirical results honestly as **E4**.
+- **`crstack-gates` SAT pitfall:** When encoding discrete optimization over `crstack_gates.compose_gate`, call `solve_feature_model(...)` and validate witnesses independently rather than `compose feature-check`, because `feature-check` also fails (exit `1`) on dead features even when a strict-improvement model is satisfiable.
+
 ## 2. Explicit-State BFS Design Checklist (Zero Model-Code Drift)
 
 When writing a direct-code model checker:

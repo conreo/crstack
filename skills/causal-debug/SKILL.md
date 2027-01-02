@@ -30,11 +30,17 @@ Find the **earliest index $i^*$** where precondition $\text{pre}_{i^*}(s_{i^*-1}
    - Guard both public ingress and the hazardous sink so alternate callers cannot reproduce the failure.
 5. **Predicate Waits Over Sleeps:** For async/timing flakes, replace fixed `sleep(t)` calls with bounded predicate polling until condition $C(s)$ holds or timeout fails loudly.
 
-## 3-Attempt Convergence Bound (Stop Gate)
+## Convergence Bound & Representation Redesign (Stop Gate)
 
-If **3 consecutive hypotheses fail** to clear $T(x)$:
-- **Stop patching locally.** Do not attempt fix #4.
-- State the violated structural or architectural assumption in 3 lines (mismatch between mental model, concurrency model, or interface contract) and escalate or redesign from first principles.
+Trigger a **representation redesign** instead of local patching when either holds (excluding unrelated findings, nits, repeated runs of the same hypothesis, or unstabilized flakes):
+- **3 consecutive falsified repair hypotheses** against stabilized $T(x)$ (do not attempt local patch #4), **or**
+- **2 independently verified failed repairs or regressions** attributable to the same public invariant and earliest failing boundary $i^*$ (including across `adversarial-review` rounds).
+
+**Clean-room recovery procedure:**
+1. **Freeze the contract:** Keep only public behavior, causal constraints, failing inputs, and contract tests (preserve existing work on a branch/stash).
+2. **Name the collapsed assumption:** Identify two distinct histories/inputs that the current state representation collapses together even though required outputs differ.
+3. **Redesign from the frozen contract:** Propose one alternative representation without copying the broken implementation or attempted patches.
+4. **Race both representations:** Run current vs. alternative on the exact same counterexamples and regression suite; adopt the alternative only if it clears $T(x)$ without weakening the contract (otherwise report the remaining contradiction and stop for human decision).
 
 ## Completion Law ($t_{\text{verify}} > t_{\text{edit}}$)
 

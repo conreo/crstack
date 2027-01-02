@@ -29,7 +29,7 @@ Copy or symlink this file as `AGENTS.md` (Antigravity, Pi, Codex) or `CLAUDE.md`
 | Adding, auditing, or stripping third-party dependencies / SaaS bloat / module seams | `dependency-chop-shop` |
 | Specializing an interpreter, rule engine, or function for fixed static inputs | `partial-evaluation` |
 | Compiling recurring DSLs/configs/LLM prompts, building levers, or pruning ML weights | `futamura-projections` |
-| Concurrency, retries, leases, state machines, parsers, or safety-critical invariants | `formal-verify` |
+| Concurrency, retries, leases, state machines, parsers, safety-critical invariants, or constrained optimization | `formal-verify` |
 | Modular templates/flags (SAT/pairwise), import layering, cross-gate ontology binding, or SHA-256 provenance | `compose-verify` |
 | Kubernetes/k3s/IaC/serverless isolation (NetworkPolicy/RBAC/IAM model), N-1 failover, or spend caps | `infra-verify` |
 | ML/quant look-ahead checks, DSR/Holm multiple-testing, CUSUM drift, or LLM fact grounding | `ml-eval-verify` |

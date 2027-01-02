@@ -9,7 +9,11 @@ description: Use when designing greenfield or evolving software/system/logic arc
 
 Architecture docs rot on commit #2 unless boundaries are simple and mechanically enforced. Design around **total information flow, single-writer state ownership, and a pure Functional Core behind thin I/O shell adapters**, then compile those boundaries directly into executable `crstack-gates` checks (`compose layers`, `compose purity`, `ontology`, `contract`).
 
-## 1. Modular Monolith First (Service-Split Bar)
+## 1. Candidate Exploration & Modular Monolith First
+
+When a consequential **one-way architectural choice** remains open (skip for reversible work or externally mandated designs), explore **2 structurally distinct candidates** before locking a blueprint (add a 3rd only if materially different; include keeping the current system when viable):
+- Candidates must differ in **state ownership, data representation, or failure model** — with a concrete scenario where they behave differently (two configs of one design do not qualify). For expensive commitments, generate alternatives from the same behavioral brief in isolated/cold contexts (cross-vendor where available); disclose same-context generation when used.
+- Reject hard-constraint violations first, then drop only candidates strictly Pareto-dominated on comparable objectives (unknowns or overlapping measurement uncertainty block dominance claims); break ties by stated priorities and reversal cost.
 
 Default to a **single deployable modular monolith** with hard internal module seams. Split a boundary across a network hop (separate service/worker) **only** when a concrete driver justifies the distributed-transaction, serialization, and failure-mode tax:
 - Independent scaling or hardware profile (e.g., GPU worker vs. web API).
@@ -27,7 +31,7 @@ Before adding tables, caches, or queues, assign every mutable state store **one 
 | `orders` | `orders.service` | `orders.*`, `billing.read_model` | Strong (single ACID tx) |
 
 - **No cross-module table writes:** other modules mutate state only through the owner's public seam or command/event contract.
-- **Enforce mechanically** via `allow_only` in `layer-rules.json` (`python3 -m crstack_gates compose layers <src> --rules layer-rules.json`).
+- **Enforce import & write boundaries:** use `allow_only` in `layer-rules.json` (`python3 -m crstack_gates compose layers <src> --rules layer-rules.json`) to restrict which modules may import the writer adapter, and pair it with separate DB roles/permissions or narrow write-capability injection so other modules cannot write over a shared DB connection.
 
 ## 3. Functional Core / Imperative Shell (Logic Architecture)
 
@@ -35,8 +39,8 @@ Split every non-trivial subsystem into two explicit zones:
 - **Functional Core (`domain/` or `core/`):** Pure deterministic business logic (pricing, state transitions, validation, scheduling, invariants). Accepts explicit values (including timestamps, config, and explicit seeds) and returns new state, decisions, or effect descriptions — **zero ambient I/O, DB, HTTP, env, wall clock, or unseeded RNG**. This makes `prove-behavior` seam tests, PBT, DST, and `formal-verify` direct-code BFS trivial with zero mocks.
 - **Imperative Shell (`adapters/` or `shell/`):** Thin edge adapters owning DB transactions, HTTP/RPC transport, filesystem, clock, env vars, and retries. Translates external inputs at the boundary, invokes the core, and executes returned effects.
 - **Enforce mechanically on every commit:**
-  - Purity: `python3 -m crstack_gates compose purity <root> --core <core-pattern> [--lang auto|python|js]` (fails closed on ambient `fs`, `network`, `process`, `clock`, `random`, `dynamic_import`, or vacuous `--core`).
-  - Direction: `layer-rules.json` forbids `core.* -> adapters.*` and enforces `allow_only` on storage/external clients (`python3 -m crstack_gates compose layers <root> --rules layer-rules.json`).
+  - Purity: `python3 -m crstack_gates compose purity <root> --core 'domain.*' [--core 'domain'] [--lang auto|python|js]` (E2 static AST/lexical predicate on matched core modules for direct imports/calls in the built-in `fs`, `network`, `process`, `clock`, `random`, and `dynamic_import` catalogs, plus vacuous `--core`; quote globs and include package entry modules like `'domain'` when present. Does not detect impurity behind injected callbacks, monkeypatching, or C/native extensions; JS/TS scanning is lexical—pair with `tsc`/Node syntax checks).
+  - Direction: `layer-rules.json` forbids `domain` / `domain.* -> adapters.*` and enforces `allow_only` on storage/external client imports (`python3 -m crstack_gates compose layers <root> --rules layer-rules.json`).
 
 ## 4. Dataflow, Sync/Async, Backpressure & Failure Domains
 
@@ -51,7 +55,7 @@ Load [references/architecture-blueprint-and-adrs.md](references/architecture-blu
 1. Emit a compact **`docs/ARCHITECTURE.md`** (Mermaid component/dataflow diagram, State Ownership Matrix, Failure-Domain table, and irreversible ADR log with reversal cost). Never copy volatile file trees or symbol inventories into it.
 2. Emit and verify the machine-checked artifacts alongside code:
    - `layer-rules.json` → `python3 -m crstack_gates compose layers <root> --rules layer-rules.json`
-   - Core purity check → `python3 -m crstack_gates compose purity <root> --core <pattern>`
+   - Core purity check → `python3 -m crstack_gates compose purity <root> --core '<pattern>'`
    - Multi-entity data vocabulary → `ontology.json` (`spec-grill` / `compose-verify`)
    - Cross-boundary UI↔Backend or service RPCs → `contract.json` / `mesh.json` (`spec-grill` / `formal-verify` / `compose-verify`)
 

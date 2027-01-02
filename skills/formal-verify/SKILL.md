@@ -1,6 +1,6 @@
 ---
 name: formal-verify
-description: Use when concurrency, retries, state machines, parsers, ledgers, or safety invariants need exhaustive formal verification (TLA+, Lean 4, SMT, or explicit-state model checking), syncing models after code changes, or drawing plain-English Mermaid counterexample/proof charts.
+description: Use when formally verifying concurrency, retries, state machines, parsers, ledgers or safety invariants (TLA+, Lean 4, SMT, BFS), syncing models after edits, drawing Mermaid proofs or counterexamples, or solving constrained optimization problems.
 ---
 
 # Formal Verification
@@ -23,6 +23,7 @@ Choose the lowest-cost tool that answers the exact question (see [references/too
 - **Code-level SMT / bounded verifiers (Kani, CBMC, Z3, Dafny, Verus):** best for memory safety, arithmetic overflow, and data-structure invariants directly on source code.
 - **Lean 4:** best for unbounded inductive proofs (no finite bound suffices) — require a closed proof under the mechanical anti-cheat gate (every theorem enumerated, `#print axioms` ⊆ `propext`, `Classical.choice`, `Quot.sound`; zero `sorry`, custom axioms, or `native_decide`).
 - **UI ↔ Backend Protocol Product Gate (`python3 -m crstack_gates contract`):** for full-stack Web/Mobile/k3s/Serverless contracts, run `python3 -m crstack_gates contract check <contract.json>` (E3 bounded product BFS per op — single active submission `active_seq ≤ 2`, inflight depth `≤ 2`, wire duplication on retryable/optimistic/offline/api-only mutations, ephemeral restarts on `k3s`/`serverless`/`offline_queueable` — plus E2 bounds/authz/exact-rational Doherty latency) and `python3 -m crstack_gates contract prove-lean` (E1 universal Lean 4 theorems in `proofs/ProtocolSafety.lean`).
+- **Constrained optimization (when coupled decisions compete for resources/feasibility or optimality is claimed):** Formulate variables/domains, hard constraints & units, objective/direction/tie-breaks, and compute budget before coding a heuristic (see [references/tool-selection-and-sync.md](references/tool-selection-and-sync.md) §1b). Pick the cheapest sound method (exact algorithm, DP, bounded enumeration, branch-and-bound, SAT/SMT/MILP/CP-SAT; proven greedy is legitimate). Never accept an unproved greedy heuristic without an independent small-instance oracle or counterexample search, and always report `incumbent | valid bound | absolute gap (U-L) | evidence class` (`gap unknown` if no valid bound exists; feasibility alone never certifies optimality).
 - **Property / differential fuzzing:** honest fallback when no formal verifier exists for the target language — run against the real code, never a hand-waved sketch, and report it as tested (class **E4**), never as proved.
 
 ### 2. Enforce Five Soundness Non-Negotiables

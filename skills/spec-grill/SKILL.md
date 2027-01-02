@@ -27,7 +27,7 @@ Before promoting an existing repo pattern or requirement into `Invariants`, clas
 ## 2. Maximum-Information Interrogation
 
 When one-way doors are unresolved:
-1. **Explore codebase reality first:** Read existing schemas, callers, and git history so you never ask a question the repository already answers.
+1. **Explore codebase reality first:** Read existing schemas, callers, and git history so you never ask a question the repository already answers. Establish hard constraints, their provenance, and decision criteria before recommending a design; hand unresolved architectural choices (state ownership, boundaries, representations) to `system-architecture`.
 2. **Ask 1–3 highest-entropy questions:** Every question must materially change the architecture or contract. Present concrete trade-offs and lead with a **(Recommended)** default so the user can approve in one word.
 3. **One crisp pass (max 2):** Converge quickly — never drag the user through an endless interview or ask about two-way doors.
 
