@@ -114,7 +114,7 @@ cd crstack
 
 > **Why `--with-router` matters:** Harnesses only inject skill names and descriptions at startup, and models often undertrigger workflow skills on descriptions alone. Adding the tiny 45-line [`templates/AGENTS.md`](templates/AGENTS.md) router gives the agent an explicit Turn-1 routing table so it triggers the right skill autonomously without you typing `/skill-name`. (If you already have a `CLAUDE.md` or `AGENTS.md`, merge the short routing table in rather than overwriting with `--force`. `--uninstall` only removes symlinks/copies verifiably owned by this repository.)
 >
-> **Companion branch compatibility:** `main` lags behind the active feature branches until merged. For the ontology, Mode C UI, protocol-contract, and Codex packaging workflows together, use `crstack@ontology-skills`, `crstack-gates@ontology-gate` (invoke via `python3 -m crstack_gates` after its `.pth` install; the `crstack-gates` console script is optional), and `crstack-ui@contract-protocol-link`.
+> **Companion repos:** Pair `crstack` with [`crstack-gates`](https://github.com/conreo/crstack-gates) (invoke via `python3 -m crstack_gates` after its `.pth` install; the `crstack-gates` console script is optional) and [`crstack-ui`](https://github.com/conreo/crstack-ui) on `main`.
 
 ---
 

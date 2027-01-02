@@ -8,7 +8,7 @@ Ideas are prioritized by **mechanical enforcement leverage** (catching real agen
 
 ## 1. Near-Term Milestones (Active)
 
-- [ ] **Merge active feature branches to `main` & cut `v1.0.0` synchronized tags** across `crstack` (`ontology-skills`), `crstack-gates` (`ontology-gate`), and `crstack-ui` (`contract-protocol-link`) so `main` is the default compatible baseline everywhere.
+- [ ] **Cut `v1.0.0` synchronized release tags** across `crstack`, `crstack-gates`, and `crstack-ui` on `main`.
 - [ ] **Blinded 3-replicate skill ablation suite (`scripts/run_skill_evals.py`):**
   - Extend the single-skill eval harness with an **integrated multi-skill routing & handoff suite** (testing real Turn-1 router selection across `spec-grill`, `system-architecture`, `causal-debug`, `formal-verify`, `adversarial-review`).
   - Add executable fixtures + negative controls (reversible work, unrelated review findings) for the recent global-optimum workflows (orthogonal candidate exploration, clean-room representation redesign, constrained optimization) and ablate any prose that fails to earn its tokens.

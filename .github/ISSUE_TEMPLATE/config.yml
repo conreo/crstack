@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Ecosystem Roadmap & Non-Goals
-    url: https://github.com/conreo/crstack/blob/ontology-skills/ROADMAP.md
+    url: https://github.com/conreo/crstack/blob/main/ROADMAP.md
     about: Check existing priorities and explicit non-goals before proposing an idea.
   - name: Companion CI Gates (crstack-gates)
     url: https://github.com/conreo/crstack-gates/issues
