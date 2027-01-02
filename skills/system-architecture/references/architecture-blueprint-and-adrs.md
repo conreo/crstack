@@ -96,11 +96,11 @@ Append one entry per irreversible architectural choice, comparing structurally d
 - **Status:** Accepted
 - **Context:** Checkout must update `orders` and notify billing without dual-write loss.
 - **Hard constraints | source | executable rejection predicate:**
-  - Zero dual-write loss across crash/restart | ACID order-billing invariant | `contract check` / replay proves no committed order lacks outbox row
+  - Zero dual-write loss across crash/restart | ACID order-billing invariant | Post-recovery anti-join `SELECT id FROM orders EXCEPT SELECT order_id FROM outbox_events` is empty across injected crash points (E4 sampled replay / E3 bounded exhaustive model check with explicit bounds); wire idempotency checked separately via `contract check`
 - **Candidate comparison (isolated brief; note if same-context):**
   | Candidate | State owner / representation / failure model | Constraint results | Objective values + evidence | Reversal cost |
   |---|---|---|---|---|
-  | A: Modular monolith + outbox | `adapters.db_orders` single ACID tx + `outbox_events` | PASS (E3/E4) | Single tx latency, 1 deployable (E4) | Medium |
+  | A: Modular monolith + outbox | `adapters.db_orders` single ACID tx + `outbox_events` | PASS (E4 crash-replay / E3 bounded) | Single tx latency, 1 deployable (E4) | Medium |
   | B: Split billing HTTP service | Two DBs + synchronous HTTP call from checkout | FAIL (dual-write window on crash) | Higher tail latency, 2 deploys (E4) | High |
 - **Survivors & decision:** Only A passes hard constraints (for multi-survivor sets, drop strictly Pareto-dominated options only when uncertainty does not overlap, then select by stated priorities + reversal cost). Selected **A**; isolated by `layer-rules.json`.
 ```
