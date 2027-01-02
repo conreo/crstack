@@ -16,6 +16,7 @@ jobs:
       - name: Validate skills, evals, links, and metadata token budget
         run: |
           python3 scripts/validate_skills.py
+          python3 -m unittest scripts/test_validate_skills.py -v
           python3 - <<'PY'
           import tempfile
           from pathlib import Path

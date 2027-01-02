@@ -224,6 +224,12 @@ The validator enforces Agent Skills spec compliance, Codex `agents/openai.yaml` 
 - **[`anomalyco/blood`](https://github.com/anomalyco/blood)** — `pkg/verify` reachability/linearizability/conformance vocabulary, automated skill-drift checks, `compat: expires:` shim triggers, and untrusted-issue clean-room rules
 - **[`mattpocock/skills`](https://github.com/mattpocock/skills)** (Matt Pocock) — deep modules & seams (`codebase-design`), behavioral vertical-slice TDD, two-axis code review, `writing-for-agents`, commit-pinned wiki memory (`chief-of-staff`)
 
+## Contributing, Roadmap & Security
+
+- **[`CONTRIBUTING.md`](CONTRIBUTING.md)** — hard token/skill budgets, local validation commands, and PR checklist.
+- **[`ROADMAP.md`](ROADMAP.md)** — prioritized ideas across `crstack`, `crstack-gates`, and `crstack-ui`, plus explicit non-goals.
+- **[`SECURITY.md`](SECURITY.md)** — private vulnerability reporting and script/prompt-injection boundaries.
+
 ## License
 
 [MIT](LICENSE)

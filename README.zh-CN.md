@@ -220,6 +220,12 @@ python3 -m unittest scripts/test_validate_skills.py -v
 - **[`anomalyco/blood`](https://github.com/anomalyco/blood)** —— `pkg/verify` 可达性/可线性化/一致性验证模型、Skill CLI 漂移自动校验、`compat: expires:` 垫片过期触发与外部 Issue 净室规则
 - **[`mattpocock/skills`](https://github.com/mattpocock/skills)**（Matt Pocock）—— 深模块与接口缝隙（`codebase-design`）、行为垂直切片 TDD、双轴代码审查、`writing-for-agents`、Commit 锚定 Wiki 记忆（`chief-of-staff`）
 
+## 参与贡献、路线图与安全
+
+- **[`CONTRIBUTING.md`](CONTRIBUTING.md)** —— 技能数量与 Token 红线、本地校验命令与 PR 清单。
+- **[`ROADMAP.md`](ROADMAP.md)** —— `crstack`、`crstack-gates` 与 `crstack-ui` 生态路线图、待探索点子及明确不做的清单。
+- **[`SECURITY.md`](SECURITY.md)** —— 漏洞私密上报方式与安装脚本/外部输入安全边界。
+
 ## 协议
 
 [MIT](LICENSE)

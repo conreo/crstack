@@ -1,0 +1,33 @@
+name: Bug Report
+description: Report a broken skill instruction, validator bug, CLI drift, or install.sh issue
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What broke?
+      description: Concise description of the defect (include affected skill or script path).
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Exact command(s) or fixture that reproduces the bug.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: observed_expected
+    attributes:
+      label: Observed vs. expected output
+      description: Paste actual output and what should have happened instead.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: Harness (Claude Code / Antigravity / Pi / Codex), OS, Python version, commit SHA.
+    validations:
+      required: false
