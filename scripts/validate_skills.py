@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency validator for the 17-skill autonomous Agent Skills stack.
+"""Zero-dependency validator for the 18-skill autonomous Agent Skills stack.
 
 Checks skill structure, links, permissions, eval coverage, autonomous invocability,
 metadata budgets, CLI drift and GitHub math formatting.
@@ -36,7 +36,7 @@ MATH_TOKEN_RE = re.compile(
 CLI_FENCE_SPLIT_RE = re.compile(r"\|\||(?:^|\s)#|[;&\n]|\s\|\s+(?!-)")
 CLI_PROSE_SPLIT_RE = re.compile(r"`|\|\||(?:^|\s)#|[;&\n]|\s\|\s+(?!-)")
 
-MAX_SKILLS = 17
+MAX_SKILLS = 18
 MAX_NAME_LEN = 64
 MAX_DESC_LEN = 1024
 MAX_SKILL_LINES = 500

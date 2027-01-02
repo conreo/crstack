@@ -20,6 +20,7 @@ Copy or symlink this file as `AGENTS.md` (Antigravity, Pi, Codex) or `CLAUDE.md`
 | Situation | Load Skill |
 |---|---|
 | Ambiguous requirements, domain ontology, or irreversible choices (schema, API, auth, migrations) before coding | `spec-grill` |
+| System/logic architecture, modular monolith vs. services, state ownership, Functional Core/Shell, ADRs | `system-architecture` |
 | End-to-end unattended task, PR/CI watching, or decision trail | `autopilot` |
 | Resuming stale branch/PR/thread or taking over unfinished work | `catch-up` |
 | Debugging any bug, crash, test failure, flaky async behavior, or regression | `causal-debug` |

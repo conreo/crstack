@@ -5,7 +5,7 @@
 <h1 align="center">crstack</h1>
 
 <p align="center">
-  <strong>面向自主编程 Agent 的精简 17 技能栈。</strong><br>
+  <strong>面向自主编程 Agent 的精简 18 技能栈。</strong><br>
   形式化验证、极简乃至零依赖、零上下文污染 —— 让 Agent 自主闭环干活，人类只在关键节点掌舵。
 </p>
 
@@ -28,7 +28,7 @@
 
 **`crstack` 选择完全相反的路线：**
 
-- **硬上限 17 个正交 Skill**（以 `python3 scripts/validate_skills.py` 实时统计为准，当前约 **~1,137 tokens** 元数据 + 一份 44 行的 [`AGENTS.md`](templates/AGENTS.md) 路由表 ≈ **核心包总计 ~2,306 tokens**，不含可选 `crstack-ui` 或第三方 Skill）。凡是机器能检查的规则，一律写进类型系统、Lint、CI 和证明脚本，绝不堆废话文档。
+- **硬上限 18 个正交 Skill**（以 `python3 scripts/validate_skills.py` 实时统计为准，当前约 **~1,218 tokens** 元数据 + 一份 45 行的 [`AGENTS.md`](templates/AGENTS.md) 路由表 ≈ **核心包总计 ~2,420 tokens**，不含可选 `crstack-ui` 或第三方 Skill）。凡是机器能检查的规则，一律写进类型系统、Lint、CI 和证明脚本，绝不堆废话文档。
 - **默认自主推进，随时可放心离开：** 没有任何 `disable-model-invocation` 阻断自动触发。所有可逆操作直接推进，关键决策记入只追加的 `decisions.tsv`，事件驱动盯 CI（禁止 `sleep` 轮询），默认采用 **`stop` 模式**（做到 PR 绿灯待合并为止；只要你提出质疑立刻切回 `WIP:` 草稿）。不可逆操作必须停下来等你确认。
 - **用真代码和证明说话，不靠嘴说：** 针对高风险逻辑跑穷举式形式化验证（直接跑真实代码的 BFS 状态探索、TLA+/TLC、Kani/CBMC/Z3、Lean 4）并画出人话 Mermaid 图；测试只打真实模块接口（垂直切片、拒绝同义反复与假 Mock）；跨厂商对抗审查只保留“能用运行结果证明破坏意图”的真实 Bug。**“已证明”绝不拔高：** 每条结论都标明证据等级 —— E1 机器检查的全称证明、E2 可复核的证书/单实例、E3 在声明的有限模型上穷举、E4 经验测试、E5 依赖假设的估计 —— 以及它针对的模型、模型与代码如何绑定（见[证据阶梯](skills/formal-verify/references/tool-selection-and-sync.md)）。
 - **向“零依赖”演进，但绝不鲁莽：** 吸收了 Erik Meijer 的“软件改装车间（Chop Shop）”理念与 Jones、Gomard、Sestoft 经典教材 [*Partial Evaluation and Automatic Program Generation*](https://www.cs.utexas.edu/~novak/jonesgomardsestoft.pdf)（1993）。把只用到 10% 功能的臃肿库、框架和昂贵 LLM Prompt 特化成精简直连代码 —— 同时**坚决拒绝**手搓加密/鉴权、破坏多进程 ACID 持久化或引入 $O(n^2)$ DoS 隐患。
@@ -112,17 +112,18 @@ cd crstack
 
 </details>
 
-> **为什么强烈建议带上 `--with-router`：** 各家 Agent 启动时只会读取 Skill 的名称和简短描述，仅靠描述模型经常会“觉得自己能直接写”而漏掉工作流类 Skill。加上这份仅 44 行的 [`templates/AGENTS.md`](templates/AGENTS.md) 路由表后，模型在第一轮就会看到清晰的触发映射，无需你手动输入 `/skill-name` 也能可靠自主调用。（如果目标位置已有你自己的 `CLAUDE.md` 或 `AGENTS.md`，建议把路由表合并进去，不要盲目用 `--force` 覆盖。）
+> **为什么强烈建议带上 `--with-router`：** 各家 Agent 启动时只会读取 Skill 的名称和简短描述，仅靠描述模型经常会“觉得自己能直接写”而漏掉工作流类 Skill。加上这份仅 45 行的 [`templates/AGENTS.md`](templates/AGENTS.md) 路由表后，模型在第一轮就会看到清晰的触发映射，无需你手动输入 `/skill-name` 也能可靠自主调用。（如果目标位置已有你自己的 `CLAUDE.md` 或 `AGENTS.md`，建议把路由表合并进去，不要盲目用 `--force` 覆盖。）
 
 ---
 
-## 17 个核心 Skill 一览
+## 18 个核心 Skill 一览
 
 ### 1. 自主执行与人类掌舵外环
 
 | Skill | 何时自动触发 | 核心能力 |
 |---|---|---|
 | [`spec-grill`](skills/spec-grill/SKILL.md) | 需求模糊、领域本体或涉及不可逆决策（表结构、API/协议、鉴权边界、数据迁移） | 区分不可逆**单向门**与可逆双向门，按来源分类继承约束（因果不变量 vs 惯例 vs 未知原因），针对最高信息熵的 1–3 个单向门给出权衡与默认推荐，按预期损失定验证力度，输出含**不作为成本**与**事前尸检**的紧凑规格（跨数据/协议边界时同步输出 `ontology.json` / `contract.json`）。 |
+| [`system-architecture`](skills/system-architecture/SKILL.md) | 编码前设计或重构系统/逻辑架构 | 默认采用**模块化单体**并给出量化拆服务门槛，定义**单写者状态归属表**，将纯**函数式核心**与薄**命令式外壳**适配器分离，绘制同步/异步发件箱数据流、背压与故障域降级表，产出活文档 `ARCHITECTURE.md` + ADR，并直接生成可机检的 `layer-rules.json` 与 `compose purity` 门禁。 |
 | [`autopilot`](skills/autopilot/SKILL.md) | 无人值守端到端任务、盯 PR/CI、长周期改动 | 从需求直达可合并交付（默认 `stop` 停在合并门禁前；仅当你明确授权时才 `send` 自动合并）。模糊单向门自动路由至 `spec-grill`、故障自动路由至 `causal-debug`；外部 Issue/评论按不可信输入做净室复现；按风险与边界采用三档多包协作模式（`multi-package-coordination.md`）；关键决策记入只追加的 `decisions.tsv`，人类提出异议立即转草稿 `WIP:`，事件驱动盯 CI 绝不轮询。 |
 | [`catch-up`](skills/catch-up/SKILL.md) | 恢复陈旧分支/PR/会话，或接手他人/旧 Agent 半成品 | 拉取最新 `origin` 核实真实状态，果断决策 **DROP**（干净关闭并清理）或 **CONTINUE**（变基 + 概念冲突检查，完整保留原作者 Git 署名，核查过期 `compat: expires:` 垫片），输出 15 秒可读完的极简进度摘要。 |
 | [`adversarial-review`](skills/adversarial-review/SKILL.md) | 对非平凡 Diff/PR 做对抗审查，或评估/回应外部审查意见 | 拆分为独立双轴（**需求对齐 Spec**（含规约博弈检查）vs **真实缺陷/安全/不变量**），可选用不同厂商模型冷启动审查。**有证留、无证弃：** 必须给出运行命令与实测输出或精确反例；缺少原始查询日志或反证探测的调研估算一律视为未验证；3 轮上限 + 台账防需求膨胀；回应外部评审按“验证优先于迎合（$\text{Verify} \succ \text{Agree}$）”逐条核实。 |
@@ -202,7 +203,7 @@ python3 scripts/validate_skills.py [--require-cli]
 python3 -m unittest scripts/test_validate_skills.py -v
 ```
 
-校验器会自动检查 Agent Skills 规范合规性、Codex `agents/openai.yaml` 元数据、相对链接有效性、脚本可执行权限、17/17 评测集覆盖、路由表完整性、自主触发可用性（禁止出现 `disable-model-invocation`）、已安装 `crstack-gates` 的 CLI 子命令/参数漂移、GitHub GFM LaTeX 语法安全，以及 **≤1,300 tokens** 的技能元数据防污染红线和 **≤50 行 / ≤1,300 tokens** 的路由表预算上限（`templates/AGENTS.md`）。
+校验器会自动检查 Agent Skills 规范合规性、Codex `agents/openai.yaml` 元数据、相对链接有效性、脚本可执行权限、18/18 评测集覆盖、路由表完整性、自主触发可用性（禁止出现 `disable-model-invocation`）、已安装 `crstack-gates` 的 CLI 子命令/参数漂移、GitHub GFM LaTeX 语法安全，以及 **≤1,300 tokens** 的技能元数据防污染红线和 **≤50 行 / ≤1,300 tokens** 的路由表预算上限（`templates/AGENTS.md`）。
 
 ---
 

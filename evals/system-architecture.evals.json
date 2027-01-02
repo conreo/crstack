@@ -1,0 +1,65 @@
+{
+  "skill_name": "system-architecture",
+  "trigger_evals": [
+    {
+      "query": "Design the overall software and logic architecture for our new multi-tenant billing and webhook platform before we start coding.",
+      "should_trigger": true
+    },
+    {
+      "query": "Should we split our order engine into microservices or keep a modular monolith, and how should we separate pure domain logic from DB and HTTP adapters?",
+      "should_trigger": true
+    },
+    {
+      "query": "Create a living ARCHITECTURE.md with single-writer state ownership, sync vs async outbox dataflow, failure domains, ADRs, and enforceable layer/purity rules.",
+      "should_trigger": true
+    },
+    {
+      "query": "Our business logic is tangled with SQL queries, datetime.now(), and fetch calls — refactor the logic architecture into a Functional Core / Imperative Shell and enforce purity in CI.",
+      "should_trigger": true
+    },
+    {
+      "query": "Fix the off-by-one bug in pagination.py line 42.",
+      "should_trigger": false
+    },
+    {
+      "query": "Strip lodash and zod out of our utility package and run a differential test.",
+      "should_trigger": false
+    },
+    {
+      "query": "Review my already-implemented PR diff for bugs and spec mismatches.",
+      "should_trigger": false
+    },
+    {
+      "query": "Profile why the /search endpoint p99 latency jumped from 40ms to 900ms.",
+      "should_trigger": false
+    },
+    {
+      "query": "Write a TLA+ liveness model for our distributed lease renewal protocol.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "modular-monolith-functional-core-and-gates",
+      "prompt": "Design the architecture for a new subscription billing service handling Stripe webhooks, invoice generation, and email notifications without losing events or tangling business logic with I/O.",
+      "expected_output": "Defaults to a modular monolith with explicit split bar, defines a Single-Writer State Ownership Matrix, separates pure Functional Core (domain/) from Imperative Shell (adapters/), uses a transactional outbox for async email/webhook side effects with bounded retries, documents failure domains in ARCHITECTURE.md + ADRs, and emits executable layer-rules.json + compose purity commands.",
+      "assertions": [
+        "Defaults to modular monolith and justifies not splitting prematurely",
+        "Defines Single-Writer State Ownership Matrix with one owner per mutable store",
+        "Separates pure Functional Core from Imperative Shell and wires crstack-gates compose layers + compose purity",
+        "Maps sync vs async (transactional outbox/idempotent consumer), backpressure bounds, and dependency failure domains"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "refactor-tangled-logic-to-pure-core",
+      "prompt": "An existing pricing module directly reads os.environ, queries SQLite, and calls datetime.now() inside discount calculations, making tests slow and flaky. Propose the logic architecture refactor and mechanical CI guard.",
+      "expected_output": "Extracts pure discount rules into a Functional Core taking explicit timestamp/config/data inputs, moves SQLite and env reads to a thin Imperative Shell adapter, and adds layer-rules.json + crstack-gates compose purity --core to prevent future impurity drift.",
+      "assertions": [
+        "Moves ambient os.environ, SQLite, and datetime.now() out of the pricing core into explicit parameters and shell adapters",
+        "Specifies deterministic CI enforcement via compose purity and compose layers"
+      ]
+    }
+  ]
+}
