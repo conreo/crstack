@@ -42,7 +42,7 @@ Companion `layer-rules.json` (covers both the package entry `domain` and submodu
 }
 ```
 
-CI enforcement commands (both E2 static checks; always quote globs so `zsh`/`bash` do not expand them, and include `'domain'` alongside `'domain.*'` whenever `domain/__init__.py` or `domain/index.ts` exists):
+CI enforcement commands (both E2 static checks; always quote globs so `zsh`/`bash` do not expand them, and include `'domain'` alongside `'domain.*'` whenever `domain/__init__.py` exists):
 ```sh
 python3 -m crstack_gates compose layers ./src --rules layer-rules.json
 python3 -m crstack_gates compose purity ./src --core 'domain.*' --core 'domain'
