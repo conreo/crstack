@@ -1,0 +1,7 @@
+interface:
+  display_name: "System Architecture"
+  short_description: "Design modular monoliths, state ownership, pure cores, and executable layer/purity gates"
+  default_prompt: "Use $system-architecture to design the system and logic architecture with single-writer state ownership, Functional Core / Imperative Shell seams, failure domains, and executable layer/purity rules."
+
+policy:
+  allow_implicit_invocation: true

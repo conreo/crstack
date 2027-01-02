@@ -1,6 +1,6 @@
 ---
 name: formal-verify
-description: Use when concurrency, retries, state machines, parsers, ledgers, or safety invariants need exhaustive formal verification (TLA+, Lean 4, SMT, or explicit-state model checking), syncing models after code changes, or drawing plain-English Mermaid counterexample/proof charts.
+description: Use when formally verifying concurrency, retries, state machines, parsers, ledgers or safety invariants (TLA+, Lean 4, SMT, BFS), syncing models after edits, drawing Mermaid proofs or counterexamples, or solving constrained optimization problems.
 ---
 
 # Formal Verification
@@ -18,13 +18,16 @@ Target the invariant where a bug costs the most and ordinary unit tests reach th
 
 Choose the lowest-cost tool that answers the exact question (see [references/tool-selection-and-sync.md](references/tool-selection-and-sync.md)):
 - **Direct-code explicit-state BFS/DFS model checker** (e.g., pure Python/JS/Rust state explorer importing the *actual* class/module): best when the real state machine can be executed deterministically in-process with **zero model-code drift**.
+- **History linearizability:** Use Wing–Gong to check concurrent calls against a sequential spec in real-time order. Treat indeterminate `:info` calls as pending, with or without an effect.
 - **TLA+ / TLC:** best for distributed protocols, async multi-process designs, and temporal liveness/deadlock properties.
 - **Code-level SMT / bounded verifiers (Kani, CBMC, Z3, Dafny, Verus):** best for memory safety, arithmetic overflow, and data-structure invariants directly on source code.
 - **Lean 4:** best for unbounded inductive proofs (no finite bound suffices) — require a closed proof under the mechanical anti-cheat gate (every theorem enumerated, `#print axioms` ⊆ `propext`, `Classical.choice`, `Quot.sound`; zero `sorry`, custom axioms, or `native_decide`).
+- **UI ↔ Backend Protocol Product Gate (`python3 -m crstack_gates contract`):** for full-stack Web/Mobile/k3s/Serverless contracts, run `python3 -m crstack_gates contract check <contract.json>` (E3 bounded product BFS per op — single active submission `active_seq ≤ 2`, inflight depth `≤ 2`, wire duplication on retryable/optimistic/offline/api-only mutations, ephemeral restarts on `k3s`/`serverless`/`offline_queueable` — plus E2 bounds/authz/exact-rational Doherty latency) and `python3 -m crstack_gates contract prove-lean` (E1 universal Lean 4 theorems in `proofs/ProtocolSafety.lean`).
+- **Constrained optimization (when coupled decisions compete for resources/feasibility or optimality is claimed):** Formulate variables/domains, hard constraints & units, objective/direction/tie-breaks, and compute budget before coding a heuristic (see [references/tool-selection-and-sync.md](references/tool-selection-and-sync.md) §1b). Pick the cheapest sound method (exact algorithm, DP, bounded enumeration, branch-and-bound, SAT/SMT/MILP/CP-SAT; proven greedy is legitimate). Never accept an unproved greedy heuristic without an independent small-instance oracle or counterexample search, and always report `incumbent | valid bound | absolute gap (U-L) | evidence class` (`gap unknown` if no valid bound exists; feasibility alone never certifies optimality).
 - **Property / differential fuzzing:** honest fallback when no formal verifier exists for the target language — run against the real code, never a hand-waved sketch, and report it as tested (class **E4**), never as proved.
 
 ### 2. Enforce Five Soundness Non-Negotiables
-1. **True to the code:** Map every indivisible model action to exact `file:line`. Use the repo's real names.
+1. **True to the code:** Map each atomic action to `file:line`. For model→SUT trace conformance, replay model traces on the real system and check that its observations refine the model (E4 for sampled traces).
 2. **Able to fail (mutation check):** A check never seen failing proves nothing. Show every passing invariant failing against a broken variant (removed guard, reordered step, or the current buggy code), then restore.
 3. **Findings stay findings:** If real code violates the invariant, report the shortest counterexample in plain English — **never** weaken the invariant or shrink bounds to force a green run, and do not modify product code unless asked to fix it.
 4. **Honest scope & trust boundary:** Explicitly declare what is verified, its **evidence class (E1–E5)**, the model↔code link, exact bounds (e.g., `N` workers, `max_time`, input domain), and what is **left out** (e.g., multi-process DB isolation, hardware faults, crash mid-syscall).
@@ -32,7 +35,7 @@ Choose the lowest-cost tool that answers the exact question (see [references/too
 
 ### 3. Validate the Spec, Then Gate the Proof Mechanically
 A green verifier proves the statement checks — not that it is the right statement about the real code. Load [references/tool-selection-and-sync.md](references/tool-selection-and-sync.md) §0 (evidence classes) and §3 (anti-cheat tokens per tool):
-- **Spec first:** check vacuity (satisfiable precondition, non-trivial postcondition), mutate the spec and seed a bug to see the check fail, then **freeze the statement** — the proving step may not edit it, and the final statement is diffed against the frozen one.
+- **Spec first:** check vacuity (satisfiable precondition, non-trivial postcondition) and **unstated physical/operational constraints** (so an optimizer or proof cannot satisfy the declared objective via specification gaming), mutate the spec and seed a bug to see the check fail, then **freeze the statement** — the proving step may not edit it, and the final statement is diffed against the frozen one.
 - **Refute before proving:** run bounded model checking / property-based testing against the frozen spec first; `unknown` is a valid verdict.
 - **Reject cheats by script:** `sorry` / `axiom` / `assume` / `{:verify false}` / `Admitted` / `external_body`, shrunk bounds, or weakened invariants fail the gate. Product-code edits made while proving are logged and reviewed as behaviour changes (rewriting the program until the property is trivial is reward hacking).
 - **Report three numbers:** verifier acceptance, spec binding (the theorem names the real implementation or its checked model), and semantic fidelity (hidden tests / reference behaviour still agree).

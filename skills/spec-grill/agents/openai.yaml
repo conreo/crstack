@@ -1,0 +1,7 @@
+interface:
+  display_name: "Spec Grill"
+  short_description: "Resolve irreversible one-way doors into an exit spec"
+  default_prompt: "Use $spec-grill to resolve one-way architecture decisions and emit an executable exit spec."
+
+policy:
+  allow_implicit_invocation: true

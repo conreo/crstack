@@ -1,0 +1,7 @@
+interface:
+  display_name: "Security Audit"
+  short_description: "Taint-lattice authz auditing with proof-or-drop PoCs"
+  default_prompt: "Use $security-audit to trace taint flows and authz predicates with runnable PoC proofs."
+
+policy:
+  allow_implicit_invocation: true

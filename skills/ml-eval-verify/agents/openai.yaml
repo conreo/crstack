@@ -1,0 +1,7 @@
+interface:
+  display_name: "ML Eval Verify"
+  short_description: "Check temporal causality, DSR/Holm, CUSUM, and grounding"
+  default_prompt: "Use $ml-eval-verify to audit this ML/quant backtest or LLM pipeline for leakage and drift."
+
+policy:
+  allow_implicit_invocation: true

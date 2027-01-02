@@ -4,8 +4,8 @@ Covers (§1–2) algebraic/interval specialization of a network's forward pass t
 
 ## 1. Exact Fixed-Point Partial Evaluation for Feedforward / MLP Networks
 
-Given a pretrained network $f(x)$ over classes $\{0, \dots, C-1\}$ and a static deployment domain:
-- **Target class subset:** $T \subset \{0, \dots, C-1\}$ (e.g., digits `0..4`).
+Given a pretrained network $f(x)$ over classes $`\{0, \dots, C-1\}`$ and a static deployment domain:
+- **Target class subset:** $`T \subset \{0, \dots, C-1\}`$ (e.g., digits `0..4`).
 - **Declared input domain:** $x \in [L, U]$ (e.g., $x \in [0, +\infty)^d$ or $[0, 1]^d$, plus any static/clamped input dimensions $x_i = c_i$).
 
 Run these passes (each an identity over $\mathbb{R}$ on the declared domain) iteratively to a **fixed point**:
@@ -75,6 +75,6 @@ Before ever applying lossy transforms (`float16`, `int8`, magnitude pruning, dis
 When patching a larger pretrained model (e.g., small LLM or RL policy) without gradient descent:
 1. **Never eyeball raw tensor dumps blind:** Always work inside a Python/NumPy/PyTorch sandbox to inspect tensor shapes, norms, SVD/PCA structure, and per-layer activation statistics.
 2. **Localize before editing:** Run comparative forward passes (failing vs. passing prompts, target domain vs. non-target domain) to pinpoint the exact attention heads, MLP neurons, or steering directions responsible for the target behavior (e.g., runaway thinking loops, refusal directions, unused language subnetworks).
-3. **Minimal surgical intervention:** Edit the smallest parameter slice possible (e.g., $<0.1\%$ of parameters via low-rank projection, head scaling/ablation, or targeted neuron patching) and version-control the exact patch script.
+3. **Minimal surgical intervention:** Edit the smallest parameter slice possible (e.g., $`<0.1\%`$ of parameters via low-rank projection, head scaling/ablation, or targeted neuron patching) and version-control the exact patch script.
 4. **Dual verification gate:** Measure both target benchmark improvement and non-regression on held-out capability suites so surgical weight edits do not silently degrade unrelated tasks. Sequential edits are known to compound into gradual then abrupt degradation — re-run the full non-regression suite after every edit, not only the last.
 5. **Scope the promise:** "removed localized failure mode X, measured on suites A/B" — not "added capability", "specialized the model", or "equivalent on the target domain".

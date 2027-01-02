@@ -1,0 +1,7 @@
+interface:
+  display_name: "Catch Up"
+  short_description: "Resume stale branches, PRs, or handoffs in 15 seconds"
+  default_prompt: "Use $catch-up to audit this stale branch and recommend whether to drop, rebase, or modernize it."
+
+policy:
+  allow_implicit_invocation: true

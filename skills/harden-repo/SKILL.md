@@ -28,6 +28,8 @@ Apply this strict hierarchy — stop at the highest level that makes the mistake
 1. **Architecture:** Give each state one owner, hide internals behind deep module seams (`dependency-chop-shop`), remove legacy/dead patterns an agent could copy, replace hand-synced lists with one source of truth.
 2. **Types:** Make illegal states unrepresentable via strict type signatures, branded primitives, exhaustive unions, and boundary parsing.
 3. **Lints / AST / CI Checks:** When bad code still compiles, add a fast deterministic check (running identically locally and in CI) whose **error message explicitly names the approved replacement** (e.g., `"Forbidden eval() in src/calc.py:7 — use json.loads() or ast.literal_eval()"`). If legacy violations exist, ratchet so CI fails on any *new* occurrence.
+   - For greenfield repos or first hardening passes, enable the language's **Day-1 Safety Lint Baseline** ([references/ablation-and-hygiene.md](references/ablation-and-hygiene.md) §3 — e.g., Rust `clippy::unwrap_used` / `undocumented_unsafe_blocks` / `await_holding_lock` + Miri, TS `strict` / `no-floating-promises`, Python strict typing + `crstack-gates test hygiene`, Go `errcheck` / `-race`) rather than waiting for the first production crash.
+   - Tag every temporary compatibility shim, migration glue or workaround inline with `compat: expires: YYYY-MM-DD (#N)`. In CI, grep for these sites and reject missing or malformed tags, invalid dates and dates on or before today (UTC).
 4. **Behavioral Tests:** Add targeted negative/invariant tests at public seams (`prove-behavior`).
 5. **Prose (Last Resort):** Write a single crisp positive rule only when Levels 1–4 cannot catch it.
 
@@ -51,4 +53,4 @@ Report: byte counts before/after, each mistake class with the enforcement level 
 
 ## Reference Files
 
-- [references/ablation-and-hygiene.md](references/ablation-and-hygiene.md) — Context-load vs. cognitive-load hygiene, positive-framing rules, and blinded ablation eval protocol.
+- [references/ablation-and-hygiene.md](references/ablation-and-hygiene.md) — Context-load vs. cognitive-load hygiene, positive-framing rules, blinded ablation eval protocol, and Day-1 language safety lint baselines.

@@ -14,19 +14,82 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate skills, evals, links, and metadata token budget
-        run: python3 scripts/validate_skills.py
+        run: |
+          python3 scripts/validate_skills.py
+          python3 -m unittest scripts/test_validate_skills.py -v
+          python3 - <<'PY'
+          import tempfile
+          from pathlib import Path
+          import scripts.validate_skills as vs
+
+          orig = vs.ROUTER_TEMPLATE
+          try:
+              with tempfile.TemporaryDirectory() as td:
+                  bloated = Path(td) / "AGENTS.md"
+                  # <= 50 lines, all skill names present, but exceeds MAX_ROUTER_TOKENS
+                  names = sorted(p.name for p in vs.SKILLS_DIR.iterdir() if p.is_dir())
+                  bloated.write_text(" ".join(f"`{n}`" for n in names) + "\n" + ("x" * (vs.MAX_ROUTER_TOKENS * 4 + 40)) + "\n", encoding="utf-8")
+                  vs.ROUTER_TEMPLATE = bloated
+                  errs, _ = vs.validate_router(set(names))
+                  assert any("tokens (limit" in e for e in errs), f"Expected router token ceiling error, got: {errs}"
+          finally:
+              vs.ROUTER_TEMPLATE = orig
+          print("validate_router token ceiling fail-closed check OK")
+          PY
       - name: Lint shell scripts
         run: |
           bash -n scripts/install.sh
           bash -n skills/autopilot/scripts/log-decision.sh
-      - name: Smoke-test project install and uninstall
+      - name: Test install/uninstall safety matrix (symlink, copy, Codex, aliasing, collisions)
         run: |
-          tmpdir="$(mktemp -d)"
-          ./scripts/install.sh --target project --project-dir "$tmpdir" --with-router --mode symlink
-          test -f "$tmpdir/AGENTS.md"
-          expected="$(find skills -mindepth 1 -maxdepth 1 -type d | wc -l)"
-          test "$(ls "$tmpdir/.agents/skills" | wc -l)" -eq "$expected"
-          ./scripts/install.sh --target project --project-dir "$tmpdir" --with-router --uninstall
-          test ! -e "$tmpdir/AGENTS.md"
-          test "$(ls "$tmpdir/.agents/skills" | wc -l)" -eq 0
-          rm -rf "$tmpdir"
+          python3 - <<'PY'
+          import os, subprocess, tempfile
+          from pathlib import Path
+
+          repo = Path.cwd().resolve()
+          script = str(repo / "scripts" / "install.sh")
+          expected = len([p for p in (repo / "skills").iterdir() if p.is_dir() and (p / "SKILL.md").is_file()])
+
+          def run(args, env):
+              return subprocess.run(["bash", script, *args], env=env, capture_output=True, text=True)
+
+          with tempfile.TemporaryDirectory() as td:
+              tmp = Path(td)
+              home = tmp / "home"
+              home.mkdir()
+              codex = tmp / "codex-home"
+              env = {**os.environ, "HOME": str(home), "CODEX_HOME": str(codex)}
+
+              assert run(["--target", "bogus"], env).returncode == 2
+              assert run(["--target", "project", "--project-dir", str(tmp / "missing"), "--with-router", "--dry-run"], env).returncode == 2
+              assert run(["--target", "codex", "--uninstall", "--dry-run"], {**env, "CODEX_HOME": str(repo)}).returncode == 2
+              assert run(["--target", "project", "--project-dir", str(repo / "templates"), "--with-router", "--uninstall", "--dry-run"], env).returncode == 2
+
+              proj = tmp / "proj"
+              (proj / ".agents" / "skills" / "autopilot").mkdir(parents=True)
+              (proj / ".agents" / "skills" / "autopilot" / "SKILL.md").write_text("custom")
+              (proj / "AGENTS.md").write_text("custom router")
+              assert run(["--target", "project", "--project-dir", str(proj), "--with-router"], env).returncode == 0
+              assert len(list((proj / ".agents" / "skills").iterdir())) == expected
+              assert run(["--target", "project", "--project-dir", str(proj), "--with-router", "--uninstall"], env).returncode == 0
+              assert (proj / ".agents" / "skills" / "autopilot" / "SKILL.md").read_text() == "custom"
+              assert (proj / "AGENTS.md").read_text() == "custom router"
+
+              proj2 = tmp / "proj2"
+              proj2.mkdir()
+              assert run(["--target", "project", "--project-dir", str(proj2), "--with-router", "--mode", "copy"], env).returncode == 0
+              (proj2 / "AGENTS.md").write_text("edited")
+              assert run(["--target", "project", "--project-dir", str(proj2), "--with-router", "--uninstall"], env).returncode == 0
+              assert (proj2 / "AGENTS.md").exists()
+              assert not list((proj2 / ".agents" / "skills").iterdir())
+              assert run(["--target", "project", "--project-dir", str(proj2), "--with-router", "--uninstall", "--force"], env).returncode == 0
+              assert not (proj2 / "AGENTS.md").exists()
+
+              assert run(["--target", "all", "--with-router"], env).returncode == 0
+              assert len(list((codex / "skills").iterdir())) == expected
+              assert (home / ".claude" / "CLAUDE.md").is_symlink()
+              assert run(["--target", "all", "--with-router", "--uninstall"], env).returncode == 0
+              assert not list((codex / "skills").iterdir())
+              assert not (home / ".claude" / "CLAUDE.md").exists()
+          print("install.sh matrix OK")
+          PY

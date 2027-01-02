@@ -18,6 +18,10 @@
       "should_trigger": true
     },
     {
+      "query": "Define our domain ontology (Tenant, Customer, Order, roles, currency units, and canonical revenue metrics) with draft/certified rules before we wire up the API and gates.",
+      "should_trigger": true
+    },
+    {
       "query": "Fix the off-by-one bug on line 42 of pagination.py.",
       "should_trigger": false
     },

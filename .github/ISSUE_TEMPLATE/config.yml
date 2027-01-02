@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ecosystem Roadmap & Non-Goals
+    url: https://github.com/conreo/crstack/blob/main/ROADMAP.md
+    about: Check existing priorities and explicit non-goals before proposing an idea.
+  - name: Companion CI Gates (crstack-gates)
+    url: https://github.com/conreo/crstack-gates/issues
+    about: Report gate bugs or CLI issues directly in crstack-gates.
+  - name: Companion UI Pack (crstack-ui)
+    url: https://github.com/conreo/crstack-ui/issues
+    about: Report axiomatic-ui or ui-forensics issues directly in crstack-ui.

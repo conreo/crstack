@@ -1,0 +1,30 @@
+name: Idea / RFC
+description: Propose a new workflow improvement, eval fixture, or roadmap idea
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check `ROADMAP.md` (especially **Explicit Non-Goals**) before submitting.
+        Prefer mechanical enforcement (types, lints, CI gates, eval fixtures) over adding extra prose.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Concrete agent failure mode
+      description: What real mistake or local-optimum failure does this solve? Include a real example if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed mechanism
+      description: Which existing skill or companion gate should own this, and how can it be verified mechanically?
+    validations:
+      required: true
+  - type: textarea
+    id: budget_impact
+    attributes:
+      label: Token / complexity impact
+      description: Does this keep <= 18 skills, <= 1,300 metadata tokens, and <= 50 router lines? What can be simplified or deleted?
+    validations:
+      required: false

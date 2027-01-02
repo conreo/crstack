@@ -20,7 +20,7 @@ Grounded in Erik Meijer's "Chop Shop" paradigm (partial evaluation of dependenci
 
 **Use a companion skill instead when:**
 - Specializing an internal interpreter, rule engine, or pure algorithm for static config without third-party dependency auditing → use `partial-evaluation`.
-- Compiling recurring static DSLs/configs/prompts into code (1st/2nd Futamura projections) or specializing ML weights/meta-generators (3rd projection) → use `futamura-projections`.
+- Compiling recurring static DSLs/configs/prompts into code (1st/2nd Futamura projections), building meta-generators (3rd projection), or specializing ML weights (1st-projection style) → use `futamura-projections`.
 
 ## The Five-Step Chop Shop Protocol
 
@@ -34,7 +34,7 @@ Before deleting a single import, audit every dependency and classify it into one
 |---|---|---|
 | **CHOP** | App uses a small static slice (<20% surface): utility helpers (`lodash`), fixed schemas (`zod`/`joi`), fixed templates (`handlebars`/`ejs`), bloated UI/state libs for simple static views, thin HTTP/ORM wrappers | Partially evaluate the dependency into inline specialized code; remove package |
 | **SHRINK** | App needs real capability, but current package carries heavy transitive bloat when a stdlib or tiny audited primitive suffices (e.g., `axios` → native `fetch`, bloated date lib → `Intl`/stdlib, heavy JWT wrapper → minimal audited library) | Replace with stdlib or smaller audited primitive |
-| **KEEP & SPECIALIZE AROUND** | **Non-negotiable boundary:** cryptography/TLS/JWT/auth verification, multi-writer ACID/WAL/consensus storage, or untrusted complex binary/HTML/media parsers | **Push back explicitly** even if asked to remove all deps; retain audited primitive and specialize *around* it |
+| **KEEP & SPECIALIZE AROUND** | **Non-negotiable boundary:** cryptography/TLS/JWT/auth verification, multi-writer ACID/WAL/consensus storage, untrusted complex binary/HTML/media parsers, or load-bearing dense UI engines (OHLCV canvas charting, virtualized filterable data-table cores) | **Push back explicitly** even if asked to remove all deps; retain audited primitive and wrap it behind one closed seam (e.g. `ui/kit/`) |
 
 Produce an explicit **Audit Table**: `Package | Exact Slice Used | Decision (CHOP / SHRINK / KEEP) | Risk & Rationale`.
 

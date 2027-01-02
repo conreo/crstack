@@ -1,0 +1,7 @@
+interface:
+  display_name: "Compose Verify"
+  short_description: "Check feature SAT, pairwise coverage, layers, and provenance"
+  default_prompt: "Use $compose-verify to verify feature-model composition, acyclic layers, and provenance."
+
+policy:
+  allow_implicit_invocation: true

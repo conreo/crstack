@@ -1,0 +1,7 @@
+interface:
+  display_name: "Perf Profile"
+  short_description: "Profile latency, scaling, and allocations before optimizing"
+  default_prompt: "Use $perf-profile to measure complexity, flamegraphs, and bottlenecks before optimizing."
+
+policy:
+  allow_implicit_invocation: true

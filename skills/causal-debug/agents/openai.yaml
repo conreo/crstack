@@ -1,0 +1,7 @@
+interface:
+  display_name: "Causal Debug"
+  short_description: "Isolate root causes by bisection before fixing"
+  default_prompt: "Use $causal-debug to bisect and prove the root cause of this failure before proposing a fix."
+
+policy:
+  allow_implicit_invocation: true

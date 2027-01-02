@@ -1,0 +1,7 @@
+interface:
+  display_name: "Partial Evaluation"
+  short_description: "Specialize interpreters and rule engines for static inputs"
+  default_prompt: "Use $partial-evaluation to specialize this parameterized engine into lean residual code."
+
+policy:
+  allow_implicit_invocation: true
